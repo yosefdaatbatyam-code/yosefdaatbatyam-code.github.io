@@ -397,7 +397,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 /* פינת ההיסטוריה */
-.past { margin-top: 96px; text-align: center; }
+div.past { margin-top: 96px; text-align: center; }
 .past .eyebrow { color: var(--yellow); }
 .past__title { font-size: clamp(30px, 4.2vw, 46px); color: #fff; }
 .past__grid { display: grid; gap: 30px; margin-top: 40px; }
