@@ -109,7 +109,7 @@
 
   // ---------- סנכרון עם לוח ניסן (המסך שבבית הכנסת) ----------
   // הזמנים נקראים מהלוח. השורות שבדף הן גיבוי, כשהלוח לא זמין. שורה שמתחילה ב-+ מופיעה באתר תמיד, גם כשיש סנכרון.
-  const LN = 'https://a.l-n.co.il/api/board/', LN_VER = 3;
+  const LN = 'https://a.l-n.co.il/api/board/', LN_VER = 5;
   const LN_TYPES = { 1: 'z.weekday', 2: 'z.shabbat', 8: 'z.purim', 16: 'z.pesach', 17: 'z.chmpesach', 21: 'z.shvii', 22: 'z.shavuot', 7: 'z.av', 11: 'z.rh1', 24: 'z.rh2', 12: 'z.kippur', 13: 'z.sukkot', 15: 'z.shmini', 14: 'z.chmsukkot' };
   const LN_ROUND = { closer: 'near', '5-down': 'down', '5-up': 'up' };
   let board = null;
@@ -164,6 +164,10 @@
     if (ms) out._msgs = ms.data.filter(x => x && x.inScreen && !x.draft && /^[\w.-]+\.(jpe?g|png|webp)$/i.test(x.file_name || '')).map(x => ({
       name: String(x.name || ''), file: x.file_name, a: +x.beginDate || 0, b: +x.finishDate || 0, days: Array.isArray(x.daysInWeek) ? x.daysInWeek.map(Number) : null,
       between: x.timeType === 'between', sh: +x.time_start_h || 0, sm: +x.time_start_m || 0, eh: x.time_end_h == null ? 23 : +x.time_end_h, em: x.time_end_m == null ? 59 : +x.time_end_m, order: +x.order || 0 }));
+    // לעילוי נשמת: שם, שם האם ותאריך הפטירה בלבד (בלי טלפונים ובלי פרטי התורמים)
+    const rip = (Array.isArray(data) ? data : []).find(s => s && s.type === 'rip' && Array.isArray(s.data));
+    if (rip) out._rip = rip.data.filter(x => x && String(x.name || '').trim()).sort((a, b) => (+a.order || 0) - (+b.order || 0))
+      .map(x => ({ name: String(x.name).trim(), mom: String(x.mam_name || '').trim(), date: String(x.hebrew_deathDate || '').trim(), byHeb: x.byJewish !== false, greg: /^-?\d+$/.test(String(x.Gregorian_deathDate || '')) ? +x.Gregorian_deathDate : null }));
     return Object.keys(out).some(k => k[0] !== '_') ? out : null;
   }
   // שיעור באתר מזוהה בלוח לפי מילה משותפת בשם (גמרא, תהלים...)
@@ -312,6 +316,30 @@
       ul.append(li);
     });
     $('#zday-list').replaceChildren(ul);
+  }
+  // ---------- לעילוי נשמת, מהלוח ----------
+  const gersh = s => s.length > 1 ? s.slice(0, -1) + '״' + s.slice(-1) : s + '׳';
+  function ripDate(s) { // "יג טבת תשנג" הופך ל"י״ג בטבת תשנ״ג"
+    const w = s.replace(/["׳״']/g, '').split(/\s+/).filter(Boolean);
+    if (w.length < 3 || !/^[א-ת]{1,2}$/.test(w[0]) || !/^[א-ת]{3,5}$/.test(w[w.length - 1])) return s;
+    const mon = w.slice(1, -1).map(x => x.length === 1 ? x + '׳' : x).join(' ');
+    return `${gersh(w[0])} ב${mon} ${gersh(w[w.length - 1])}`;
+  }
+  function renderRip() {
+    const box = $('#neshamot'), ul = $('#neshamot-list');
+    if (!box || !ul) return;
+    const list = board && board._rip || [];
+    box.hidden = !list.length;
+    ul.replaceChildren(...list.map(x => {
+      const li = el('li', 'neshama');
+      li.append(el('b', '', x.name));
+      if (x.mom) li.append(el('span', '', 'שם האם: ' + x.mom));
+      // בלוח, אזכרה שנקבעה לפי התאריך הלועזי נשמרת עם תאריך לועזי, והתאריך העברי שלה לא תמיד מעודכן
+      const g = x.greg != null ? new Intl.DateTimeFormat('he-IL', { timeZone: TZ, day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(x.greg * 1000)) : '';
+      if (!x.byHeb && g) li.append(el('small', '', 'נלב״ע ' + g));
+      else if (x.date) li.append(el('small', '', 'נלב״ע ' + ripDate(x.date)));
+      return li;
+    }));
   }
   // ---------- מודעות מהלוח ----------
   function renderNotices(now) {
@@ -585,7 +613,7 @@
     $('#geula-days').textContent = c.days === 0 ? 'היום, תשעה באב' : c.days === 1 ? 'ועוד יום אחד' : `ועוד ${c.days} ימים`;
   }
 
-  function renderAll() { const now = new Date(); renderToday(now); renderDay(now); renderNotices(now); renderTables(now); renderLessons(now); renderGeula(now); renderVideos(); }
+  function renderAll() { const now = new Date(); renderToday(now); renderDay(now); renderNotices(now); renderRip(); renderTables(now); renderLessons(now); renderGeula(now); renderVideos(); }
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.ztab').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
@@ -603,5 +631,5 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
     items.forEach(e => io.observe(e));
   });
-  window.Zmanim = { churban, daily, dayZmanim, zget, fast, zm: () => zm, fromBoard, syncBoard, list, holDate, board: () => board, sunset, special, isSummer, renderToday, hebText, fmt };
+  window.Zmanim = { ripDate, churban, daily, dayZmanim, zget, fast, zm: () => zm, fromBoard, syncBoard, list, holDate, board: () => board, sunset, special, isSummer, renderToday, hebText, fmt };
 })();
