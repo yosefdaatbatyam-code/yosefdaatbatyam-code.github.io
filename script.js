@@ -34,6 +34,8 @@
 
   // ---------- שקיעה (גובה פני הים, נוסחת NOAA) ----------
   function sunset(d) {
+    const z = zget(d, 'שקיעה');
+    if (z != null) return z;
     const p = parts(d), r = Math.PI / 180;
     const jd = Date.UTC(p.y, p.m - 1, p.d, 14) / 864e5 + 2440587.5, t = (jd - 2451545) / 36525;
     const L = (280.46646 + t * (36000.76983 + t * 0.0003032)) % 360, M = 357.52911 + t * 35999.05029, e = 0.016708634 - t * 0.000042037;
@@ -55,13 +57,13 @@
   // ערך של עונה: שעה קבועה, שקיעה עם הפרש, או מילים (למשל "בין מנחה לערבית")
   function value(v) {
     const s = /שקיעה\s*([+\-−–]?)\s*(\d+)/.exec(v);
-    if (s) return { sun: (/[-−–]/.test(s[1]) ? -1 : 1) * +s[2] };
+    if (s) { const g = /עיגול\s*(למטה|למעלה)?/.exec(v); return { sun: (/[-−–]/.test(s[1]) ? -1 : 1) * +s[2], round: g ? (g[1] === 'למטה' ? 'down' : g[1] === 'למעלה' ? 'up' : 'near') : null }; }
     const c = clock(v);
     if (c != null) return { clock: c };
     return v.trim() ? { text: v.trim() } : null;
   }
-  function prayer([name, rule = '', note = '']) {
-    const p = { name, note, summer: null, winter: null };
+  function prayer([name, rule = '', note = '', flag = '']) {
+    const p = { name, note, summer: null, winter: null, erev: /ערב/.test(flag) };
     const segs = rule.split(',').map(x => x.trim()).filter(Boolean);
     segs.forEach(x => {
       const m = /^(קיץ|חורף)\s*[:\-]?\s+(.*)$/.exec(x);
@@ -71,7 +73,9 @@
     return p;
   }
   const val = (p, d) => isSummer(d) ? p.summer : p.winter;   // שורה שיש לה רק עונה אחת לא מוצגת בעונה השנייה
-  const minutes = (v, d) => !v ? null : v.sun != null ? sunset(d) + v.sun : v.clock != null ? v.clock : null;
+  // עיגול לחמש דקות, כמו בלוח ניסן: למטה, למעלה או לקרובה
+  const rnd = (m, r) => r === 'down' ? Math.floor(m / 5) * 5 : r === 'up' ? Math.ceil(m / 5) * 5 : r === 'near' ? Math.round(m / 5) * 5 : m;
+  const minutes = (v, d) => !v ? null : v.sun != null ? rnd(sunset(d) + v.sun, v.round) : v.clock != null ? v.clock : null;
   const at = (p, d) => minutes(val(p, d), d);
   const sunText = v => v.sun === 0 ? 'בשקיעה' : `${Math.abs(v.sun)} דק׳ ${v.sun < 0 ? 'לפני' : 'אחרי'} השקיעה`;
 
@@ -103,26 +107,254 @@
   }
   const isSelichot = d => { const h = hebParts(d), n = +h.day; return (h.month === 'Elul' && n >= 2) || (h.month === 'Tishri' && n <= 9); };
 
-  const isErev = n => /ליל שבת/.test(n);
+  // ---------- סנכרון עם לוח ניסן (המסך שבבית הכנסת) ----------
+  // הזמנים נקראים מהלוח. השורות שבדף הן גיבוי, כשהלוח לא זמין. שורה שמתחילה ב-+ מופיעה באתר תמיד, גם כשיש סנכרון.
+  const LN = 'https://a.l-n.co.il/api/board/', LN_VER = 3;
+  const LN_TYPES = { 1: 'z.weekday', 2: 'z.shabbat', 8: 'z.purim', 16: 'z.pesach', 17: 'z.chmpesach', 21: 'z.shvii', 22: 'z.shavuot', 7: 'z.av', 11: 'z.rh1', 24: 'z.rh2', 12: 'z.kippur', 13: 'z.sukkot', 15: 'z.shmini', 14: 'z.chmsukkot' };
+  const LN_ROUND = { closer: 'near', '5-down': 'down', '5-up': 'up' };
+  let board = null;
+  const station = () => { const s = (document.querySelector('meta[data-edit-meta="ln.station"]')?.content || '').trim(); return /^\d+$/.test(s) ? s : ''; };
+  function inRange(ms) {
+    if (!ms || !+ms.byRange) return true;
+    const a = Date.parse(ms.beginDate), b = Date.parse(ms.endDate), n = Date.now();
+    return !(a > n) && !(b + 864e5 < n);
+  }
+  function fromBoard(data) {
+    const scr = (Array.isArray(data) ? data : []).find(s => s && s.type === 'mixed' && Array.isArray(s.data));
+    if (!scr) return null;
+    const out = {};
+    scr.data
+      .filter(x => x && x.screen_type === 'prayTimes' && x.show_on_luach && x.pray && LN_TYPES[x.type?.code] && inRange(x.moreSetting))
+      .sort((a, b) => (+a.order || 0) - (+b.order || 0))
+      .forEach(x => {
+        const name = String(x.pray.label || '').trim(), note = String(x.tfila_description || '').trim();
+        const round = LN_ROUND[x.roundingTime?.code] || null;
+        const times = (Array.isArray(x.times) ? x.times : []).filter(t => t && (t.code === 'sunset' ? /\d/.test(String(t.cal ?? '')) : clock(t.summer) != null || clock(t.winter) != null));
+        if (!name) return;
+        times.forEach((t, i) => {
+          const p = { name: times.length > 1 ? `${name} (מניין ${gem(i + 1)})` : name, note, erev: x.is_erev_hag === true, summer: null, winter: null };
+          if (t.code === 'sunset') p.summer = p.winter = { sun: parseInt(String(t.cal).replace(/\s/g, ''), 10) || 0, round };
+          else { p.summer = value(String(t.summer || '')); p.winter = value(String(t.winter || '')); }
+          (out[LN_TYPES[x.type.code]] ||= []).push(p);
+        });
+      });
+    // שעות של שיעורי שבת (את השיעורים עצמם, עם הפירוט, כותבים באתר)
+    const ls = scr.data.filter(x => x && x.screen_type === 'lessons' && x.show_on_luach && x.selectedType?.code === 2 && x.times && typeof x.times === 'object' && !Array.isArray(x.times)).map(x => {
+      const t = x.times, round = LN_ROUND[x.roundingTime?.code] || null;
+      if (t.code === 'sunset' && /\d/.test(String(t.cal ?? ''))) return { name: String(x.nameShior || ''), sun: parseInt(String(t.cal).replace(/\s/g, ''), 10) || 0, round };
+      const c = clock(String(t.time || t.clock || t.print || ''));
+      return c != null ? { name: String(x.nameShior || ''), clock: c } : null;
+    }).filter(Boolean);
+    if (ls.length) out._lessons = ls;
+    // שיעורי החגים
+    scr.data.filter(x => x && x.screen_type === 'lessons' && x.show_on_luach && LN_TYPES[x.selectedType?.code] && x.selectedType.code > 2 && x.times && !Array.isArray(x.times)).forEach(x => {
+      const t = x.times, round = LN_ROUND[x.roundingTime?.code] || null, rav = String(x.nameRav || '').trim();
+      const p = { name: String(x.nameShior || '').trim(), note: rav && rav !== 'רב בית הכנסת' ? rav : '', lesson: true, summer: null, winter: null };
+      if (!p.name) return;
+      if (t.code === 'sunset' && /\d/.test(String(t.cal ?? ''))) p.summer = p.winter = { sun: parseInt(String(t.cal).replace(/\s/g, ''), 10) || 0, round };
+      else { p.summer = value(String(t.summer || '')); p.winter = value(String(t.winter || '')); }
+      ((out._hl ||= {})[LN_TYPES[x.selectedType.code]] ||= []).push(p);
+    });
+    // זמני היום שמוצגים בלוח, וקובצי הזמנים שהלוח עצמו משתמש בהם
+    out._times = (scr.timesDay || []).filter(z => z && z.checked && z.tab === 'times').map(z => ({ name: String(z.name).replace(/\s+/g, ' ').trim(), group: +z.group || 0 }));
+    const gs = (Array.isArray(data) ? data : []).find(s => s && s.general_setting)?.general_setting;
+    if (gs && gs.ofek && gs.ofek.src) out._ofek = { src: gs.ofek.src, base: gs.ofek.time_base || '', upd: String(gs.ofek.updated_at || ''), before: +gs.shabat_min_befor_sunset || 20 };
+    // מודעות (התמונות שמתחלפות במסך)
+    const ms = (Array.isArray(data) ? data : []).find(s => s && s.type === 'messages' && Array.isArray(s.data));
+    if (ms) out._msgs = ms.data.filter(x => x && x.inScreen && !x.draft && /^[\w.-]+\.(jpe?g|png|webp)$/i.test(x.file_name || '')).map(x => ({
+      name: String(x.name || ''), file: x.file_name, a: +x.beginDate || 0, b: +x.finishDate || 0, days: Array.isArray(x.daysInWeek) ? x.daysInWeek.map(Number) : null,
+      between: x.timeType === 'between', sh: +x.time_start_h || 0, sm: +x.time_start_m || 0, eh: x.time_end_h == null ? 23 : +x.time_end_h, em: x.time_end_m == null ? 59 : +x.time_end_m, order: +x.order || 0 }));
+    return Object.keys(out).some(k => k[0] !== '_') ? out : null;
+  }
+  // שיעור באתר מזוהה בלוח לפי מילה משותפת בשם (גמרא, תהלים...)
+  const LSTOP = ['ספר', 'מסכת', 'פרש', 'שער', 'עם', 'בעין'];
+  const words = s => String(s).replace(/[יו]/g, '').replace(/["׳״'`\-–,.:()]/g, ' ').split(/\s+/).filter(w => w.length >= 3 && !LSTOP.includes(w));
+  function boardLesson(l) {
+    if (!board || !board._lessons || !/שבת/.test(l.day)) return null;
+    const w = words(l.name);
+    return board._lessons.find(b => words(b.name).some(x => w.includes(x))) || null;
+  }
+  const plusName = r => [r[0].replace(/^\+\s*/, ''), ...r.slice(1)];
+  // השורות של היום: מהלוח, ואם אין סנכרון, מהדף. שורות + נכנסות לפי השעה שלהן.
+  function list(key, d) {
+    if (!board) return rows(key).map(r => prayer(plusName(r)));
+    const out = (board[key] || []).slice();
+    rows(key).filter(r => r[0].startsWith('+')).map(r => prayer(plusName(r))).forEach(p => {
+      const t = d && at(p, d);
+      const i = t == null ? -1 : out.findIndex(q => !isErev(q) && at(q, d) > t);
+      if (i < 0) out.push(p); else out.splice(i, 0, p);
+    });
+    return out;
+  }
+  function useBoard(b) {
+    board = b;
+    if (b && b._ofek) syncZmanim(b._ofek);
+    const s = $('#zt-sync'), f = $('.zfoot');
+    if (s) s.hidden = !b;
+    if (f) f.hidden = !!b; // ההערה על סטייה בחישוב השקיעה נחוצה רק בלי סנכרון
+    renderAll();
+  }
+  async function syncBoard() {
+    const st = station();
+    if (!st || !window.fetch) return;
+    const key = 'ln-board-' + st;
+    let cache = null;
+    try { cache = JSON.parse(localStorage.getItem(key)); } catch (e) { cache = null; }
+    if (cache && cache.v === LN_VER && cache.rows) useBoard(cache.rows);
+    const get = async u => {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+      try { const r = await fetch(u, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
+    };
+    try {
+      const lu = (await get(`${LN}lastUpdate/${st}`))?.lastUpdate ?? null;
+      if (cache && cache.v === LN_VER && lu != null && cache.lu === lu && Date.now() - cache.at < 6 * 36e5) return;
+      const b = fromBoard(await get(`${LN}${st}`));
+      if (!b) return;
+      try { localStorage.setItem(key, JSON.stringify({ v: LN_VER, lu, at: Date.now(), rows: b })); } catch (e) { /* אין מקום בדפדפן */ }
+      useBoard(b);
+    } catch (e) { /* הלוח לא זמין כרגע: נשארים עם הזמנים האחרונים שנשמרו */ }
+  }
+
+  // ---------- זמני היום, מאותם קבצים שהלוח משתמש בהם ----------
+  let zm = null;
+  const SIM = { 'זריחה': 'זריחה נראית', 'זריחה נראית': 'זריחה', 'שקיעה': 'שקיעה נראית', 'שקיעה נראית': 'שקיעה', 'צאת הכוכבים': 'צאת הכוכבים דקות שוות', 'צאת הכוכבים דקות שוות': 'צאת הכוכבים', 'עמוד השחר 72 דקות': 'עמוד השחר 90 דקות', 'עמוד השחר 90 דקות': 'עמוד השחר 72 דקות' };
+  const ZKEYS = ['עמוד השחר 72 דקות', 'עמוד השחר 90 דקות', 'זריחה', 'זריחה נראית', 'סוף זמן ק"ש מג"א', 'סוף זמן ק"ש גר"א/ בעל התניא', 'סוף זמן תפילה מג"א', 'סוף זמן תפילה גר"א / בעל התניא', 'חצות', 'פלג המנחה', 'שקיעה', 'שקיעה נראית', 'צאת הכוכבים', 'צאת הכוכבים דקות שוות', 'צאת שבת וחג', 'כניסת הצום', 'צאת הצום', "סוף זמן שריפת חמץ מג''א", "סוף זמן שריפת חמץ הגר''א"];
+  const ddmm = d => { const p = parts(d); return [`${pad(p.d)}/${pad(p.m)}`, p.y]; };
+  // שעה מהקובץ (שעון חורף), ובקיץ מוסיפים שעה, כמו בלוח
+  function zget(d, name) {
+    if (!zm) return null;
+    let [k, y] = ddmm(d);
+    const prim = zm.days[`${k}/${y}`];
+    let v = prim && prim[name];
+    if (!v && zm.hasBase) { if (k === '29/02') k = '28/02'; const b = zm.base[k]; v = b && (b[name] || b[SIM[name]]); }
+    if (!v && prim && !zm.hasBase) v = prim[SIM[name]];
+    const c = clock(v);
+    return c == null ? null : c + (isSummer(d) ? 60 : 0);
+  }
+  function trimZ(json, keep) {
+    const out = {};
+    for (const [k, v] of Object.entries(json || {})) {
+      if (!keep(k) || !v || typeof v !== 'object') continue;
+      const o = {};
+      ZKEYS.forEach(z => { if (v[z]) o[z] = String(v[z]).slice(0, 5); });
+      out[k] = o;
+    }
+    return out;
+  }
+  async function syncZmanim(of) {
+    if (!of || !window.fetch) return;
+    const key = 'ln-zmanim', today = noon(parts(new Date()));
+    let cache = null;
+    try { cache = JSON.parse(localStorage.getItem(key)); } catch (e) { cache = null; }
+    const fresh = c => c && c.v === LN_VER && c.upd === of.upd && c.src === of.src && c.days[`${ddmm(addDays(today, 30)).join('/')}`];
+    if (fresh(cache)) { zm = cache; renderAll(); return; }
+    const url = s => 'https://a.l-n.co.il/' + String(s).replace(/^\/+/, '');
+    const get = async u => { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); } };
+    try {
+      const want = new Set(Array.from({ length: 62 }, (_, i) => ddmm(addDays(today, i - 1)).join('/')));
+      const days = trimZ(await get(url(of.src)), k => want.has(k));
+      let base = {};
+      if (of.base) base = trimZ(await get(url(of.base)), k => /^\d\d\/\d\d\/\d{4}$/.test(k));
+      const b2 = {};
+      Object.entries(base).forEach(([k, v]) => { b2[k.slice(0, 5)] = v; });
+      zm = { v: LN_VER, upd: of.upd, src: of.src, days, base: b2, hasBase: !!of.base && Object.keys(b2).length > 0 };
+      try { localStorage.setItem(key, JSON.stringify(zm)); } catch (e) { /* אין מקום בדפדפן */ }
+      renderAll();
+    } catch (e) { if (cache && cache.days) { zm = cache; renderAll(); } }
+  }
+  const ZNAME = { 'עמוד השחר 72 דקות': 'עלות השחר', 'עמוד השחר 90 דקות': 'עלות השחר', 'זריחה': 'זריחה', 'שקיעה': 'שקיעה', 'צאת הכוכבים': 'צאת הכוכבים', 'סוף זמן ק"ש מג"א': 'סוף זמן קריאת שמע', 'סוף זמן ק"ש גר"א/ בעל התניא': 'סוף זמן קריאת שמע', 'סוף זמן תפילה מג"א': 'סוף זמן תפילה', 'סוף זמן תפילה גר"א / בעל התניא': 'סוף זמן תפילה', 'חצות': 'חצות היום', 'פלג המנחה': 'פלג המנחה' };
+  const ZSUB = { 'עמוד השחר 72 דקות': '72 דקות', 'עמוד השחר 90 דקות': '90 דקות', 'סוף זמן ק"ש מג"א': 'מגן אברהם', 'סוף זמן ק"ש גר"א/ בעל התניא': 'הגר״א ובעל התניא', 'סוף זמן תפילה מג"א': 'מגן אברהם', 'סוף זמן תפילה גר"א / בעל התניא': 'הגר״א ובעל התניא' };
+  // תענית: הימים שבהם מציגים תחילת וסוף הצום
+  function fast(d) {
+    const h = hebParts(d), n = +h.day, mo = h.month, wd = weekday(d);
+    if (mo === 'Tishri' && (n === 3 && wd !== 6 || n === 4 && wd === 0)) return 'צום גדליה';
+    if (mo === 'Tevet' && n === 10) return 'עשרה בטבת';
+    if ((mo === 'Adar' || mo === 'Adar II') && (n === 13 && wd !== 6 || n === 11 && wd === 4)) return 'תענית אסתר';
+    if (mo === 'Tamuz' && (n === 17 && wd !== 6 || n === 18 && wd === 0)) return 'שבעה עשר בתמוז';
+    if (mo === 'Av' && (n === 9 && wd !== 6 || n === 10 && wd === 0)) return 'תשעה באב';
+    return null;
+  }
+  function dayZmanim(d) {
+    const out = [];
+    if (!zm || !board || !board._times) return out;
+    const wd = weekday(d), h = hebParts(d), fn = fast(d);
+    board._times.forEach(z => {
+      if (z.group >= 1 && z.group <= 3) { const t = zget(d, z.name); if (t != null) out.push({ name: ZNAME[z.name] || z.name, sub: ZSUB[z.name] || '', t }); }
+      else if (z.group === 4 && /כניסת/.test(z.name) && wd === 5) { const s = zget(d, 'שקיעה'); if (s != null) out.push({ name: 'הדלקת נרות וכניסת שבת', sub: `${board._ofek?.before || 20} דק׳ לפני השקיעה`, t: s - (board._ofek?.before || 20) }); }
+      else if (z.group === 4 && /צאת/.test(z.name) && wd === 6) { const t = zget(d, 'צאת שבת וחג'); if (t != null) out.push({ name: 'צאת השבת', sub: '', t }); }
+      else if (z.group === 5 && fn && /כניסת הצום/.test(z.name)) {
+        const t = fn === 'תשעה באב' ? zget(addDays(d, -1), 'שקיעה') : zget(d, 'כניסת הצום');
+        if (t != null) out.push({ name: fn === 'תשעה באב' ? 'תחילת הצום (אמש, בשקיעה)' : 'תחילת הצום', sub: fn, t });
+      }
+      else if (z.group === 5 && fn && /צאת הצום/.test(z.name)) { const t = zget(d, 'צאת הצום'); if (t != null) out.push({ name: 'סוף הצום', sub: fn, t }); }
+      else if (z.group === 5 && h.month === 'Nisan' && +h.day === 14 && /חמץ/.test(z.name)) {
+        const k = /אכילת/.test(z.name) ? 'סוף זמן תפילה מג"א' : /הגר/.test(z.name) ? "סוף זמן שריפת חמץ הגר''א" : "סוף זמן שריפת חמץ מג''א";
+        const t = zget(d, k);
+        if (t != null) out.push({ name: /אכילת/.test(z.name) ? 'סוף זמן אכילת חמץ' : 'סוף זמן ביעור חמץ', sub: /הגר/.test(z.name) ? 'הגר״א' : 'מגן אברהם', t });
+      }
+    });
+    return out.sort((a, b) => a.t - b.t);
+  }
+  function renderDay(now) {
+    const box = $('#zday');
+    if (!box) return;
+    const d = noon(parts(now)), list = dayZmanim(d);
+    box.hidden = !list.length;
+    if (!list.length) return;
+    $('#zday-date').textContent = `${DAYS[weekday(d)]}, ${hebText(d)}`;
+    const ul = el('ul', 'zlist zlist--day'), p = parts(now);
+    list.forEach(z => {
+      const li = el('li', 'zrow' + (z.t < p.mins ? ' zrow--past' : '')), n = el('div', 'zrow__name'), tm = el('div', 'zrow__time');
+      n.append(el('b', '', z.name));
+      if (z.sub) n.append(el('small', '', z.sub));
+      tm.append(el('b', '', fmt(z.t)));
+      li.append(n, tm);
+      ul.append(li);
+    });
+    $('#zday-list').replaceChildren(ul);
+  }
+  // ---------- מודעות מהלוח ----------
+  function renderNotices(now) {
+    const sec = $('#notices'), grid = $('#notices-grid');
+    if (!sec || !grid) return;
+    const t = now.getTime(), p = parts(now), wd = weekday(noon(p)) + 1, m = p.mins;
+    const list = (board && board._msgs || []).filter(x => x.a <= t && t <= x.b && (!x.days || x.days.includes(wd)) && (!x.between || (m >= x.sh * 60 + x.sm && m <= x.eh * 60 + x.em))).sort((a, b) => a.order - b.order);
+    sec.hidden = !list.length;
+    grid.replaceChildren(...list.map(x => {
+      const a = el('a', 'notice'), img = el('img');
+      a.href = 'https://a.l-n.co.il/storage/messages/' + encodeURIComponent(x.file);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      img.src = a.href;
+      img.alt = x.name || 'מודעה';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', () => a.remove());
+      a.append(img);
+      return a;
+    }));
+  }
+
+  const isErev = p => p.erev === true || /ליל שבת|ערב שבת|קבלת שבת/.test(p.name);
   function daily(d) {
     const sp = special(d);
     if (sp) return { special: sp, list: [] };
     const wd = weekday(d);
-    const chol = rows('z.weekday').map(prayer), shab = rows('z.shabbat').map(prayer);
-    let list;
-    if (wd === 6) list = shab.filter(p => !isErev(p.name)).concat(lessons().filter(isShabbat).map(l => ({ l, t: lessonTime(l, d) })).filter(x => x.t != null).map(x => ({ name: 'שיעור: ' + x.l.name, note: '', lesson: true, summer: { clock: x.t }, winter: { clock: x.t } })));
+    const chol = list('z.weekday', d), shab = list('z.shabbat', d);
+    let day;
+    if (wd === 6) day = shab.filter(p => !isErev(p)).concat(lessons().filter(isShabbat).map(l => ({ l, t: lessonTime(l, d) })).filter(x => x.t != null).map(x => ({ name: 'שיעור: ' + x.l.name, note: '', lesson: true, summer: { clock: x.t }, winter: { clock: x.t } })));
     else {
-      list = chol.filter(p => !/סליחות/.test(p.name) || isSelichot(d));
+      day = chol.filter(p => !/סליחות/.test(p.name) || isSelichot(d));
       const mt = p => /שני/.test(p.note) && /חמישי/.test(p.note);
-      const useMT = list.some(mt) && (wd === 1 || wd === 4);
-      list = list.filter(p => (useMT && p.name === 'שחרית') ? mt(p) : !mt(p));
-      if (wd === 5) list = list.filter(p => !/מנחה|ערבית/.test(p.name) && !val(p, d)?.text).concat(shab.filter(p => isErev(p.name)));
+      const useMT = day.some(mt) && (wd === 1 || wd === 4);
+      day = day.filter(p => (useMT && p.name === 'שחרית') ? mt(p) : !mt(p));
+      if (wd === 5) day = day.filter(p => !/מנחה|ערבית/.test(p.name) && !val(p, d)?.text).concat(shab.filter(isErev));
     }
     // שיעור של יום חול שצמוד לתפילה ("אחרי ערבית") מופיע בסוף הרשימה
-    if (wd !== 6) lessons().filter(l => l.day === DAYS[wd] && l.rule && lessonTime(l, d) == null).forEach(l => list.push({ name: 'שיעור: ' + l.name, note: '', lesson: true, summer: { text: l.rule }, winter: { text: l.rule } }));
+    if (wd !== 6) lessons().filter(l => l.day === DAYS[wd] && l.rule && lessonTime(l, d) == null).forEach(l => day.push({ name: 'שיעור: ' + l.name, note: '', lesson: true, summer: { text: l.rule }, winter: { text: l.rule } }));
     // שורת מילים (כמו לימוד) נשארת צמודה לתפילה שלפניה
     let last = 0;
-    const timed = list.filter(p => val(p, d)).map(p => {
+    const timed = day.filter(p => val(p, d)).map(p => {
       const v = val(p, d), m = minutes(v, d);
       if (m != null) last = m;
       return { ...p, text: m == null ? v.text : null, t: m ?? last + 0.5 };
@@ -133,14 +365,26 @@
   const lessons = () => rows('l.list').map(([day, name = '', desc = '', now = '', rule = '']) => ({ day, name, desc, now, rule }));
   const anchor = l => /^(מנחה|ערבית)\s*[-−–]\s*(\d+)/.exec(l.rule);
   const anchorText = m => `${m[2] === '30' ? 'חצי שעה' : m[2] === '45' ? 'שלושת רבעי שעה' : m[2] + ' דקות'} לפני ${m[1]}`;
-  const shabbatAnchor = n => rows('z.shabbat').map(prayer).find(p => !isErev(p.name) && p.name.startsWith(n));
+  const shabbatAnchor = n => list('z.shabbat', null).find(p => !isErev(p) && p.name.startsWith(n));
   function lessonTime(l, sat) { // דקות מתחילת היום, או ריק אם לא נכתבה שעה
+    const b = boardLesson(l);
+    if (b) return b.sun != null ? rnd(sunset(sat) + b.sun, b.round) : b.clock;
     const m = anchor(l);
-    if (!m) return clock(l.rule);
+    if (!m) { const v = value(l.rule || ''); return v && v.sun != null ? minutes(v, sat) : clock(l.rule); }
     const p = shabbatAnchor(m[1]), t = p ? at(p, sat) : null;
     return t == null ? null : t - +m[2];
   }
   const isShabbat = l => /שבת/.test(l.day);
+  // ההסבר הקטן ליד שעת השיעור
+  const lessonHint = l => { const b = boardLesson(l), m = anchor(l); if (b) return b.sun != null ? sunText({ sun: b.sun }) : ''; if (m) return anchorText(m); const v = value(l.rule || ''); return v && v.sun != null ? sunText(v) : ''; };
+  // לפני איזו תפילה מופיע שיעור השבת בלוח
+  function lessonBefore(l, sat, pl) {
+    const t = lessonTime(l, sat);
+    if (t == null) return null;
+    const m = !boardLesson(l) && anchor(l);
+    if (m) return shabbatAnchor(m[1])?.name ?? null;
+    return pl.find(q => !isErev(q) && at(q, sat) != null && at(q, sat) > t)?.name ?? '';
+  }
   function renderLessons(now) {
     const box = $('#lessons');
     if (!box) return;
@@ -155,11 +399,11 @@
       if (l.desc) body.append(el('p', '', l.desc));
       if (l.now) body.append(el('span', 'lesson__now', l.now));
       li.append(day, body);
-      const m = anchor(l), t = lessonTime(l, r.sat);
+      const t = lessonTime(l, r.sat), hint = lessonHint(l);
       if (t != null) {
         const time = el('div', 'lesson__time');
         time.append(el('b', '', fmt(t)));
-        if (m) time.append(el('small', '', anchorText(m)));
+        if (hint) time.append(el('small', '', hint));
         li.append(time);
       } else if (l.rule) {
         const time = el('div', 'lesson__time');
@@ -216,23 +460,39 @@
   const START = ['הודו', 'קורבנות', 'למנצח'];
   const noteText = n => START.includes(n) ? `מתחילים מ״${n}״` : n;
   const ref = now => { const t = noon(parts(now)), wd = weekday(t); return { fri: addDays(t, 5 - wd), sat: addDays(t, 6 - wd) }; };
+  // התאריך הקרוב של חג, כדי לדעת אם הוא בקיץ או בחורף
+  const hcache = {};
+  function holDate(key) {
+    const t = noon(parts(new Date())), id = key + t.getTime();
+    if (!(id in hcache)) {
+      hcache[id] = null;
+      for (let i = 0; i < 400; i++) { const x = addDays(t, i); if (special(x) === key) { hcache[id] = x; break; } }
+    }
+    return hcache[id];
+  }
   function table(key, now, holiday) {
-    const ul = el('ul', 'zlist'), r = ref(now);
-    rows(key).map(prayer).filter(p => holiday || !/סליחות/.test(p.name) || isSelichot(noon(parts(now)))).forEach(p => {
-      if (key === 'z.shabbat' && !isErev(p.name)) lessons().filter(isShabbat).forEach(l => { // השיעור מופיע לפני התפילה שהוא צמוד אליה
-        const m = anchor(l), t = lessonTime(l, r.sat);
-        if (!m || t == null || shabbatAnchor(m[1])?.name !== p.name) return;
-        const row = el('li', 'zrow zrow--lesson'), n = el('div', 'zrow__name'), tm = el('div', 'zrow__time');
-        n.append(el('b', '', l.name), el('small', '', 'שיעור'));
-        tm.append(el('b', '', fmt(t)), el('small', '', anchorText(m)));
-        row.append(n, tm);
-        ul.append(row);
+    const ul = el('ul', 'zlist'), r = ref(now), hd = holiday ? (holDate(key) || noon(parts(now))) : null;
+    const pl = list(key, holiday ? hd : key === 'z.shabbat' ? r.sat : noon(parts(now)));
+    // שיעורי החג בסוף הרשימה: בלוח לא כתוב אם השיעור בערב החג או ביום החג עצמו
+    if (holiday && board && board._hl && board._hl[key]) pl.push(...board._hl[key]);
+    const lessonRow = l => {
+      const row = el('li', 'zrow zrow--lesson'), n = el('div', 'zrow__name'), tm = el('div', 'zrow__time'), hint = lessonHint(l);
+      n.append(el('b', '', l.name), el('small', '', 'שיעור'));
+      tm.append(el('b', '', fmt(lessonTime(l, r.sat))));
+      if (hint) tm.append(el('small', '', hint));
+      row.append(n, tm);
+      return row;
+    };
+    pl.filter(p => holiday || !/סליחות/.test(p.name) || isSelichot(noon(parts(now)))).forEach(p => {
+      if (key === 'z.shabbat' && !isErev(p)) lessons().filter(isShabbat).forEach(l => { // השיעור מופיע לפני התפילה שאחריו
+        if (lessonBefore(l, r.sat, pl) === p.name) ul.append(lessonRow(l));
       });
-      const li = el('li', 'zrow'), name = el('div', 'zrow__name'), time = el('div', 'zrow__time');
+      const li = el('li', 'zrow' + (p.lesson ? ' zrow--lesson' : '')), name = el('div', 'zrow__name'), time = el('div', 'zrow__time');
       name.append(el('b', '', p.name));
-      if (p.note) name.append(el('small', '', noteText(p.note)));
-      const base = key === 'z.shabbat' ? (isErev(p.name) ? r.fri : r.sat) : now;
-      const v = holiday ? (val(p, now) || p.summer || p.winter) : val(p, base);
+      if (p.lesson) name.append(el('small', '', p.note ? 'שיעור · ' + p.note : 'שיעור'));
+      else if (p.note) name.append(el('small', '', noteText(p.note)));
+      const base = key === 'z.shabbat' ? (isErev(p) ? r.fri : r.sat) : now;
+      const v = holiday ? (val(p, hd) || p.summer || p.winter) : val(p, base);
       if (!v) { if (!holiday && (p.summer || p.winter)) return; time.append(el('b', 'zrow__sun', 'יתעדכן')); }
       else if (v.text) time.append(el('b', 'zrow__sun', v.text));
       else if (v.sun != null && holiday) time.append(el('b', 'zrow__sun', sunText(v)));
@@ -247,6 +507,7 @@
       li.append(name, time);
       ul.append(li);
     });
+    if (key === 'z.shabbat') lessons().filter(isShabbat).filter(l => lessonBefore(l, r.sat, pl) === '').forEach(l => ul.append(lessonRow(l))); // שיעור אחרי כל התפילות
     return ul;
   }
   let hol = 'z.purim';
@@ -255,8 +516,12 @@
     put('#zt-weekday', table('z.weekday', now));
     put('#zt-shabbat', table('z.shabbat', now));
     const sd = $('#zt-shabbat-date');
-    if (sd) sd.textContent = 'השבת הקרובה: ' + hebText(ref(now).sat);
-    $('#zt-chips').replaceChildren(...HOL.filter(h => rows(h[0]).length).map(([k, n]) => {
+    if (sd) {
+      const rr = ref(now), s = zm ? zget(rr.fri, 'שקיעה') : null, out = zm ? zget(rr.sat, 'צאת שבת וחג') : null, bf = board?._ofek?.before || 20;
+      sd.textContent = 'השבת הקרובה: ' + hebText(rr.sat);
+      if (s != null && out != null) sd.append(el('span', 'znote__line', `כניסת השבת ${fmt(s - bf)} · צאת השבת ${fmt(out)}`));
+    }
+    $('#zt-chips').replaceChildren(...HOL.filter(h => list(h[0], null).length).map(([k, n]) => {
       const b = el('button', 'chip' + (k === hol ? ' chip--on' : ''), n);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(k === hol));
@@ -320,14 +585,16 @@
     $('#geula-days').textContent = c.days === 0 ? 'היום, תשעה באב' : c.days === 1 ? 'ועוד יום אחד' : `ועוד ${c.days} ימים`;
   }
 
-  function renderAll() { const now = new Date(); renderToday(now); renderTables(now); renderLessons(now); renderGeula(now); renderVideos(); }
+  function renderAll() { const now = new Date(); renderToday(now); renderDay(now); renderNotices(now); renderTables(now); renderLessons(now); renderGeula(now); renderVideos(); }
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.ztab').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
     const sp = special(new Date());
     if (sp) hol = sp;
     renderAll();
-    setInterval(() => { renderToday(new Date()); renderGeula(new Date()); }, 30000);
+    syncBoard();
+    setInterval(() => { renderToday(new Date()); renderDay(new Date()); renderGeula(new Date()); }, 30000);
+    setInterval(syncBoard, 30 * 6e4);
     let t;
     new MutationObserver(() => { clearTimeout(t); t = setTimeout(renderAll, 60); }).observe($('#data-src'), { subtree: true, childList: true, characterData: true });
 
@@ -336,5 +603,5 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
     items.forEach(e => io.observe(e));
   });
-  window.Zmanim = { churban, daily, sunset, special, isSummer, renderToday, hebText, fmt };
+  window.Zmanim = { churban, daily, dayZmanim, zget, fast, zm: () => zm, fromBoard, syncBoard, list, holDate, board: () => board, sunset, special, isSummer, renderToday, hebText, fmt };
 })();

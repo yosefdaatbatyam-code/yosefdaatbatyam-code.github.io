@@ -7,6 +7,7 @@
   <meta name="description" data-edit-meta="seo.description" data-label="תיאור הדף בגוגל" data-type="long" content="בית כנסת החיד״א, רחוב משה שרת 37 בת ים. זמני תפילות לחול, שבת וחג, שיעורי תורה, ניגונים בנוסח יהודי מצרים ותרומה מאובטחת.">
   <meta name="lazy:whatsapp" data-edit-meta="contact.whatsapp" data-label="מספר וואטסאפ ראשי" content="054-2052475">
   <meta name="lazy:wa-message" data-edit-meta="contact.wa_message" data-label="ההודעה המוכנה בוואטסאפ" data-type="long" content="שלום, הגעתי דרך האתר של בית כנסת החיד״א">
+  <meta name="lazy:ln-station" data-edit-meta="ln.station" data-label="מספר העמדה בלוח ניסן. הזמנים נקראים ממנו (ריק = בלי סנכרון)" content="815">
   <meta name="lazy:geula-base" data-edit-meta="geula.base" data-label="שנת החורבן לבריאת העולם (מניין השנים לחורבן)" content="3828">
   <meta name="lazy:donate" data-edit-meta="contact.donate" data-label="קישור לתרומה" content="https://nedar.im/7016732">
   <meta name="lazy:youtube" data-edit-meta="contact.youtube" data-label="קישור לערוץ היוטיוב" content="https://www.youtube.com/channel/UCEADicZIOeippkk6WcjbNYw">
@@ -21,11 +22,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script>document.documentElement.classList.add('js');</script>
   <script src="config.js?v=6"></script>
   <script src="content.js?v=6" defer></script>
-  <script src="script.js?v=6" defer></script>
+  <script src="script.js?v=8" defer></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Synagogue", "name": "בית כנסת החיד״א בת ים", "alternateName": ["בית כנסת החידא בת ים", "בית הכנסת החיד\"א", "Beit Knesset HaHida Bat Yam"], "url": "https://yosefdaatbatyam-code.github.io/", "image": "https://yosefdaatbatyam-code.github.io/assets/hero-ark.jpg", "logo": "https://yosefdaatbatyam-code.github.io/assets/logo-full.png", "telephone": "+972-54-205-2475", "email": "yosefdaatbatyam@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "משה שרת 37", "addressLocality": "בת ים", "addressCountry": "IL"}, "sameAs": ["https://www.youtube.com/channel/UCEADicZIOeippkk6WcjbNYw"]}</script>
 </head>
 <body>
@@ -108,8 +109,28 @@
           <div class="zpane" data-pane="weekday"><div id="zt-weekday"></div></div>
           <div class="zpane" data-pane="shabbat" hidden><p class="znote" id="zt-shabbat-date"></p><div id="zt-shabbat"></div></div>
           <div class="zpane" data-pane="holidays" hidden><div class="chips" id="zt-chips"></div><div id="zt-holidays"></div><p class="znote" data-edit="z.hnote" data-label="הערה מתחת לזמני החגים">השעות לפי הלוח האחרון שהוזן, ומתעדכנות לקראת כל חג.</p></div>
+          <p class="znote zsync" id="zt-sync" hidden data-edit="z.sync" data-label="שורה שמופיעה כשהזמנים מגיעים מלוח ניסן">הזמנים מתעדכנים אוטומטית מהלוח שבבית הכנסת.</p>
+        </div>
+        <div class="zbox zday rv" id="zday" hidden>
+          <h3 class="zday__title" data-edit="zd.title" data-label="זמני היום, כותרת">זמני היום</h3>
+          <p class="znote" id="zday-date"></p>
+          <div id="zday-list"></div>
+          <p class="znote znote--end" data-edit="zd.note" data-label="זמני היום, הערה">לפי הזמנים שבלוח בית הכנסת.</p>
+        </div>
+        <div class="zfoot">
           <p class="znote znote--end" data-edit="z.note" data-label="הערה מתחת ללוח">חישוב השקיעה עשוי לסטות בדקה או שתיים. הלוח שבבית הכנסת הוא הקובע.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="section notices-wrap" id="notices" hidden data-section="מודעות מהלוח">
+      <div class="wrap">
+        <div class="head head--center rv">
+          <span class="eyebrow" data-edit="n.eyebrow" data-label="תווית מעל הכותרת">מודעות</span>
+          <h2 class="title"><span data-edit="n.t1" data-label="כותרת, תחילה">מה קורה</span> <em data-edit="n.em" data-label="כותרת, המילה המודגשת">השבוע</em></h2>
+          <p class="head__sub" data-edit="n.sub" data-label="משפט הסבר" data-type="long">המודעות שמוצגות עכשיו על המסך בבית הכנסת.</p>
+        </div>
+        <div class="notices" id="notices-grid"></div>
       </div>
     </section>
 
@@ -308,74 +329,74 @@
 
   <!-- הנתונים של הלוחות והסרטונים. נערכים באזור הניהול, והדף נבנה מהם -->
   <div id="data-src" hidden>
-    <div data-section="שעות התפילה (עריכת הלוח)">
-<div data-edit="z.weekday" data-type="long" data-label="חול: שם | זמן | הערה">סליחות | 5:10
+    <div data-section="שעות התפילה (גיבוי. הזמנים עצמם מגיעים מלוח ניסן. שורה שמתחילה ב-+ מופיעה תמיד)">
+<div data-edit="z.weekday" data-type="long" data-label="חול: שם | זמן | הערה">שחרית | קיץ 6:15, חורף 6:10 | הודו
 שחרית | קיץ 6:10, חורף 6:05 | שני וחמישי
-שחרית | 6:15 | הודו
-מנחה וערבית | קיץ 17:45 | למנצח
-מנחה | חורף שקיעה -15 | למנצח
-לימוד רמב"ם | חורף בין מנחה לערבית | הלכה או שתיים, דברים נפלאים ונעימים
-ערבית | חורף שקיעה +10</div>
-<div data-edit="z.shabbat" data-type="long" data-label="שבת: שם | זמן | הערה">מנחה וערבית ליל שבת | שקיעה -25
+מנחה וערבית | חורף 16:20 | למנצח
+סליחות | קיץ 5:00, חורף 5:05
++ לימוד רמב"ם | חורף בין מנחה לערבית | הלכה או שתיים, דברים נפלאים ונעימים</div>
+<div data-edit="z.shabbat" data-type="long" data-label="שבת: שם | זמן | הערה | ערב (לשורה של ערב שבת)">שיר השירים | 16:15 |  | ערב
+מנחה ערב שבת | 13:00 |  | ערב
+קבלת שבת | שקיעה -5 עיגול למטה |  | ערב
 שחרית שבת | 7:30 | קורבנות
-תהילים לילדים | קיץ 13:30, חורף 13:00
-מנחה שבת | שקיעה -100
-ערבית מוצ"ש | שקיעה +20</div>
-<div data-edit="z.purim" data-type="long" data-label="פורים: שם | זמן | הערה">מנחה ערב פורים | 17:20
-קריאת מגילה לילה | 18:05
++ תהילים לילדים | קיץ 13:30, חורף 13:00
+מנחה שבת | שקיעה -100 עיגול
+ערבית מוצ"ש | שקיעה +20 עיגול למטה</div>
+<div data-edit="z.purim" data-type="long" data-label="פורים: שם | זמן | הערה">מנחה ערב פורים | 17:15
+קריאת מגילה לילה | 18:00
 שחרית פורים | 7:00
-קריאת מגילה יום | 7:40</div>
-<div data-edit="z.pesach" data-type="long" data-label="פסח: שם | זמן | הערה">מנחה ערב חג | 13:30
-ערבית חג | שקיעה +20
+קריאת מגילה יום | 7:45
+מנחה פורים | 12:30</div>
+<div data-edit="z.pesach" data-type="long" data-label="פסח: שם | זמן | הערה">מנחה ערב חג | שקיעה -20 עיגול | דרשה קצרה וערבית
 שחרית חג | 8:00
-מנחה חג | שקיעה -23
+מנחה חג | שקיעה -23 עיגול
+ערבית צאת החג | שקיעה +20 עיגול</div>
+<div data-edit="z.chmpesach" data-type="long" data-label="חול המועד פסח: שם | זמן | הערה">שחרית | קיץ 7:15, חורף 12:00 | הודו
+מנחה וערבית | קיץ 17:30, חורף 12:00 | פלג</div>
+<div data-edit="z.shvii" data-type="long" data-label="שביעי של פסח: שם | זמן | הערה">מנחה ערב חג | שקיעה -20 עיגול
+שחרית חג | קיץ 7:30, חורף 12:00
+מנחה חג | שקיעה -20 עיגול
 ערבית צאת החג | שקיעה +20</div>
-<div data-edit="z.chmpesach" data-type="long" data-label="חול המועד פסח: שם | זמן | הערה">שחרית | 7:15 | הודו
-מנחה וערבית | 17:30 | פלג</div>
-<div data-edit="z.shvii" data-type="long" data-label="שביעי של פסח: שם | זמן | הערה">מנחה ערב חג | שקיעה -20
-שחרית חג | 7:30
-מנחה חג | 13:30
-ערבית צאת החג | שקיעה +20</div>
-<div data-edit="z.shavuot" data-type="long" data-label="שבועות: שם | זמן | הערה">מנחה וערבית ליל החג | 19:30
-שחרית חג | 3:55 | מוקדמת
-מנחה חג | שקיעה -20
-ערבית צאת החג | שקיעה +20</div>
-<div data-edit="z.av" data-type="long" data-label="ט&#x27; באב: שם | זמן | הערה">מנחה ערב תשעה באב | 16:00
-ערבית ליל תשעה באב | 20:00
-שחרית | 7:30
-מנחה | 19:00
-ערבית | 19:40</div>
-<div data-edit="z.rh1" data-type="long" data-label="ראש השנה א&#x27;: שם | זמן | הערה">מנחה ערב חג | 18:05
-אחות קטנה | 18:35
-שחרית חג | 7:00
-תקיעת שופר | 8:45 | משוער
-מנחה חג | 17:55</div>
-<div data-edit="z.rh2" data-type="long" data-label="ראש השנה ב&#x27;: שם | זמן | הערה">שחרית חג | 7:00
-תקיעת שופר | 8:45 | משוער
-מנחה חג | 18:05</div>
-<div data-edit="z.kippur" data-type="long" data-label="יום כיפור: שם | זמן | הערה">מנחה ערב יום כיפור | 13:30 | מוקדמת
-פיוט "לך אלי" | 18:05
-שחרית כיפור | 7:00
-מנחה כיפור | 16:00
-נעילה | 17:40</div>
-<div data-edit="z.sukkot" data-type="long" data-label="סוכות: שם | זמן | הערה">מנחה ערב חג | שקיעה -20
-שחרית חג | 7:30
-מנחה חג | שקיעה -25
-ערבית צאת החג | שקיעה +20</div>
-<div data-edit="z.chmsukkot" data-type="long" data-label="חול המועד סוכות: שם | זמן | הערה">שחרית | 7:00 | הודו
-מנחה וערבית | 16:40 | פלג, חוץ מיום שלישי
-מנחה וערבית | 17:40 | יום ג' הושענא רבא</div>
-<div data-edit="z.shmini" data-type="long" data-label="שמיני עצרת: שם | זמן | הערה">מנחה ערב חג | שקיעה -20
-שחרית חג | 7:30
-מנחה חג | שקיעה -20
-ערבית צאת החג | שקיעה +20</div>
+<div data-edit="z.shavuot" data-type="long" data-label="שבועות: שם | זמן | הערה">מנחה וערבית ליל החג | 19:15
+שחרית חג | קיץ 3:55, חורף 12:00 | מוקדמת
+מנחה חג | שקיעה -20 עיגול</div>
+<div data-edit="z.av" data-type="long" data-label="ט&#x27; באב: שם | זמן | הערה">מנחה ערב תשעה באב | 13:30
+ערבית ליל תשעה באב | 20:15
+מנחה | 19:15
+ערבית | קיץ 19:40, חורף 12:00
+שחרית | קיץ 7:30, חורף 12:00</div>
+<div data-edit="z.rh1" data-type="long" data-label="ראש השנה א&#x27;: שם | זמן | הערה">מנחה ערב חג | שקיעה -30 עיגול למטה
+אחות קטנה | קיץ 18:35, חורף 12:00
+שחרית חג | קיץ 7:00, חורף 12:00
+תקיעת שופר | קיץ 8:45, חורף 12:00 | משוער
+מנחה חג | שקיעה -30 עיגול למעלה</div>
+<div data-edit="z.rh2" data-type="long" data-label="ראש השנה ב&#x27;: שם | זמן | הערה">שחרית חג | קיץ 7:00, חורף 12:00
+תקיעת שופר | קיץ 8:45, חורף 12:00 | משוער
+מנחה חג | שקיעה -25 עיגול למעלה
+ערבית מוצאי חג | שקיעה +20 עיגול</div>
+<div data-edit="z.kippur" data-type="long" data-label="יום כיפור: שם | זמן | הערה">מנחה ערב יום כיפור | קיץ 13:30, חורף 12:00 | מוקדמת
+פיוט "לך אלי" | 18:15
+שחרית כיפור | קיץ 7:00, חורף 12:00
+מנחה כיפור | 16:15
+נעילה | 18:05</div>
+<div data-edit="z.sukkot" data-type="long" data-label="סוכות: שם | זמן | הערה">מנחה ערב חג | שקיעה -20 עיגול למעלה
+שחרית חג | קיץ 7:30, חורף 12:00
+מנחה חג | שקיעה -110
+ערבית צאת החג | שקיעה +20 עיגול למטה</div>
+<div data-edit="z.chmsukkot" data-type="long" data-label="חול המועד סוכות: שם | זמן | הערה">שחרית | 7:15 | הודו
+מנחה וערבית | 16:55 | פלג-חוץ מיום חמישי
+מנחה וערבית | שקיעה -20 עיגול | יום ה' הושענא רבא</div>
+<div data-edit="z.shmini" data-type="long" data-label="שמיני עצרת: שם | זמן | הערה">מנחה ערב חג | שקיעה -20 עיגול למעלה
+שחרית חג | 7:15
+מנחה חג | שקיעה -110 עיגול למעלה
+ערבית צאת החג | שקיעה +20 עיגול למטה</div>
     </div>
     <div data-section="לוח השיעורים">
 <div data-edit="l.list" data-type="long" data-label="שיעורים: יום | נושא | פירוט | היכן אוחזים | שעה">יום שני | משנה ונביא | לומדים משנה בעיון, עד להלכה. זכינו לסיים כמעט את כל סדר מועד. בנביאים סיימנו את רוב הנביאים הראשונים. | כעת: מסכת חגיגה, וספר ירמיה | אחרי ערבית
 יום שלישי | הלכות שבת | על פי סדר מלאכות שבת, עם מקורות ההלכה מן התלמוד והראשונים. | | אחרי ערבית
 יום רביעי | פרשת שבוע | בכל שנה לומדים עלייה אחת, עם רש"י ועוד מפרשים. | השנה: עליית חמישי | אחרי ערבית
-שבת | גמרא, מסכת ברכות | גמרא, רש"י ותוספות, עד להלכה. | | מנחה -45
-שבת | ספר תהלים | לימוד תהלים בעיון, לקראת צאת השבת. | | ערבית -30</div>
+שבת | גמרא, מסכת ברכות | גמרא, רש"י ותוספות, עד להלכה. | | שקיעה -145 עיגול
+שבת | ספר תהלים | לימוד תהלים בעיון, לקראת צאת השבת. | | שקיעה -15 עיגול</div>
     </div>
     <div data-section="רשימת הסרטונים">
 <div data-edit="v.nusach" data-type="long" data-label="ניגונים ופיוטים: שם | קישור | אורך">קריאת מגילת אסתר, נוסח יהודי מצרים | https://www.youtube.com/watch?v=bOQh3AWiags | 32:04
