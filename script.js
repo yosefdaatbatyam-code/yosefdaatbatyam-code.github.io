@@ -363,6 +363,30 @@
     }));
   }
 
+  // ---------- התראות ושינויים חד-פעמיים ----------
+  const dmy = s => { const m = /(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(s || ''); return m ? `${m[3]}-${pad(+m[2])}-${pad(+m[1])}` : ''; };
+  const isoDay = d => { const p = parts(d); return `${p.y}-${pad(p.m)}-${pad(p.d)}`; };
+  function renderAlerts(now) {
+    const box = $('#alerts'), ul = $('#alerts-list');
+    if (!box || !ul) return;
+    const today = isoDay(now);
+    const list = rows('a.list').map(([d, ...t]) => ({ until: dmy(d), text: t.join(' | ').trim() })).filter(a => a.until && a.text && a.until >= today).sort((a, b) => a.until < b.until ? -1 : 1);
+    box.hidden = !list.length;
+    ul.replaceChildren(...list.map(a => el('li', a.until === today ? 'alerts__today' : '', (a.until === today ? 'היום! ' : '') + a.text)));
+  }
+  function overrides(d, list) {
+    const day = isoDay(d);
+    rows('z.override').forEach(([dt, name = '', rule = '', note = '']) => {
+      if (dmy(dt) !== day || !name) return;
+      const v = value(rule);
+      if (!v) return;
+      const p = list.find(q => !q.lesson && (q.name === name || q.name.startsWith(name)));
+      if (p) { p.summer = p.winter = v; if (note) p.note = note; }
+      else list.push({ name, note, summer: v, winter: v });
+    });
+    return list;
+  }
+
   const isErev = p => p.erev === true || /ליל שבת|ערב שבת|קבלת שבת/.test(p.name);
   function daily(d) {
     const sp = special(d);
@@ -378,6 +402,7 @@
       day = day.filter(p => (useMT && p.name === 'שחרית') ? mt(p) : !mt(p));
       if (wd === 5) day = day.filter(p => !/מנחה|ערבית/.test(p.name) && !val(p, d)?.text).concat(shab.filter(isErev));
     }
+    day = overrides(d, day.map(p => ({ ...p })));
     // שיעור של יום חול שצמוד לתפילה ("אחרי ערבית") מופיע בסוף הרשימה
     if (wd !== 6) lessons().filter(l => l.day === DAYS[wd] && l.rule && lessonTime(l, d) == null).forEach(l => day.push({ name: 'שיעור: ' + l.name, note: '', lesson: true, summer: { text: l.rule }, winter: { text: l.rule } }));
     // שורת מילים (כמו לימוד) נשארת צמודה לתפילה שלפניה
@@ -613,7 +638,7 @@
     $('#geula-days').textContent = c.days === 0 ? 'היום, תשעה באב' : c.days === 1 ? 'ועוד יום אחד' : `ועוד ${c.days} ימים`;
   }
 
-  function renderAll() { const now = new Date(); renderToday(now); renderDay(now); renderNotices(now); renderRip(); renderTables(now); renderLessons(now); renderGeula(now); renderVideos(); }
+  function renderAll() { const now = new Date(); renderToday(now); renderDay(now); renderNotices(now); renderRip(); renderAlerts(now); renderTables(now); renderLessons(now); renderGeula(now); renderVideos(); }
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.ztab').forEach(b => b.addEventListener('click', () => selectTab(b.dataset.tab)));
@@ -634,5 +659,5 @@
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
     items.forEach(e => io.observe(e));
   });
-  window.Zmanim = { ripDate, churban, daily, dayZmanim, zget, fast, zm: () => zm, fromBoard, syncBoard, list, holDate, board: () => board, sunset, special, isSummer, renderToday, hebText, fmt };
+  window.Zmanim = { renderAlerts, ripDate, churban, daily, dayZmanim, zget, fast, zm: () => zm, fromBoard, syncBoard, list, holDate, board: () => board, sunset, special, isSummer, renderToday, hebText, fmt };
 })();

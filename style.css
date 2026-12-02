@@ -488,3 +488,11 @@ div.past { margin-top: 96px; text-align: center; }
 @media (min-width: 700px) { .neshamot__list { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1000px) { .neshamot { padding: 40px; } .neshamot__list { grid-template-columns: repeat(3, 1fr); } }
 .adm-open .neshamot__list { grid-template-columns: 1fr; }
+
+/* התראה בראש האתר */
+.alerts { position: relative; z-index: 2; margin: 0 0 22px; padding: 16px 18px; border-radius: 22px; color: var(--ink); background: linear-gradient(135deg, var(--gold-l), var(--yellow)); box-shadow: 0 16px 40px -14px rgba(0, 0, 0, .55); border: 2px solid #fff6; text-align: right; }
+.alerts__title { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-weight: 900; font-size: 21px; }
+.alerts__title svg { width: 24px; height: 24px; flex: none; }
+.alerts ul { margin: 8px 0 0; padding: 0 20px 0 0; }
+.alerts li { margin: 4px 0; font-size: 17px; font-weight: 700; line-height: 1.45; }
+.alerts li.alerts__today { font-weight: 900; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
