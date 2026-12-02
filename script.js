@@ -626,6 +626,9 @@
     let t;
     new MutationObserver(() => { clearTimeout(t); t = setTimeout(renderAll, 60); }).observe($('#data-src'), { subtree: true, childList: true, characterData: true });
 
+    // האפליקציה: שמירה לעבודה בלי אינטרנט (רק באתר החי, לא בעריכה)
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !/[?&]admin/.test(location.search)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
     const items = document.querySelectorAll('.rv');
     if (!('IntersectionObserver' in window)) { items.forEach(e => e.classList.add('in')); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
