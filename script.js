@@ -370,9 +370,9 @@
     const box = $('#alerts'), ul = $('#alerts-list');
     if (!box || !ul) return;
     const today = isoDay(now);
-    const list = rows('a.list').map(([d, ...t]) => ({ until: dmy(d), text: t.join(' | ').trim() })).filter(a => a.until && a.text && a.until >= today).sort((a, b) => a.until < b.until ? -1 : 1);
+    const list = rows('alerts').map(([d, ...t]) => ({ until: dmy(d), text: t.join(' | ').trim() })).filter(a => a.until && a.text && a.until >= today).sort((a, b) => a.until < b.until ? -1 : 1);
     box.hidden = !list.length;
-    ul.replaceChildren(...list.map(a => el('li', a.until === today ? 'alerts__today' : '', (a.until === today ? 'היום! ' : '') + a.text)));
+    ul.replaceChildren(...list.map(a => el('li', a.until === today ? 'alerts__today' : '', a.text)));
   }
   function overrides(d, list) {
     const day = isoDay(d);
