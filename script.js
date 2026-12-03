@@ -122,8 +122,11 @@
   }
   const activeOn = (p, d) => { const t = noon(parts(d)).getTime(); return !(p.from != null && t < p.from) && !(p.to != null && t > p.to); };
   const notEnded = p => p.to == null || p.to >= noon(parts(new Date())).getTime();
-  const dm = t => { const p = parts(new Date(t)); return `${p.d}.${p.m}`; };
-  const rangeText = p => p.from == null ? '' : p.from === p.to ? dm(p.from) : `${dm(p.from)}–${dm(p.to)}`;
+  // תאריך עברי תמיד, והלועזי אחריו בסוגריים
+  const hdm = t => hebText(new Date(t)).replace(/\s+\S+$/, '');
+  const gdm = t => { const p = parts(new Date(t)); return `${p.d}.${p.m}`; };
+  const rangeHeb = p => p.from === p.to ? hdm(p.from) : `${hdm(p.from)} עד ${hdm(p.to)}`;
+  const rangeGreg = p => p.from === p.to ? gdm(p.from) : `${gdm(p.from)} עד ${gdm(p.to)}`;
   function fromBoard(data) {
     const scr = (Array.isArray(data) ? data : []).find(s => s && s.type === 'mixed' && Array.isArray(s.data));
     if (!scr) return null;
@@ -562,8 +565,12 @@
       name.append(el('b', '', p.name));
       if (p.lesson) name.append(el('small', '', p.note ? 'שיעור · ' + p.note : 'שיעור'));
       else {
-        const sm = [p.note ? noteText(p.note) : '', !holiday && p.hag ? p.hag : '', holiday && p.from != null ? rangeText(p) : ''].filter(Boolean).join(' · ');
-        if (sm) name.append(el('small', '', sm));
+        const sm = [p.note ? noteText(p.note) : '', !holiday && p.hag ? p.hag : '', holiday && p.from != null ? rangeHeb(p) : ''].filter(Boolean).join(' · ');
+        if (sm) {
+          const s = el('small', '', sm);
+          if (holiday && p.from != null) { const g = el('span', '', ` (${rangeGreg(p)})`); g.style.fontSize = '.85em'; g.style.opacity = '.8'; s.append(g); }
+          name.append(s);
+        }
       }
       const base = key === 'z.shabbat' ? (isErev(p) ? r.fri : r.sat) : now;
       const v = holiday ? (val(p, hd) || p.summer || p.winter) : val(p, base);
