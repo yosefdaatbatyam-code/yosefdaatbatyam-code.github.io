@@ -643,8 +643,48 @@
       const play = el('span', 'vid__play');
       play.setAttribute('aria-hidden', 'true');
       a.append(play, el('b', '', t), el('span', 'vid__len', len ? len + ' דקות' : 'לצפייה'));
+      const id = ytId(url);
+      if (id) a.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); openVideo(id, t, url); });
       return a;
     }));
+  }
+
+  // ---------- נגן סרטונים בתוך האתר ----------
+  const ytId = url => (/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/.exec(url || '') || [])[1] || '';
+  let player = null;
+  // עוצרים את הסרטון מיד, כדי שהקול לא ימשיך אחרי הסגירה
+  function stopVideo() { if (!player) return; $('.player__box', player).replaceChildren(); document.documentElement.classList.remove('player-open'); }
+  function closeVideo() { stopVideo(); if (player && player.open) player.close(); }
+  function openVideo(id, title, url) {
+    if (!player) {
+      player = el('dialog', 'player');
+      player.setAttribute('aria-label', 'נגן סרטונים');
+      const head = el('div', 'player__head'), close = el('button', 'player__close');
+      close.type = 'button';
+      close.setAttribute('aria-label', 'סגירת הסרטון');
+      close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      close.addEventListener('click', closeVideo);
+      head.append(el('b', 'player__title'), close);
+      const box = el('div', 'player__box'), link = el('a', 'player__yt', 'לצפייה ביוטיוב');
+      link.target = '_blank';
+      link.rel = 'noopener';
+      player.append(head, box, link);
+      player.addEventListener('click', e => { if (e.target === player) closeVideo(); }); // לחיצה מחוץ לנגן סוגרת
+      player.addEventListener('close', stopVideo); // גם ביציאה במקש Esc
+      document.body.append(player);
+    }
+    $('.player__title', player).textContent = title;
+    const link = $('.player__yt', player);
+    link.href = url;
+    const f = el('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+    f.title = title;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    $('.player__box', player).replaceChildren(f);
+    document.documentElement.classList.add('player-open');
+    if (player.showModal) player.showModal(); else window.open(url, '_blank', 'noopener');
   }
 
   // ---------- מניין השנים לחורבן (מתחלף בתשעה באב) ----------
