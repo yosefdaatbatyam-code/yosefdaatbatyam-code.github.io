@@ -720,6 +720,22 @@
     let t;
     new MutationObserver(() => { clearTimeout(t); t = setTimeout(renderAll, 60); }).observe($('#data-src'), { subtree: true, childList: true, characterData: true });
 
+    // שותפי ברכת השנה: בונים שתי שורות נעות מתוך רשימת השמות (שנערכת באזור הניהול)
+    const pSrc = $('#bp-names');
+    if (pSrc) {
+      const buildPartners = () => {
+        const names = [...pSrc.children].map(li => li.textContent.trim()).filter(Boolean);
+        const half = Math.ceil(names.length / 2);
+        [[$('#pm1'), names.slice(0, half)], [$('#pm2'), names.slice(half)]].forEach(([ul, arr]) => {
+          if (!ul) return;
+          const twice = arr.concat(arr);
+          ul.replaceChildren(...twice.map(n => el('li', null, n)));
+        });
+      };
+      buildPartners();
+      new MutationObserver(buildPartners).observe(pSrc, { childList: true, subtree: true, characterData: true });
+    }
+
     // האפליקציה: שמירה לעבודה בלי אינטרנט (רק באתר החי, לא בעריכה)
     if ('serviceWorker' in navigator && location.protocol === 'https:' && !/[?&]admin/.test(location.search)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
