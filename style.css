@@ -250,6 +250,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .cta__grid { display: grid; gap: 36px; align-items: center; }
 .cta__title { font-size: clamp(36px, 5.2vw, 60px); }
 .people { display: grid; gap: 12px; margin-top: 26px; }
+.memo__sim { margin-top: 18px; }
 .person { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; border-radius: 26px; background: color-mix(in srgb, var(--cream) 88%, transparent); }
 .person > span:first-child { display: grid; line-height: 1.3; }
 .person b { font-family: var(--font-head); font-size: 20px; }
