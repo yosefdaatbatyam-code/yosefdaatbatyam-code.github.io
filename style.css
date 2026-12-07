@@ -217,6 +217,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* גלריה */
 .gal { display: grid; gap: 16px; }
+.sitevid { margin: 0 0 28px; }
+.sitevid video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 28px; background: var(--ink); box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--ink) 60%, transparent); }
+.sitevid figcaption { margin-top: 12px; text-align: center; font-size: 16px; font-weight: 600; color: var(--ink); opacity: .8; }
 .gal__i { overflow: hidden; border-radius: 28px; box-shadow: var(--shadow-card); }
 .gal__i img { width: 100%; height: 100%; object-fit: cover; }
 .gal__i--a { aspect-ratio: 4/4.2; }
