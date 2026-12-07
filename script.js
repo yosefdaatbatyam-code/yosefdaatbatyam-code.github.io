@@ -405,6 +405,9 @@
   }
 
   const isErev = p => p.erev === true || /ליל שבת|ערב שבת|קבלת שבת/.test(p.name);
+  // חנוכה: כ״ה בכסלו ושבעת הימים שאחריו. בימי החול של חנוכה אין שיעורים (בשבת יש)
+  const isChanuka = d => { for (let n = 0; n < 8; n++) { const h = hebParts(addDays(d, -n)); if (h.month === 'Kislev' && +h.day === 25) return true; } return false; };
+  const noLessons = d => weekday(d) !== 6 && isChanuka(d);
   function daily(d) {
     const sp = special(d);
     if (sp) return { special: sp, list: [] };
@@ -420,8 +423,9 @@
       if (wd === 5) day = day.filter(p => !/מנחה|ערבית/.test(p.name) && !val(p, d)?.text).concat(shab.filter(isErev));
     }
     day = overrides(d, day.map(p => ({ ...p })));
+    if (noLessons(d)) day = day.filter(p => !/לימוד|שיעור/.test(p.name));
     // שיעור של יום חול שצמוד לתפילה ("אחרי ערבית") מופיע בסוף הרשימה
-    if (wd !== 6) lessons().filter(l => l.day === DAYS[wd] && l.rule && lessonTime(l, d) == null).forEach(l => day.push({ name: 'שיעור: ' + l.name, note: '', lesson: true, summer: { text: l.rule }, winter: { text: l.rule } }));
+    if (wd !== 6 && !noLessons(d)) lessons().filter(l => l.day === DAYS[wd] && l.rule && lessonTime(l, d) == null).forEach(l => day.push({ name: 'שיעור: ' + l.name, note: '', lesson: true, summer: { text: l.rule }, winter: { text: l.rule } }));
     // שורת מילים (כמו לימוד) נשארת צמודה לתפילה שלפניה
     let last = 0;
     const timed = day.filter(p => val(p, d)).map(p => {
@@ -458,9 +462,10 @@
   function renderLessons(now) {
     const box = $('#lessons');
     if (!box) return;
-    const r = ref(now), wd = weekday(noon(parts(now)));
-    box.replaceChildren(...lessons().map(l => {
-      const on = isShabbat(l) ? wd === 6 : DAYS[wd] === l.day;
+    const r = ref(now), wd = weekday(noon(parts(now))), off = noLessons(now);
+    const notice = off ? [el('li', 'lesson lesson--off', 'בימי החול של חנוכה אין שיעורים. השיעורים חוזרים אחרי חנוכה.')] : [];
+    box.replaceChildren(...notice, ...lessons().map(l => {
+      const on = !off && (isShabbat(l) ? wd === 6 : DAYS[wd] === l.day);
       const li = el('li', 'lesson' + (on ? ' lesson--on' : ''));
       const day = el('div', 'lesson__day');
       day.append(el('b', '', l.day.replace('יום ', '')), ...(on ? [el('span', '', 'היום')] : []));
@@ -557,7 +562,8 @@
       row.append(n, tm);
       return row;
     };
-    pl.filter(p => holiday || !/סליחות/.test(p.name) || isSelichot(noon(parts(now)))).forEach(p => {
+    const noL = !holiday && key === 'z.weekday' && noLessons(wday);
+    pl.filter(p => holiday || !/סליחות/.test(p.name) || isSelichot(noon(parts(now)))).filter(p => !noL || !/לימוד|שיעור/.test(p.name)).forEach(p => {
       if (key === 'z.shabbat' && !isErev(p)) lessons().filter(isShabbat).forEach(l => { // השיעור מופיע לפני התפילה שאחריו
         if (lessonBefore(l, r.sat, pl) === p.name) ul.append(lessonRow(l));
       });

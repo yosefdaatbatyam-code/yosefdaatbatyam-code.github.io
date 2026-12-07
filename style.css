@@ -378,6 +378,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lessons { display: grid; gap: 14px; margin-bottom: 30px; }
 .lesson { display: grid; grid-template-columns: 92px 1fr auto; gap: 8px 24px; align-items: center; padding: 20px 24px; border-radius: 28px; background: #fff; box-shadow: 0 14px 40px -22px color-mix(in srgb, var(--ink) 45%, transparent); }
 .lesson--on { box-shadow: 0 0 0 3px var(--yellow), 0 0 0 9px color-mix(in srgb, var(--yellow) 24%, transparent); }
+.lesson.lesson--off { display: block; text-align: center; font-weight: 700; font-size: 1.1rem; background: var(--yellow); color: var(--ink); }
 .lesson__day { display: grid; place-items: center; align-content: center; min-height: 80px; border-radius: 22px; color: #fff; background: var(--blue); line-height: 1.2; }
 .lesson__day b { font-family: var(--font-head); font-weight: 800; font-size: 23px; }
 .lesson__day span { font-size: 14px; font-weight: 800; color: var(--gold-l); }
