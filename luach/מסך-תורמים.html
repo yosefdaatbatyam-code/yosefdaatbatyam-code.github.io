@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסך תורמים – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css?family=Suez+One:400|David+Libre:400,700|Frank+Ruhl+Libre:400,700|Bellefair:400|Noto+Serif+Hebrew:400,800|Noto+Rashi+Hebrew:400,700|Bona+Nova:400,700|Bona+Nova+SC:400,700|Tinos:400,700|Libertinus+Serif:400,700|Secular+One:400|Heebo:400,800|Assistant:400,700|Rubik:400,700|Alef:400,700|Arimo:400,700|Open+Sans:400,700|Noto+Sans+Hebrew:400,700|IBM+Plex+Sans+Hebrew:400,700|Miriam+Libre:400,700|Varela+Round:400|M+PLUS+1p:400,700|M+PLUS+Rounded+1c:400,800|Fredoka:400,600|Karantina:400,700|Amatic+SC:400,700|Playpen+Sans+Hebrew:400,700|Solitreo:400|Cousine:400,700|Handjet:400,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--head:'Suez One';--headw:400;--body:'David Libre';--bodyw:700}
+body{background:#000;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:var(--body),David,serif}
+svg{width:min(100vw,177.68vh);display:block;font-family:var(--body),David,serif}
+text{text-anchor:middle;direction:rtl;font-weight:var(--bodyw)}
+.box{font-size:25px;fill:url(#goldv)}
+.frieze{font-size:30px;fill:#14284A}
+.num{direction:ltr;font-variant-numeric:tabular-nums lining-nums}
+.head{font-family:var(--head),serif;font-weight:var(--headw);fill:url(#goldv);stroke:#2a1a03;stroke-width:5px;paint-order:stroke;stroke-linejoin:round}
+.verse{font-size:27px;fill:#FFF8E6}
+.name{font-size:38px;fill:#14203A}
+.ded{font-size:24px;fill:#3a2a0c}
+.empty{opacity:.45}
+#edit{position:fixed;bottom:14px;left:14px;font:700 18px 'David Libre',serif;background:#1B2A4A;color:#F8E3A4;border:2px solid #C9A04A;border-radius:8px;padding:10px 18px;cursor:pointer;opacity:0;transition:opacity .4s}
+.mouse #edit,#edit:focus{opacity:1}
+dialog{margin:auto;width:min(960px,96vw);background:#FAF6EC;color:#14203A;border:3px solid #C9A04A;border-radius:14px;padding:22px}
+dialog::backdrop{background:rgba(5,10,24,.75)}
+dialog h2{font:400 28px 'Suez One',serif;margin-bottom:6px}
+dialog p{font-size:18px;margin-bottom:12px}
+textarea{width:100%;height:min(340px,42vh);font:500 20px/1.7 'David Libre',serif;padding:10px;border:1px solid #C9A04A;border-radius:8px;direction:rtl;background:#fff}
+label{display:block;font:700 18px 'David Libre',serif;margin-top:10px}
+label input,label select,label textarea{display:block;width:100%;height:auto;margin-top:3px;font:500 19px 'David Libre',serif;padding:7px 10px;border:1px solid #C9A04A;border-radius:8px;background:#fff;direction:rtl}
+dialog{max-height:94vh}
+label #txt{height:min(340px,42vh)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.sample{margin-top:10px;padding:8px;border-radius:8px;background:#14284A;color:#F8E3A4;text-align:center;overflow:hidden}
+.sample div:first-child{font-size:30px}.sample div+div{font-size:21px;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row button{font:700 18px 'David Libre',serif;padding:9px 18px;border-radius:8px;border:2px solid #1B2A4A;background:transparent;color:#1B2A4A;cursor:pointer}
+.row button.main{background:#1B2A4A;color:#F8E3A4}
+#count{margin-inline-start:auto;align-self:center;font-size:17px}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1672 941" role="img" aria-label="הוקרה ותודה לתורמי בית הכנסת">
+<defs>
+<linearGradient id="goldv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0BC"/><stop offset=".55" stop-color="#E7C36C"/><stop offset="1" stop-color="#B98C36"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".07" stop-color="#fff"/><stop offset=".93" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<mask id="win" maskUnits="userSpaceOnUse" x="300" y="404" width="1064" height="360"><rect x="300" y="404" width="1064" height="360" fill="url(#fade)"/></mask>
+</defs>
+<image href="תורמים-רקע.jpg?v=6" width="1672" height="941"/>
+
+<circle cx="834" cy="106" r="110" fill="#FFFDF8" stroke="url(#goldv)" stroke-width="7"/>
+<circle cx="834" cy="106" r="102" fill="none" stroke="#B48A3A" stroke-width="1.5"/>
+<image href="logo-שקוף.png" x="733" y="5" width="202" height="202"/>
+
+
+<text class="head" id="title" x="832" y="290" style="font-size:74px">הוקרה ותודה</text>
+<g stroke="url(#goldv)" stroke-width="2.5" fill="url(#goldv)"><path d="M470 262H580M1084 262H1194" fill="none"/><path d="M594 253l9 9l-9 9l-9-9ZM1070 253l9 9l-9 9l-9-9Z"/></g>
+<text class="verse" id="v0" x="832" y="327">לידידינו היקרים, שתרומותיהם הנדיבות מסייעות</text>
+<text class="verse" id="v1" x="832" y="359">בהקמת בית הכנסת, בפיתוחו ובתחזוקתו</text>
+<text class="verse" id="v2" x="832" y="391">יהי רצון שיזכו להמשיך ולהרבות במעשי חסד לכבוד שמים</text>
+
+<text class="box" id="box0" x="1510" y="718"></text><text class="box" id="box1" x="1510" y="748"></text>
+<text class="frieze" id="sideR" x="1337" y="169"></text><text class="frieze" id="sideL" x="351" y="169"></text>
+
+<g mask="url(#win)"><g id="list"></g></g>
+
+<text class="head" id="thanks" x="836" y="866" style="font-size:54px">תודה לכם!</text>
+
+</svg>
+
+<button id="edit" type="button">עריכת המסך</button>
+<dialog id="dlg">
+<h2>עריכת המסך</h2>
+<div class="cols">
+<div>
+<label>שמות התורמים<textarea id="txt" placeholder="שם התורם - ההקדשה"></textarea></label>
+<p>תורם בכל שורה. להקדשה כותבים אחרי השם <b>-</b> עם רווח משני צדדיו.</p>
+<label>מהירות ריצת השמות<input id="f-speed" type="range" min="10" max="90" step="5"></label>
+</div>
+<div>
+<label>כותרת<input id="f-title"></label>
+<label>נוסח ההוקרה (עד 3 שורות)<textarea id="f-verse" rows="3"></textarea></label>
+<label>הכיתוב למטה<input id="f-thanks"></label>
+<label>הכיתוב על קופת הצדקה (עד 2 שורות)<textarea id="f-box" rows="2"></textarea></label>
+<label>כיתוב למעלה מימין (לא חובה)<input id="f-sideR"></label>
+<label>כיתוב למעלה משמאל (לא חובה)<input id="f-sideL"></label>
+<label>גופן לכותרות<select id="f-headFont"></select></label>
+<label>גופן לשאר הכיתוב<select id="f-textFont"></select></label>
+<div class="sample"><div id="s-head"></div><div id="s-text"></div></div>
+</div>
+</div>
+<div class="row">
+<button class="main" id="save" type="button">שמירה והצגה</button>
+<button id="cancel" type="button">ביטול</button>
+<button id="export" type="button">גיבוי לקובץ</button>
+<button id="import" type="button">טעינה מקובץ</button>
+<span id="count"></span>
+<input id="file" type="file" accept=".txt,.json" hidden>
+</div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+// ---------- שמות ----------
+const KEY='hahida-tormim';
+let saved='';try{saved=localStorage.getItem(KEY)||''}catch(e){}
+const parse=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)\s*(?:\||\s[-–—]\s)\s*(.*)$/);return m?[m[1],m[2]]:[l,'']});
+const SKEY='hahida-tormim-design';
+const DEF={title:'הוקרה ותודה',verse:['לידידינו היקרים, שתרומותיהם הנדיבות מסייעות','בהקמת בית הכנסת, בפיתוחו ובתחזוקתו','יהי רצון שיזכו להמשיך ולהרבות במעשי חסד לכבוד שמים'].join('\n'),thanks:'תודה לכם!',box:'קופת\nבית הכנסת',sideR:'',sideL:'',headFont:'Suez One',textFont:'David Libre',speed:'30'};
+// [שם הגופן, שם בעברית, עובי]
+const FONTS=[['Suez One','מודגש ומכובד',400],['David Libre','דוד',700],['Frank Ruhl Libre','פרנק ריהל',700],['Bellefair','עדין ומהודר',400],['Noto Serif Hebrew','ספרותי',800],['Noto Rashi Hebrew','כתב רש״י',700],['Bona Nova','בונה נובה',700],['Bona Nova SC','בונה נובה רחב',700],['Tinos','טיימס',700],['Libertinus Serif','ליברטינוס',700],['Secular One','עבה ומודרני',400],['Heebo','חיבו',800],['Assistant','אסיסטנט',700],['Rubik','רוביק מעוגל',700],['Alef','אלף',700],['Arimo','אריאל',700],['Open Sans','פתוח ונקי',700],['Noto Sans Hebrew','נקי',700],['IBM Plex Sans Hebrew','טכני',700],['Miriam Libre','מרים',700],['Varela Round','עגול',400],['M PLUS 1p','ישר',700],['M PLUS Rounded 1c','עגול ועבה',800],['Fredoka','רך ושמח',600],['Karantina','גבוה וצר',700],['Amatic SC','צר בכתב יד',700],['Playpen Sans Hebrew','כתב יד ברור',700],['Solitreo','כתב יד ספרדי',400],['Cousine','מכונת כתיבה',700],['Handjet','נקודות כמו לוח אלקטרוני',700]];
+let conf={...DEF};try{Object.assign(conf,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const font=n=>FONTS.find(f=>f[0]===n)||FONTS[1];
+const load=f=>document.fonts.load(`${f[2]} 40px '${f[0]}'`,'אבג');
+function texts(){const h=font(conf.headFont),b=font(conf.textFont),r=document.documentElement.style;
+  r.setProperty('--head',`'${h[0]}'`);r.setProperty('--headw',h[2]);r.setProperty('--body',`'${b[0]}'`);r.setProperty('--bodyw',b[2]);
+  const v=conf.verse.split('\n'),x=conf.box.split('\n');
+  const set=(id,t,max)=>{const e=$(id);e.removeAttribute('textLength');e.textContent=t;fit(e,max)};
+  Promise.all([load(h),load(b)]).catch(()=>{}).then(()=>document.fonts.ready).then(()=>{
+    set('title',conf.title,540);set('thanks',conf.thanks,350);[0,1,2].forEach(i=>set('v'+i,v[i]||'',720));
+    set('box0',x[0]||'',106);set('box1',x[1]||'',106);set('sideR',conf.sideR,260);set('sideL',conf.sideL,260);render()})}
+const COLS=[1016,666,316],CW=332,PITCH=116,TOP=414,VIEW=348;
+let loop=0;
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+function fit(t,max){if(t.getComputedTextLength()>max){t.setAttribute('textLength',max);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}
+function card(g,[name,ded],x,y,empty){
+  const c=el('g',empty?{class:'empty'}:{},g);
+  el('image',{href:'לוחית.png',x,y,width:CW,height:110,preserveAspectRatio:'none'},c);
+  const n=el('text',{class:'name',x:x+CW/2,y:y+(ded?50:66)},c);n.textContent=name;fit(n,CW-52);
+  if(ded){const d=el('text',{class:'ded',x:x+CW/2,y:y+81},c);d.textContent=ded;fit(d,CW-52)}
+}
+function render(){
+  const list=$('list');list.textContent='';list.removeAttribute('transform');
+  let names=parse(saved);const empty=!names.length;
+  if(empty)names=Array(9).fill(['שם התורם','ההקדשה']);
+  const rows=Math.ceil(names.length/3);
+  loop=rows>3?rows*PITCH:0;
+  pos=loop?pos%loop:0;if(pos)list.setAttribute('transform',`translate(0,${-pos})`);
+  for(let copy=0;copy<(loop?2:1);copy++)names.forEach((n,i)=>{
+    const r=Math.floor(i/3),inRow=Math.min(3,names.length-r*3);
+    // שורה אחרונה לא מלאה: ממורכזת
+    const x=COLS[i%3]-(3-inRow)*175;
+    card(list,n,x,TOP+r*PITCH+copy*loop,empty)});
+}
+// ---------- גלילה ----------
+// ממשיכים מהמקום שבו עצרנו, כדי שעם הרבה שמות כולם יעברו גם כשהמסך מתחלף
+let pos=+localStorage.getItem('tormim-pos')||0,last=0,kept=0;
+function roll(t){
+  if(t-kept>500){kept=t;try{localStorage.setItem('tormim-pos',pos)}catch(e){}}
+  if(loop&&last){pos=(pos+Math.min(t-last,100)*conf.speed/1000)%loop;$('list').setAttribute('transform',`translate(0,${-pos})`)}
+  last=t;requestAnimationFrame(roll)
+}
+// ---------- עריכה ----------
+const dlg=$('dlg'),txt=$('txt');
+const count=()=>$('count').textContent=parse(txt.value).length+' תורמים';
+for(const id of ['f-headFont','f-textFont'])for(const[n,he]of FONTS){const o=new Option(he+' · '+n,n);o.style.fontFamily=`'${n}'`;$(id).add(o)}
+function sample(){for(const[sel,out,t]of[['f-headFont','s-head','f-title'],['f-textFont','s-text',null]]){const f=font($(sel).value),e=$(out);e.style.fontFamily=`'${f[0]}'`;e.style.fontWeight=f[2];e.textContent=t?$(t).value:'שם התורם · לעילוי נשמת'}}
+$('f-headFont').onchange=$('f-textFont').onchange=$('f-title').oninput=sample;
+const fill=c=>{for(const k in DEF)$('f-'+k).value=c[k];sample();count()};
+const open=()=>{txt.value=saved;dlg.showModal();fill(conf)};
+$('edit').onclick=open;txt.oninput=count;
+$('cancel').onclick=()=>dlg.close();
+$('save').onclick=()=>{saved=txt.value.trim();try{localStorage.setItem(KEY,saved);for(const k in DEF)conf[k]=$('f-'+k).value;localStorage.setItem(SKEY,JSON.stringify(conf))}catch(e){alert('השמירה נכשלה. כדאי ללחוץ על גיבוי לקובץ.')}pos=0;texts();dlg.close()};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({names:txt.value,...Object.fromEntries(Object.keys(DEF).map(k=>[k,$('f-'+k).value]))},null,1)],{type:'application/json'}));a.download='מסך-תורמים-גיבוי.json';a.click()};
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(f){const t=await f.text();try{const d=JSON.parse(t);txt.value=d.names||'';fill({...DEF,...d})}catch(x){txt.value=t;count()}}e.target.value=''};
+let hide;addEventListener('mousemove',()=>{document.body.classList.add('mouse');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('mouse'),3000)});
+texts();requestAnimationFrame(roll);
+// מתוך הניהול נפתחים ישר בעריכה
+if(new URLSearchParams(location.search).has('edit'))open();
+</script>
+</body>
+</html>

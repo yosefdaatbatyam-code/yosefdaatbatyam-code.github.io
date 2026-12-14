@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לעילוי נשמת – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="היכל.css" rel="stylesheet">
+</head>
+<body>
+<main class="stage"><div class="board">
+<div class="win" id="win"><div class="inner" id="inner"></div></div>
+<div class="banner">ת.נ.צ.ב.ה</div>
+</div></main>
+<script src="נתונים.js"></script>
+<script>
+const L=LUACH,$=id=>document.getElementById(id);
+const plate=(a,m,sub)=>`<div class="plate${m.fresh(a)?' fresh':''}">${L.esc(a.name)}<small>${L.esc(sub)}</small></div>`;
+const when=a=>a.d&&a.m?`${L.gem(+a.d)} ב${L.monthName(a.m)}`:'';
+let shown='';
+function render(){
+ const m=L.memorial(new Date());
+ let h='<h1>לעילוי נשמת</h1>';
+ if(m.today.length)h+=`<h2>אזכרות היום</h2><div class="names">${m.today.map(a=>plate(a,m,when(a))).join('')}</div>`;
+ if(m.week.length)h+=`<h2>השבוע</h2><div class="names minor">${m.week.map(a=>plate(a,m,'יום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'][a.when.getDay()]+', '+when(a))).join('')}</div>`;
+ if(m.always.length)h+=`<h2>לזכר עולם</h2><div class="names minor">${m.always.map(a=>plate(a,m,when(a))).join('')}</div>`;
+ if(!(m.today.length+m.week.length+m.always.length)){// אין אזכרה השבוע: מראים את הקרובה
+  let next;for(let i=7;i<390&&!next&&L.azkarot().length;i++){const x=L.add(L.halachicDay(new Date()),i),a=L.azkarot().filter(a=>L.isYahrzeit(a,x));if(a.length)next=a}
+  h+=next?`<p class="empty">אין אזכרות השבוע</p><h2>האזכרה הקרובה</h2><div class="names">${next.map(a=>plate(a,m,when(a))).join('')}</div>`:'<p class="empty">כאן יופיעו השמות שתזינו במסך הניהול</p>'}
+ if(h===shown)return;shown=h;
+ $('inner').innerHTML=h;scroll()}
+// כשהשמות לא נכנסים במסך, הם עולים לאט
+function scroll(){
+ const win=$('win'),inner=$('inner');inner.getAnimations().forEach(a=>a.cancel());win.classList.remove('fade');
+ const over=inner.scrollHeight-win.clientHeight;if(over<=2)return;
+ win.classList.add('fade');
+ const d=inner.scrollHeight-win.clientHeight;
+ inner.animate([{transform:'translateY(0)',offset:0},{transform:'translateY(0)',offset:.15},{transform:`translateY(${-d}px)`,offset:.85},{transform:`translateY(${-d}px)`,offset:1}],{duration:12000+d*40,iterations:Infinity})}
+render();document.fonts.ready.then(scroll);setInterval(render,30000);
+</script>
+</body>
+</html>

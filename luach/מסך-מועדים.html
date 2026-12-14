@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מועדים – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+main{position:relative;width:min(100vw,calc(100vh*1672/941));aspect-ratio:1672/941;container-type:inline-size;background:url('תורמים-רקע.jpg') center/cover}
+#box{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;padding:7cqw 20cqw;text-align:center;color:#FFF8E6;font-family:'Frank Ruhl Libre',David,serif}
+h1{font-size:5.4cqw;font-weight:900;color:#F5D98C;line-height:1.15}
+.when{font-size:2.2cqw}
+ul{list-style:none;width:100%;margin-top:1cqw}
+li{font-size:var(--f);font-weight:700;line-height:1.45;border-bottom:.1cqw solid rgba(201,160,74,.45);display:flex;justify-content:space-between;gap:2cqw}
+li b{direction:ltr;color:#F5D98C}
+li small{font-size:.8em;font-weight:500;color:#F5D98C}
+</style>
+</head>
+<body>
+<main><div id="box"></div></main>
+<script src="מודעות.js"></script>
+<script src="נתונים.js"></script>
+<script src="זמנים.js"></script>
+<script>
+const L=LUACH,box=document.getElementById('box');
+const kind=new URLSearchParams(location.search).get('s');
+let shown='';
+// החג הקרוב, והזמנים שהוזנו לו בניהול > תפילות > מועדים
+function render(){
+ const shab=kind==='shabbat',n=shab?null:L.nextMoed(new Date());
+ const lines=shab?ZMANIM.day('lsn:shabbat'):!n?[]:kind==='moed'?ZMANIM.day('lsn:moed:'+n.m[0]):L.moedTimes(n.m[0]);
+ const size=lines.length>8?1.9:lines.length>5?2.4:3;
+ const title=shab?'שיעורי תורה לשבת קודש':!n?'':kind==='moed'?'שיעורי תורה – '+n.m[1]:n.m[1];
+ const h=!title?'':`<h1>${title}</h1>${n?`<p class="when">${L.hebText(n.start)}</p>`:''}`+
+  (lines.length?`<ul style="--f:${size}cqw">${lines.map(l=>`<li><span>${L.esc(l.label)}${l.by?` <small>· ${L.esc(l.by)}</small>`:''}</span><b>${l.time}</b></li>`).join('')}</ul>`:'');
+ if(h!==shown)box.innerHTML=shown=h}
+render();setInterval(render,60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח שיעורי התורה</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre',David,serif}
+#stage{position:relative;width:min(100vw,177.68vh);aspect-ratio:1672/941;container-type:inline-size;
+ background:repeating-linear-gradient(90deg,rgba(255,190,130,.035) 0 2px,transparent 2px 7px,rgba(0,0,0,.12) 7px 9px,transparent 9px 15px),linear-gradient(#2c130a,#1c0b06)}
+header{position:absolute;top:0;left:0;right:0;aspect-ratio:1672/413;background:url('עמודות/כותרת.jpg?v=3') center/100% 100%}
+/* פס מוזהב בין הכותרת לעמודות */
+header svg{width:100%;height:100%;display:block}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-.5cqw;height:.9cqw;background:linear-gradient(#5a2a14,#2a1008 40%,#c9962f 45%,#f6dc92 60%,#7a5418 75%,#1c0b06);box-shadow:0 .5cqw 1cqw rgba(0,0,0,.6)}
+#list{position:absolute;top:45.4%;bottom:1.5%;left:1%;right:1%;display:flex;justify-content:center;align-items:stretch}
+.pillar{flex:none;width:3.1cqw;background:url('עמודות/עמוד.png') center/100% 100%}
+.col{flex:1;max-width:31cqw;min-width:0;display:flex;flex-direction:column;padding:0 .5cqw}
+.day{height:5.6cqw;flex:none;display:flex;align-items:center;justify-content:center;font-size:2.5cqw;font-weight:900;color:#132552;white-space:nowrap;
+ border-style:solid;border-width:0 2.4cqw;border-image:url('עמודות/לוחית-יום.png') 0 40 fill/0 2.4cqw stretch;background-clip:padding-box}
+.panel{flex:1;min-height:0;margin-top:.7cqw;display:flex;flex-direction:column;justify-content:center;text-align:center;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 45%,#FFF6DE,#F3DFB4 70%,#DCC08A);border:.55cqw solid #3a170b;border-radius:.3cqw;
+ box-shadow:inset 0 0 0 .16cqw #C9962F,inset 0 .6cqw 1.4cqw rgba(90,50,10,.35),0 0 0 .14cqw #B8862C,0 .6cqw 1.2cqw rgba(0,0,0,.6)}
+.les{display:flex;flex-direction:column;align-items:center;gap:.8cqw;padding:.6cqw 1cqw}
+.les+.les{border-top:.14cqw solid #B8862C}
+.topic{font-size:3.5cqw;font-weight:900;line-height:1.1;color:#132552}
+.detail{font-size:1.75cqw;font-weight:700;line-height:1.3;color:#4A2F0B}
+.time{font-size:2cqw;font-weight:900;color:#FBE9B0;background:#132552;border:.16cqw solid #C9A04A;border-radius:3cqw;padding:.2cqw 1.8cqw}
+/* היום של היום, או הקרוב */
+.col.next .panel{box-shadow:inset 0 0 0 .3cqw #C9962F,0 0 0 .25cqw #F6DC92,0 0 2cqw #FFC85A}
+.col.next .time{background:#6E1F27}
+/* ארבעה ימים ומעלה, או כמה שיעורים באותו יום */
+.n4 .topic,.n5 .topic,.n6 .topic{font-size:2.5cqw}
+.n5 .detail,.n6 .detail{font-size:1.4cqw}.n5 .time,.n6 .time{font-size:1.55cqw;padding:.2cqw 1cqw}
+.n5 .day,.n6 .day{font-size:2cqw}.n6 .pillar{width:2.2cqw}
+.two .les{gap:.2cqw;padding:.4cqw}.two .topic{font-size:2cqw}.two .detail{font-size:1.2cqw}.two .time{font-size:1.2cqw}
+#edit{position:fixed;top:14px;left:14px;font:700 17px system-ui;background:#0c1740;color:#F9E6A8;border:2px solid #C9A04A;border-radius:10px;padding:10px 18px;text-decoration:none;opacity:0;transition:opacity .4s}
+body.mouse #edit,#edit:focus{opacity:1}
+</style>
+</head>
+<body>
+<main id="stage">
+ <header role="img" aria-label="בית כנסת החיד״א, עמותת יוסף דעת. לוח שיעורי התורה">
+ <svg viewBox="0 0 1672 413" aria-hidden="true">
+  <defs>
+   <linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBEBB4"/><stop offset=".5" stop-color="#E2BC68"/><stop offset="1" stop-color="#B8862F"/></linearGradient>
+   <linearGradient id="rt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C99C48"/><stop offset="1" stop-color="#8A5F1D"/></linearGradient>
+  </defs>
+  <g stroke="#7A5215" stroke-width="1.6" stroke-linejoin="round">
+   <path fill="url(#rt)" d="M640 249L592 252L608 264L592 277L648 275Z"/>
+   <path fill="url(#rt)" d="M904 249L952 252L936 264L952 277L896 275Z"/>
+   <path fill="#6B4713" d="M628 269L648 275V265Z"/><path fill="#6B4713" d="M916 269L896 275V265Z"/>
+   <path fill="url(#rg)" d="M628 242Q772 226 916 242V269Q772 253 628 269Z"/>
+  </g>
+  <path fill="none" stroke="#FFF6D2" stroke-width="1.4" d="M634 246Q772 231 910 246M634 264Q772 249 910 264"/>
+  <path id="rl" fill="none" d="M628 263Q772 247 916 263"/>
+  <text font-size="23" font-weight="900" fill="#132552" text-anchor="middle" direction="rtl"><textPath href="#rl" startOffset="50%">עמותת יוסף דעת</textPath></text>
+ </svg>
+</header>
+ <div id="list"></div>
+</main>
+<a id="edit" href="ניהול.html#shiurim">עריכת השיעורים</a>
+<script src="מודעות.js"></script>
+<script src="נתונים.js"></script>
+<script>window.NO_ZBTN=true</script>
+<script src="זמנים.js"></script>
+<script>
+const L=LUACH;
+const DEF=[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספר ירמיה','אחרי ערבית'],['יום שלישי',2,'הלכות שבת','לפי סדר מלאכות שבת','אחרי ערבית'],['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית']];
+let saved;
+function draw(){
+ const raw=localStorage.getItem('hahida-shiurim')||'';const key=raw+new Date().toDateString();if(key===saved)return;saved=key;
+ const data=L.read('hahida-shiurim',DEF).slice(0,5).map(s=>[...s.slice(0,4),ZMANIM.lessonTime(s),s[6]||'']),days=[...new Set(data.map(s=>+s[1]))].sort((a,b)=>a-b);
+ list.className='n'+days.length;
+ const pillar='<div class="pillar"></div>';
+ list.innerHTML=pillar+days.map(d=>{const items=data.filter(s=>+s[1]===d);
+  return`<section class="col${items.length>1?' two':''}" data-day="${d}"><h2 class="day">${L.esc(items[0][0])}</h2><div class="panel">${items.map(([,,topic,detail,time,by])=>
+  `<article class="les"><div class="topic">${L.esc(topic)}</div>${detail?`<div class="detail">${L.esc(detail)}</div>`:''}${by?`<div class="detail">מוסר: ${L.esc(by)}</div>`:''}${time?`<div class="time">${L.esc(time)}</div>`:''}</article>`).join('')}</div></section>`}).join(pillar)+pillar}
+function tick(){
+ draw();
+ const cols=[...list.querySelectorAll('.col')],today=new Date().getDay(),next=cols.find(c=>+c.dataset.day>=today)||cols[0];
+ cols.forEach(c=>c.classList.toggle('next',c===next))}
+tick();setInterval(tick,1000);
+let hide;addEventListener('mousemove',()=>{document.body.classList.add('mouse');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('mouse'),4000)});
+</script>
+</body>
+</html>

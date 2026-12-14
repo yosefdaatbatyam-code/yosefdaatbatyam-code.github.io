@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ניהול הלוח – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#FAF6EC;color:#14203A;font:17px/1.5 'Assistant','Segoe UI',Arial,sans-serif}
+header{background:#14203A;color:#F9E6A8;border-bottom:4px solid #C9A04A;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font:900 26px 'Frank Ruhl Libre',David,serif}
+header a{color:#14203A;background:#F9E6A8;border-radius:10px;padding:8px 18px;font-weight:700;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:8px;max-width:860px;margin:16px auto 0;padding:0 14px}
+main{max-width:860px;margin:0 auto;padding:14px 14px 60px}
+h2{font:900 24px 'Frank Ruhl Libre',David,serif;margin:6px 0 4px}
+p.help{margin-bottom:12px;color:#4a5068}
+button,.btn{font:700 16px 'Assistant',Arial,sans-serif;border:2px solid #14203A;background:#fff;color:#14203A;border-radius:10px;padding:8px 16px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
+button.main,nav button[aria-current=true]{background:#14203A;color:#F9E6A8}
+button.small{min-height:36px;padding:4px 12px}
+input,select,textarea{font:inherit;border:1px solid #b9a26a;border-radius:10px;padding:8px 10px;background:#fff;color:#14203A;width:100%;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#14203A}
+label{display:block;font-weight:700}
+.card{background:#fff;border:1px solid #e0d2a8;border-radius:14px;padding:14px;margin-bottom:10px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .grow{flex:1;min-width:180px}
+.check{display:flex;gap:8px;align-items:center;font-weight:600}
+.muted{color:#6b6f80;font-size:16px}
+#toast{position:fixed;bottom:16px;inset-inline-start:16px;background:#14203A;color:#F9E6A8;border-radius:10px;padding:10px 18px;font-weight:700;display:none;z-index:40}
+#due:not(:empty){max-width:860px;margin:12px auto 0;padding:0 14px}
+.due{border:2px solid #9B2C2C}
+.jump{position:sticky;top:0;z-index:5;background:#FAF6EC;padding:8px 0;margin-bottom:6px}
+#z-chol,#z-shabbat,#z-moed{scroll-margin-top:64px;margin-bottom:12px}
+#lock{max-width:360px;margin:60px auto;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>ניהול הלוח</h1><b id="today"></b><a href="לוח.html">איך נראה הלוח בזמן אמת</a></header>
+<nav id="tabs"></nav>
+<div id="due"></div>
+<main id="view"></main>
+<div id="toast" role="status"></div>
+<script src="מודעות.js"></script>
+<script src="נתונים.js"></script>
+<script src="זמנים.js"></script>
+<script src="לוח-עברי.js"></script>
+<script src="וואטסאפ.js"></script>
+<script>
+const L=LUACH,view=document.getElementById('view'),tabsEl=document.getElementById('tabs');
+const $=s=>view.querySelector(s),$$=s=>[...view.querySelectorAll(s)];
+let tt;const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',2200)};
+const save=(k,v)=>{try{L.write(k,v);toast('נשמר')}catch{toast('השמירה נכשלה')}};
+const opt=(list,sel)=>list.map(([v,t])=>`<option value="${v}"${String(v)===String(sel)?' selected':''}>${t}</option>`).join('');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const download=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()};
+const pickFile=(accept,fn)=>{const f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=async()=>fn(await f.files[0].text());f.click()};
+
+// ---------- מסכים ----------
+// כמה זמן לוקחות כל המודעות יחד
+const adsTotal=sec=>{const n=L.activeMessages(new Date()).length;return n===1?`כרגע מודעה אחת, ${sec} שניות`:`כרגע ${n} מודעות × ${sec} שניות = ${n*sec} שניות בסך הכל`};
+const moedNote=now=>{const n=L.nextMoed(now);if(!n)return'';
+ return`המועד הקרוב: ${n.m[1]}${n.in?', בעוד '+n.in+' ימים':''}${L.moedTimes(n.m[0]).length?'':'. חסרים לו זמנים (תפילות > מועדים)'}`};
+const ORDER=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי'];
+function screens(){
+ const list=L.screens(),now=new Date();
+ view.innerHTML=`<h2>הגדרות תצוגת המסכים</h2><p class="help">כאן בוחרים כמה זמן יוצג כל מסך, באיזה ימים יוצג כל מסך, ומה יהיה המקום של כל מסך בלולאה.</p>
+ <div class="card"><label>הנפשה במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>
+ <div class="row"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את ההנפשה</a></div></div>`+
+ list.map((s,i)=>`<div class="card" data-id="${s.id}"><div class="row">
+  <label class="check grow"><input type="checkbox" data-k="on"${s.on?' checked':''}> <b>תצוגת מסך ${s.name}</b></label>
+  <select data-pos="${i}" aria-label="המקום של ${s.name} בלולאה" style="width:auto">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]+' בלולאה']),i)}</select>
+  <a class="btn small" href="${s.file}" target="_blank">לצפייה</a></div>
+  <div class="grid"><label>${s.id==='hodaot'?'שניות לכל מודעה':'שניות על המסך'}<input type="number" min="5" max="600" data-k="sec" value="${s.sec}"></label>
+  ${s.id==='moed'?`<label>להציג החל מ־<select data-k="before">${opt([[1,'יום לפני המועד'],[2,'יומיים לפני המועד'],[3,'3 ימים לפני המועד'],[4,'4 ימים לפני המועד'],[5,'5 ימים לפני המועד'],[6,'6 ימים לפני המועד'],[7,'שבוע לפני המועד']],s.before)}</select></label>`:s.id==='shabbat'?'':`<label>מתי<select data-k="when">${opt([['always','תמיד'],['weekday','ימות החול'],['shabbat','לקראת שבת']],s.when)}</select></label>`}
+  ${s.when==='shabbat'?`<label>להציג את זמני תפילות שבת החל מ־<select data-k="from">${opt([[0,'יום ראשון'],[1,'יום שני'],[2,'יום שלישי'],[3,'יום רביעי'],[4,'יום חמישי בבוקר'],['eve','יום חמישי בערב'],[5,'יום שישי']],s.from??'eve')}</select></label>`:''}
+  <span class="muted">${s.id==='moed'?moedNote(now):!L.hasContent(s.id,now)?'אין בו כרגע תוכן':s.id==='hodaot'?adsTotal(s.sec):''}</span></div></div>`).join('');
+ const collect=()=>$$('.card[data-id]').map(c=>({id:c.dataset.id,on:c.querySelector('[data-k=on]').checked,sec:Math.max(5,+c.querySelector('[data-k=sec]').value||20),when:c.querySelector('[data-k=when]')?.value??(c.dataset.id==='moed'?'always':'shabbat'),before:+c.querySelector('[data-k=before]')?.value||undefined,from:c.querySelector('[data-k=from]')?.value??L.screens().find(s=>s.id===c.dataset.id).from}));
+ // בחירת מקום חדש מזיזה את המסך לשם, והשאר מסתדרים אחריו
+ view.onchange=e=>{if(e.target.id==='anim')return save('hahida-anim',e.target.value);
+  const a=collect(),from=e.target.dataset.pos;
+  // שינוי ב"מתי" מוסיף או מסתיר את בחירת יום ההתחלה
+  if(from===undefined){save('hahida-screens',a);if(['when','sec','before'].includes(e.target.dataset.k))screens();return}
+  a.splice(+e.target.value,0,a.splice(+from,1)[0]);save('hahida-screens',a);screens()};
+ view.onclick=null}
+
+// ---------- תפילות ----------
+function prayers(){
+ view.innerHTML=`<h2>זמני התפילות</h2><p class="help">לכל תפילה: שעה קבועה, או כמה דקות לפני או אחרי זמן מזמני היום. לוחצים "שמירה" בתוך התיבה של התפילה.</p>
+ <div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button class="main" data-go="${k}">${t}</button>`).join('')}</div>
+ <div id="z-chol"></div><div id="z-shabbat"></div>
+ <div id="z-moed"><div class="card"><label>איזה מועד<select id="mpick">${moedOpts()}</select></label></div><div id="z-moedbox"></div></div>`;
+ const pick=()=>ZMANIM.inline($('#z-moedbox'),'moed:'+$('#mpick').value,toast);pick();$('#mpick').onchange=pick;
+ ZMANIM.inline($('#z-chol'),'chol',toast);ZMANIM.inline($('#z-shabbat'),'shabbat',toast);
+ view.onclick=e=>{const k=e.target.dataset.go;if(k)$('#z-'+k).scrollIntoView({behavior:'smooth'})};view.onchange=null}
+
+// המועד הקרוב ביותר ראשון
+function moedOpts(){const next=L.nextMoed(new Date())?.m[0],at=Math.max(0,L.MOADIM.findIndex(m=>m[0]===next));
+ return opt([...L.MOADIM.slice(at),...L.MOADIM.slice(0,at)].map(m=>[m[0],m[1]]))}
+
+// ---------- שיעורים ----------
+const DEF_SHIURIM=[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספר ירמיה','אחרי ערבית'],['יום שלישי',2,'הלכות שבת','לפי סדר מלאכות שבת','אחרי ערבית'],['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית']];
+function lessons(){
+ const list=L.read('hahida-shiurim',DEF_SHIURIM);
+ view.innerHTML=`<div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button class="main" data-go="${k}">${t}</button>`).join('')}</div>
+ <div id="l-chol"><h2>שיעורי תורה בימות החול</h2><p class="help">עד 5 שיעורים. בוחרים איזה לוח יוצג, והשיעורים זהים בכולם.</p>
+ <div class="card"><label>איזה לוח להציג<select id="design">${opt(L.SHIUR_BOARDS.map(b=>[b[0],b[1]]),L.read('hahida-shiurim-design','columns'))}</select></label>
+ <div class="row"><a class="btn small" id="see" target="_blank">לראות את הלוח</a></div></div>`+
+ list.map((s,i)=>`<div class="card" data-lesson><b>שיעור מספר ${i+1}</b><div class="grid">
+  <label>יום<select data-k="day">${opt(DAYS.slice(0,6).map((d,n)=>[n,'יום '+d]),s[1])}</select></label>
+  <label>נושא<input data-k="topic" maxlength="24" value="${L.esc(s[2])}"></label>
+  <label>פירוט<input data-k="detail" maxlength="34" value="${L.esc(s[3])}"></label>
+  <label>מוסר השיעור<input data-k="by" maxlength="30" value="${L.esc(s[6]||'')}"></label>
+  <label>סוג קביעת זמן<select data-k="mode">${opt([['text','מילים (למשל: אחרי ערבית)'],['fixed','שעה קבועה'],['rel','לפי זמני היום']],s[5]?.mode||'text')}</select></label>
+  <label data-m="text">מתי<input data-k="time" maxlength="18" value="${s[5]&&s[5].mode!=='text'?'':L.esc(s[4])}"></label>
+  <label data-m="fixed">שעה<input type="time" data-k="clock" value="${s[5]?.time||''}"></label>
+  <label data-m="rel">כמה דקות<input type="number" min="0" max="300" data-k="min" value="${s[5]?.mode==='rel'?Math.abs(s[5].off):''}"></label>
+  <label data-m="rel">לפני או אחרי<select data-k="dir">${opt([['-1','לפני'],['1','אחרי']],s[5]?.off>0?'1':'-1')}</select></label>
+  <label data-m="rel">איזה זמן<select data-k="anchor">${opt(ZMANIM.anchors(),s[5]?.anchor||'shkia')}</select></label>
+  <label data-m="rel">עיגול<select data-k="round">${opt([['near','ל־5 דקות הקרובות'],['down','ל־5 דקות המוקדמות'],['up','ל־5 דקות המאוחרות'],['','בלי עיגול']],s[5]?.round??'near')}</select></label>
+  <button data-del="${i}">הסרה</button></div></div>`).join('')+
+ `<div class="row" style="justify-content:space-between">${list.length<5?'<button data-add>הוספת שיעור</button>':'<span></span>'}<button class="main" data-save>שמירה</button></div></div>
+ <div id="l-shabbat"></div>
+ <div id="l-moed"><div class="card"><label>איזה מועד<select id="lpick">${moedOpts()}</select></label></div><div id="l-moedbox"></div></div>`;
+ ZMANIM.inline($('#l-shabbat'),'lsn:shabbat',toast);
+ const pick=()=>ZMANIM.inline($('#l-moedbox'),'lsn:moed:'+$('#lpick').value,toast);pick();
+ const modes=()=>$$('.card[data-lesson]').forEach(c=>{const m=c.querySelector('[data-k=mode]').value;c.querySelectorAll('[data-m]').forEach(x=>x.style.display=x.dataset.m===m?'':'none')});modes();
+ const collect=()=>$$('.card[data-lesson]').map(c=>{const v=k=>c.querySelector(`[data-k=${k}]`).value,d=+v('day');const mode=v('mode'),z={mode,time:v('clock'),anchor:v('anchor'),off:(+v('min')||0)*v('dir'),round:v('round')};
+  return['יום '+DAYS[d],d,v('topic'),v('detail'),mode==='text'?v('time'):mode==='fixed'?v('clock'):'',z,v('by').trim()]});
+ const see=()=>$('#see').href=L.screens().find(s=>s.id==='shiurim').file;see();
+ view.onchange=e=>{if(e.target.id==='design'){save('hahida-shiurim-design',e.target.value);see()}
+  if(e.target.id==='lpick')pick();if(e.target.dataset.k==='mode')modes()};
+ view.onclick=async e=>{const t=e.target;
+  if(t.dataset.go)$('#l-'+t.dataset.go).scrollIntoView({behavior:'smooth'});
+  if(t.hasAttribute('data-save'))save('hahida-shiurim',collect());
+  if(t.hasAttribute('data-add')){save('hahida-shiurim',[...collect(),['יום ראשון',0,'','','']]);lessons()}
+  if(t.dataset.del!==undefined){const a=collect();if(a.length===1)return toast('צריך לפחות שיעור אחד');if(await ask('להסיר את השיעור?')){a.splice(+t.dataset.del,1);save('hahida-shiurim',a);lessons()}}}}
+
+// ---------- אזכרות ----------
+const monthOpts=sel=>opt(L.MONTHS,sel);
+const dayOpts=sel=>opt(Array.from({length:30},(_,i)=>[i+1,L.gem(i+1)]),sel);
+const csvCell=v=>`"${String(v??'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`;
+const yearNum=t=>{t=String(t).trim();if(!t)return 0;if(/^\d+$/.test(t))return +t<1000?5000+ +t:+t;
+ const V={א:1,ב:2,ג:3,ד:4,ה:5,ו:6,ז:7,ח:8,ט:9,י:10,כ:20,ל:30,מ:40,נ:50,ס:60,ע:70,פ:80,צ:90,ק:100,ר:200,ש:300,ת:400};
+ let s=t.replace(/^ה['׳]/,'');const n=[...s].reduce((a,c)=>a+(V[c]||0),0);return n?5000+n:0};
+const yearText=y=>y?L.gem(y%1000):'';
+let editing=null,query='';
+function memorial(){
+ const all=L.azkarot(),a=all.find(x=>x.id===editing)||{d:1,m:'Tishri'},linked=editing&&waContacts().find(c=>c.az?.includes(editing));
+ view.innerHTML=`<h2>אזכרות והנצחה</h2><p class="help">רשימת שמות אחת לשני המסכים. "לעילוי נשמת" מציג את מי שיום הפטירה שלו היום או בשבוע הקרוב. "לוח ההנצחה" מציג לוחית לכל שם.</p>
+ <div class="row jump"><a class="btn" href="מסך-אזכרות.html" target="_blank">לראות את מסך לעילוי נשמת</a><button type="button" data-plaques>לוח ההנצחה</button></div>
+ <div class="card"><b>תזכורות לטלפון ולמחשב</b><p class="muted">הכפתור מוריד קובץ ליומן. מוסיפים אותו ליומן גוגל, והטלפון מקפיץ תזכורת שבוע לפני כל אזכרה, לחמש שנים קדימה.</p><button data-ics>הורדת תזכורות ליומן</button></div>
+ <form class="card" id="f"><div class="grid">
+  <label>שם הנפטר<input name="name" required maxlength="40" placeholder="למשל: פלוני בן פלונית" value="${L.esc(a.name||'')}"></label>
+  <label>יום בחודש<select name="d">${dayOpts(a.d)}</select></label>
+  <label>חודש<select name="m">${monthOpts(a.m)}</select></label>
+  <label>שנת פטירה (לא חובה)<input name="y" placeholder="למשל: תשפ״ה" value="${L.esc(yearText(a.y))}"></label>
+  <label>שם איש הקשר (לתזכורת)<input name="cname" maxlength="40" value="${L.esc(linked?.name||'')}"></label>
+  <label>טלפון לוואטסאפ<input name="cphone" inputmode="tel" placeholder="05X-XXXXXXX" value="${linked?waShow(linked.phone):''}"></label>
+  <label class="check"><input type="checkbox" name="always"${a.always?' checked':''}> להציג תמיד (לזכר עולם)</label></div>
+  <div class="row" style="margin-top:10px"><button class="main">${editing?'שמירת התיקון':'הוספה'}</button>${editing?'<button type="button" data-cancel>ביטול</button>':''}</div></form>
+ <div class="row" style="margin-bottom:10px"><input class="grow" id="q" placeholder="חיפוש לפי שם" aria-label="חיפוש לפי שם" value="${L.esc(query)}"><button data-csv>ייצוא לאקסל</button><button data-imp>ייבוא מאקסל (CSV)</button></div>
+ <div id="list"></div>
+ <h2 id="plaques">לוח ההנצחה</h2><p class="help">לוחצים על לוחית לתיקון, או על "הוספת שם".</p><iframe src="מסך-הנצחה.html?edit=1" title="לוח ההנצחה" style="width:100%;aspect-ratio:1672/941;border:3px solid #C9A04A;border-radius:10px;background:#000"></iframe>`;
+ const draw=()=>{const rows=L.azkarot().filter(x=>x.name.includes(query));
+  $('#list').innerHTML=rows.length?rows.map(x=>`<div class="card row"><span class="grow"><b>${L.esc(x.name)}</b><br><span class="muted">${L.gem(+x.d)} ב${L.monthName(x.m)} ${yearText(x.y)}${x.always?' · מוצג תמיד':''}</span></span>${azButtons(x)}<button class="small" data-edit="${x.id}">תיקון</button><button class="small" data-del="${x.id}">מחיקה</button></div>`).join(''):`<p class="muted">${query?'לא נמצא שם כזה.':'עוד לא הוזנו שמות.'}</p>`};
+ draw();view.onchange=null;
+ // שם שנכתב על הלוחית מופיע מיד גם ברשימה
+ window.onstorage=()=>{if($('#plaques'))draw()};
+ $('#q').oninput=e=>{query=e.target.value.trim();draw()};
+ $('#f').onsubmit=e=>{e.preventDefault();const f=e.target.elements;
+  const item={id:editing||uid(),name:f.name.value.trim(),d:+f.d.value,m:f.m.value,y:yearNum(f.y.value),always:f.always.checked};
+  if(!item.name)return;
+  const list=L.azkarot(),i=list.findIndex(x=>x.id===item.id);i<0?list.push(item):list[i]=item;
+  const cphone=f.cphone.value.trim(),phone=cphone?waPhone(cphone):'';
+  if(cphone&&!phone)return alert('מספר הטלפון לא תקין.');
+  linkContact(item.id,linked,phone,f.cname.value.trim()||'משפחת '+item.name);
+  save('hahida-azkarot',list);editing=null;memorial();showDue()};
+ view.onclick=async e=>{const t=e.target;
+  if(t.hasAttribute('data-plaques'))$('#plaques').scrollIntoView({behavior:'smooth'});
+  if(t.hasAttribute('data-cancel')){editing=null;memorial()}
+  if(t.hasAttribute('data-ics'))calendarFile();
+  if(t.dataset.sent){markSent(t);showDue()}
+  if(t.dataset.edit){editing=t.dataset.edit;memorial();window.scrollTo(0,0)}
+  if(t.dataset.del){const x=L.azkarot().find(x=>x.id===t.dataset.del);if(await ask('למחוק את '+x.name+'?')){save('hahida-azkarot',L.azkarot().filter(y=>y.id!==x.id));editing=null;memorial()}}
+  if(t.hasAttribute('data-csv'))download('אזכרות.csv','﻿'+[['שם','יום','חודש','שנה','תמיד'],...L.azkarot().map(x=>[x.name,L.gem(+x.d),L.monthName(x.m),yearText(x.y),x.always?'כן':''])].map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv');
+  if(t.hasAttribute('data-imp'))pickFile('.csv',importCsv)}}
+function parseCsv(text){const rows=[[]];let cell='',q=false;text=text.replace(/^﻿/,'');
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+  else if(c==='"'&&!cell)q=true;else if(c===','||c===';'||c==='\t'){rows.at(-1).push(cell);cell=''}
+  else if(c==='\n'){rows.at(-1).push(cell.replace(/\r$/,''));cell='';rows.push([])}else cell+=c}
+ rows.at(-1).push(cell.replace(/\r$/,''));return rows}
+function importCsv(text){
+ const clean=s=>String(s).replace(/["'׳״\s]/g,''),days=Object.fromEntries(Array.from({length:30},(_,i)=>[clean(L.gem(i+1)),i+1]));
+ const list=L.azkarot();let added=0,bad=0;
+ parseCsv(text).forEach((r,i)=>{const[name,day,month,year,always]=r.map(x=>(x||'').trim());
+  if(!name||(i===0&&name==='שם'))return;
+  const d=/^\d+$/.test(day)?+day:days[clean(day)],m=L.MONTHS.find(x=>clean(x[1])===clean(month||'')||(month==='מרחשוון'||month==='מרחשון'||month==='חשון')&&x[0]==='Heshvan'||month==='סיון'&&x[0]==='Sivan');
+  if(!d||d>30||!m)return bad++;
+  if(list.some(x=>x.name===name&&x.d===d&&x.m===m[0]))return;
+  list.push({id:uid(),name,d,m:m[0],y:yearNum(year||''),always:always==='כן'});added++});
+ save('hahida-azkarot',list);memorial();alert(`נוספו ${added} שמות.`+(bad?` ${bad} שורות לא נקלטו כי היום או החודש לא ברורים.`:''))}
+
+// ---------- תזכורות לאזכרה ----------
+// קישור הטלפון לאזכרה נשמר באותם אנשי קשר של הוואטסאפ
+function linkContact(azId,old,phone,name){
+ let list=waContacts();
+ if(old&&old.phone!==phone)list=list.map(c=>c.id===old.id?{...c,az:c.az.filter(x=>x!==azId)}:c);
+ if(phone){const c=list.find(x=>x.phone===phone);
+  if(c){c.az=[...new Set([...(c.az||[]),azId])];if(old&&c.id===old.id)c.name=name}
+  else list.push({id:uid(),name,phone,az:[azId]})}
+ L.write('hahida-contacts',list)}
+function nextDay(a){const today=L.halachicDay(new Date());
+ for(let i=0;i<=400;i++){const day=L.add(today,i);if(L.isYahrzeit(a,day))return{day,i}}}
+function azButtons(a){
+ const n=nextDay(a),mine=waContacts().filter(c=>c.az?.includes(a.id));
+ if(!n)return'';
+ if(!mine.length)return'<span class="muted">אין טלפון</span>';
+ const date=L.hebText(n.day),w=waData();
+ return mine.map(c=>{const key=`az|${a.id}|${date}|${c.id}`,text=waFill(w.tpl,{'שם':c.name,'יום':DAYS[n.day.getDay()],'תאריך':date,'נפטר':a.name});
+  return`<a class="btn small${n.i<=7&&!w.sent[key]?' main':''}" data-sent="${L.esc(key)}" target="_blank" rel="noopener" href="https://wa.me/${c.phone}?text=${encodeURIComponent(text)}">וואטסאפ ל${L.esc(c.name)}${w.sent[key]?' ✓':''}</a>`}).join('')}
+function markSent(el){const w=waData();w.sent[el.dataset.sent]=true;L.write('hahida-wa',w);el.classList.remove('main');if(!el.textContent.endsWith('✓'))el.textContent+=' ✓'}
+// בראש הניהול: למי צריך לשלוח בשבוע הקרוב
+function showDue(){
+ const box=document.getElementById('due'),w=waData(),contacts=waContacts();
+ const rows=L.azkarot().map(a=>({a,n:nextDay(a)})).filter(({a,n})=>n&&n.i<=7&&contacts.some(c=>c.az?.includes(a.id)&&!w.sent[`az|${a.id}|${L.hebText(n.day)}|${c.id}`])).sort((x,y)=>x.n.i-y.n.i);
+ box.innerHTML=rows.length?`<div class="card due"><b>צריך לשלוח תזכורת לאזכרה:</b>${rows.map(({a,n})=>`<div class="row" style="margin-top:8px"><span class="grow">${L.esc(a.name)} · ${L.hebText(n.day)}</span>${azButtons(a)}</div>`).join('')}</div>`:''}
+document.getElementById('due').onclick=e=>{if(e.target.dataset.sent){markSent(e.target);setTimeout(showDue,500)}};
+function calendarFile(){
+ const az=L.azkarot(),contacts=waContacts(),tpl=waData().tpl,now=new Date(),today=L.halachicDay(now);
+ const stamp=d=>L.iso(d).replace(/-/g,''),txt=s=>String(s).replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\r?\n/g,'\\n');
+ const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//hahida//azkarot//HE','CALSCALE:GREGORIAN'];
+ for(let i=1;i<=5*385;i++){const day=L.add(today,i),remind=L.add(day,-7);if(stamp(remind)<stamp(now))continue;
+  az.filter(a=>L.isYahrzeit(a,day)).forEach(a=>{const date=L.hebText(day);
+   const links=contacts.filter(c=>c.az?.includes(a.id)).map(c=>`${c.name}: https://wa.me/${c.phone}?text=${encodeURIComponent(waFill(tpl,{'שם':c.name,'יום':DAYS[day.getDay()],'תאריך':date,'נפטר':a.name}))}`);
+   out.push('BEGIN:VEVENT',`UID:${a.id}-${stamp(day)}@hahida`,`DTSTAMP:${stamp(now)}T000000Z`,`DTSTART:${stamp(remind)}T090000`,`DTEND:${stamp(remind)}T093000`,
+    `SUMMARY:${txt('לשלוח תזכורת אזכרה: '+a.name)}`,`DESCRIPTION:${txt('האזכרה: '+date+'\n'+(links.join('\n')||'אין טלפון שמור'))}`,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:reminder','TRIGGER:PT0M','END:VALARM','END:VEVENT')})}
+ if(out.length===4)return toast('עוד אין אזכרות');
+ download('תזכורות-אזכרה.ics',out.concat('END:VCALENDAR').join('\r\n'),'text/calendar')}
+
+// ---------- מודעות ----------
+let editMsg=null;
+// מקטינים תמונה לפני השמירה, כי המקום בדפדפן מוגבל
+const shrink=file=>new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(file);
+ i.onload=()=>{const k=Math.min(1,1280/i.width,1280/i.height),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};
+ i.onerror=rej;i.src=u});
+// כך המודעה נראית על המסך: תמונה או רקע שנבחר, ואם לא, על רקע ההיכל
+const preview1=m=>m.img||m.bg?L.poster(m):`<div style="position:absolute;inset:0;background:url('תורמים-רקע.jpg') center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:6cqw 20cqw;text-align:center;color:#FFF8E6;${L.fontCss(m.font)||"font-family:'Frank Ruhl Libre',David,serif;"}"><b style="font-size:5.6cqw;color:#F5D98C;line-height:1.15">${L.esc(m.title||'כותרת המודעה')}</b><p style="font-size:3.6cqw;white-space:pre-line">${L.esc(m.text||'תוכן המודעה')}</p></div>`;
+// מודעות שהוספו כאן מוצגות בראש הרשימה, לפני אלה שהגיעו מלוח ניסן
+const mine=m=>!(window.MODAOT||[]).some(x=>x.id===m.id);
+function messages(){
+ const a=L.hodaot().find(x=>x.id===editMsg)||{days:[]},heb=v=>v?L.hebText(new Date(v+'T12:00')):'';
+ view.innerHTML=`<h2>מודעות</h2><p class="help">מודעה עם תאריך סיום יורדת מהלוח לבד. שדה ריק אומר בלי הגבלה.</p>
+ <form class="card" id="f"><label>כותרת<input name="title" required maxlength="34" value="${L.esc(a.title||'')}"></label>
+  <label>תוכן המודעה<textarea name="text" rows="4" maxlength="400">${L.esc(a.text||'')}</textarea></label>
+  <label>גופן לכתיבה<select name="font">${opt([['','הרגיל'],...L.FONTS.map(([n,he])=>[n,he+' · '+n])],a.font||'')}</select></label>
+  <div class="grid" style="margin:10px 0"><label>תמונה מוכנה, על כל המסך<input type="file" accept="image/*" data-pic="img"></label>
+  <label>רקע למודעה כתובה<select name="bg">${opt([['','רקע ההיכל'],['parch','קלף'],['navy','כחול וזהב'],['cream','שמנת'],['own','תמונה משלי']],a.bg?.startsWith('data:')?'own':a.bg||'')}</select></label>
+  <label>תמונה לרקע<input type="file" accept="image/*" data-pic="bg"></label>
+  <label>צבע הכתב על תמונה משלי<select name="ink">${opt([['light','בהיר'],['dark','כהה']],a.ink||'light')}</select></label></div>
+  <div class="row"><button type="button" class="small" data-nopic>הסרת התמונה</button><span class="muted">כך זה ייראה:</span></div>
+  <div id="look" style="position:relative;aspect-ratio:1672/941;max-width:460px;container-type:inline-size;border:2px solid #C9A04A;border-radius:10px;overflow:hidden;margin:6px 0"></div>
+  <div class="grid"><div><b>מתאריך</b>${HCAL.field('from',a.from)}</div>
+  <div><b>עד תאריך</b>${HCAL.field('to',a.to)}</div>
+  <label>משעה<input type="time" name="hFrom" value="${a.hFrom||''}"></label><label>עד שעה<input type="time" name="hTo" value="${a.hTo||''}"></label></div>
+  <div class="row" style="margin:10px 0"><label class="check" style="flex-basis:100%"><input type="checkbox" name="alldays"${a.days?.length%7?'':' checked'}> <b>כל הימים</b></label><span class="muted">או רק בימים:</span>${DAYS.map((d,i)=>`<label class="check"><input type="checkbox" name="day" value="${i}"${a.days?.length%7&&a.days.includes(i)?' checked':''}> ${d}</label>`).join('')}</div>
+  <div class="row"><button class="main">${editMsg?'שמירת התיקון':'הוספה'}</button>${editMsg?'<button type="button" data-cancel>ביטול</button>':''}</div></form>`+
+ (L.hodaot().sort((x,y)=>mine(y)-mine(x)).map(m=>`<div class="card row"><div aria-hidden="true" style="position:relative;flex:none;width:170px;aspect-ratio:1672/941;container-type:inline-size;overflow:hidden;border:1px solid #C9A04A;border-radius:6px">${preview1(m)}</div><span class="grow"><b>${L.esc(m.title)}</b><br><span class="muted">${m.on===false?'מוסתרת':L.activeMessages(new Date()).some(x=>x.id===m.id)?'מוצגת עכשיו':'לא מוצגת עכשיו'}${m.to?' · עד '+heb(m.to):''}</span></span>
+  <a class="btn small" href="מסך-הודעות.html?m=${encodeURIComponent(m.id)}" target="_blank">לראות על המסך</a><button class="small" data-toggle="${m.id}">${m.on===false?'הצגה':'הסתרה'}</button><button class="small" data-edit="${m.id}">תיקון</button><button class="small" data-del="${m.id}">מחיקה</button></div>`).join('')||'<p class="muted">עוד אין מודעות.</p>');
+ const pics={img:a.img||'',bg:a.bg?.startsWith('data:')?a.bg:''};
+ const current=()=>{const f=$('#f').elements,bg=f.bg.value;return{title:f.title.value.trim(),text:f.text.value.trim(),img:pics.img,bg:bg==='own'?pics.bg:bg,ink:f.ink.value,font:f.font.value}};
+ const look=()=>{const m=current();$('#look').innerHTML=preview1(m)};
+ look();view.oninput=e=>{if(e.target.type!=='file')look()};
+ view.onchange=async e=>{
+  // "כל הימים" מבטל ימים בודדים, ובלי אף יום חוזרים ל"כל הימים"
+  if(e.target.name==='alldays'||e.target.name==='day'){const all=$('[name=alldays]');if(e.target===all)$$('[name=day]').forEach(c=>c.checked=false);all.checked=!$$('[name=day]:checked').length}
+  const k=e.target.dataset.pic;if(k&&e.target.files[0]){try{pics[k]=await shrink(e.target.files[0])}catch{return alert('לא הצלחתי לקרוא את התמונה. נסה קובץ JPG או PNG.')}
+   if(k==='bg')$('#f').elements.bg.value='own'}
+  look()};
+ $('#f').onsubmit=e=>{e.preventDefault();const f=e.target.elements,list=L.allHodaot(),i=list.findIndex(x=>x.id===editMsg);
+  const item={...list[i],id:editMsg||uid(),on:i<0?true:list[i].on,title:f.title.value.trim(),text:f.text.value.trim(),from:f.from.value,to:f.to.value,hFrom:f.hFrom.value,hTo:f.hTo.value,days:$$('[name=day]:checked').map(c=>+c.value)};
+  const now=current();Object.assign(item,{img:now.img,bg:now.bg,ink:now.ink,font:now.font});
+  i<0?list.push(item):list[i]=item;
+  try{L.write('hahida-hodaot',list);toast('נשמר')}catch{return alert('אין מקום לשמור עוד תמונות. מוחקים מודעות ישנות ומנסים שוב.')}
+  editMsg=null;messages()};
+ view.onclick=async e=>{const t=e.target,d=t.dataset;
+  if(t.hasAttribute('data-nopic')){pics.img='';$('[data-pic=img]').value='';look()}
+  if(t.hasAttribute('data-cancel')){editMsg=null;messages()}
+  if(d.edit){editMsg=d.edit;messages();window.scrollTo(0,0)}
+  if(d.toggle){save('hahida-hodaot',L.allHodaot().map(m=>m.id===d.toggle?{...m,on:m.on===false}:m));messages()}
+  if(d.del&&await ask('למחוק את המודעה?')){save('hahida-hodaot',L.allHodaot().map(m=>m.id===d.del?{...m,del:true}:m));editMsg=null;messages()}}}
+
+// ---------- תורמים ----------
+function donors(){
+ view.innerHTML=`<h2>תורמי בית הכנסת</h2><iframe src="מסך-תורמים.html?edit=1" title="עריכת מסך התורמים" style="width:100%;height:80vh;border:3px solid #C9A04A;border-radius:10px;background:#000"></iframe>`;view.onclick=view.onchange=null}
+
+// ---------- הגדרות וגיבוי ----------
+function settings(){
+ const s=L.settings();
+ view.innerHTML=`<h2>הגדרות</h2>
+ <div class="card"><label>אזכרה של מי שנפטר באדר, בשנה מעוברת<select id="adar">${opt([['both','להציג בשני האדרים'],[1,'באדר א׳'],[2,'באדר ב׳']],s.adar)}</select></label></div>
+ <div class="card"><label>קוד כניסה לניהול (לא חובה)<input id="pin" type="password" inputmode="numeric" maxlength="8" value="${L.esc(s.pin)}" autocomplete="off"></label><p class="muted">מונע שינוי בטעות. זו לא הגנה מלאה.</p></div>
+ <h2>גיבוי</h2><p class="help">הנתונים נשמרים בדפדפן של המכשיר הזה בלבד. כדאי לגבות אחרי כל עדכון.</p>
+ <div class="row"><button class="main" data-exp>גיבוי הכל לקובץ</button><button data-imp>טעינה מגיבוי</button></div>`;
+ view.onchange=()=>save('hahida-settings',{adar:$('#adar').value,pin:$('#pin').value.trim()});
+ view.onclick=e=>{const t=e.target;
+  if(t.hasAttribute('data-exp')){const data={};for(const k of Object.keys(localStorage))if(k.startsWith('hahida-'))data[k]=localStorage.getItem(k);
+   download(`גיבוי-הלוח-${L.hebText(new Date()).replace(/["״׳']/g,'').replace(/ /g,'-')}.json`,JSON.stringify(data,null,1),'application/json')}
+  if(t.hasAttribute('data-imp'))pickFile('.json',async text=>{let data;try{data=JSON.parse(text);if(!Object.keys(data).every(k=>k.startsWith('hahida-')))throw 0}catch{return alert('הקובץ אינו גיבוי של הלוח')}
+   if(await ask('הטעינה תחליף את הנתונים הנוכחיים. להמשיך?')){for(const k in data)localStorage.setItem(k,data[k]);toast('הגיבוי נטען');settings()}})}}
+
+const TABS=[['הגדרות תצוגת המסכים',screens],['תפילות',prayers],['שיעורים',lessons],['אזכרות והנצחה',memorial],['מודעות',messages],['תורמים',donors],['וואטסאפ',whatsapp],['הגדרות וגיבוי',settings]];
+document.getElementById('today').textContent=L.hebText(L.halachicDay(new Date()));
+function go(i){view.oninput=null;showDue();tabsEl.innerHTML=TABS.map((t,n)=>`<button data-tab="${n}" aria-current="${n===i}">${t[0]}</button>`).join('');TABS[i][1]()}
+tabsEl.onclick=e=>{if(e.target.dataset.tab)go(+e.target.dataset.tab)};
+if(L.settings().pin){
+ view.innerHTML='<form id="lock" class="card"><label>קוד כניסה<input type="password" inputmode="numeric" id="code" autocomplete="off"></label><button class="main" style="margin-top:10px">כניסה</button></form>';
+ $('#lock').onsubmit=e=>{e.preventDefault();$('#code').value===L.settings().pin?go(0):toast('קוד שגוי')};
+}else go(0);
+</script>
+</body>
+</html>

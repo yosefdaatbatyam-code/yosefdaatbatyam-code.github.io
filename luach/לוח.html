@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח בית כנסת החיד״א</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+body{cursor:none}body.mouse{cursor:default}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;pointer-events:none;opacity:0}
+iframe.on{opacity:1}
+nav{position:fixed;bottom:14px;left:14px;display:flex;gap:8px;z-index:5;opacity:0;transition:opacity .4s}
+.mouse nav,nav:focus-within{opacity:1}
+nav a,nav button{font:700 17px system-ui;background:#0c1740;color:#F9E6A8;border:2px solid #C9A04A;border-radius:10px;padding:10px 18px;cursor:pointer;text-decoration:none}
+#back{position:fixed;top:16px;left:16px;z-index:7;font:700 17px system-ui;background:#F9E6A8;color:#14203A;border-radius:10px;padding:10px 18px;text-decoration:none;opacity:0;transition:opacity .4s}
+.mouse #back,#back:focus{opacity:1}
+#warn{position:fixed;top:0;inset-inline:0;background:#9B2C2C;color:#fff;font:700 24px system-ui;text-align:center;padding:10px;z-index:6;display:none}
+</style>
+</head>
+<body>
+<div id="warn" role="alert">שעון המכשיר נראה לא נכון. בדקו את התאריך והשעה לפני שסומכים על הזמנים.</div>
+<nav><button id="prev">הקודם</button><button id="next">הבא</button><button id="full">מסך מלא</button></nav>
+<a id="back" href="ניהול.html">חזרה לאזור הניהול</a>
+<script src="מודעות.js"></script>
+<script src="נתונים.js"></script>
+<script src="זמנים.js"></script>
+<script>
+const L=LUACH;
+let index=-1,timer,frame,current;
+// ?demo=1 מחליף מסך כל 4 שניות, כדי לראות את ההנפשה
+const demo=new URLSearchParams(location.search).has('demo');
+const list=()=>{const now=new Date(),all=L.screens().filter(s=>s.on&&L.fits(s.when,now,s.from)&&L.hasContent(s.id,now));
+ // כל מודעה פעילה היא מסך לעצמה, כדי ש"הבא" יעבור מודעה מודעה
+ const msgs=L.activeMessages(now),each=all.flatMap(s=>s.id!=='hodaot'?[s]:msgs.map(m=>({...s,id:'hodaot:'+m.id,name:m.title,file:s.file+'?m='+encodeURIComponent(m.id),sec:s.sec})));
+ return each.length?each:[L.screens().find(s=>s.id==='chol')]};
+// הנפשות המעבר: [כניסת המסך החדש, יציאת הישן]
+const MOVES={
+ fade:[[{opacity:0},{opacity:1}]],
+ slide:[[{transform:'translateX(-100%)'},{transform:'none'}],[{transform:'none'},{transform:'translateX(100%)'}]],
+ zoom:[[{opacity:0,transform:'scale(1.18)'},{opacity:1,transform:'none'}]],
+ page:[[{opacity:0,transform:'perspective(2000px) rotateY(-90deg)',transformOrigin:'right center'},{opacity:1,transform:'perspective(2000px) rotateY(0)',transformOrigin:'right center'}]],
+ curtain:[[{clipPath:'inset(0 50% 0 50%)'},{clipPath:'inset(0 0 0 0)'}]],
+ up:[[{transform:'translateY(100%)'},{transform:'none'}],[{transform:'none'},{transform:'translateY(-100%)'}]],
+ down:[[{transform:'translateY(-100%)'},{transform:'none'}],[{transform:'none'},{transform:'translateY(100%)'}]],
+ zoomout:[[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}]],
+ circle:[[{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}]],
+ diagonal:[[{clipPath:'polygon(100% 0,100% 0,100% 0,100% 0)'},{clipPath:'polygon(100% 0,-100% 0,100% 200%,100% 200%)'}]],
+ blinds:[[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}]],
+ flip:[[{opacity:0,transform:'perspective(2000px) rotateX(90deg)'},{opacity:0,transform:'perspective(2000px) rotateX(90deg)',offset:.5},{opacity:1,transform:'perspective(2000px) rotateX(0)'}],
+  [{opacity:1,transform:'perspective(2000px) rotateX(0)'},{opacity:0,transform:'perspective(2000px) rotateX(-90deg)',offset:.5},{opacity:0,transform:'perspective(2000px) rotateX(-90deg)'}]],
+ swing:[[{opacity:0,transform:'perspective(2000px) rotateY(100deg)',transformOrigin:'left center'},{opacity:1,transform:'perspective(2000px) rotateY(0)',transformOrigin:'left center'}]],
+ blur:[[{opacity:0,filter:'blur(24px)'},{opacity:1,filter:'blur(0)'}]]};
+let turn=0;
+function enter(f){
+ if(f!==frame)return;
+ let kind=L.read('hahida-anim','fade');
+ if(kind==='mix')kind=Object.keys(MOVES)[turn++%Object.keys(MOVES).length];
+ const olds=[...document.querySelectorAll('iframe')].filter(x=>x!==f),done=()=>olds.forEach(x=>x.remove());
+ f.classList.add('on');
+ if(!olds.length||!MOVES[kind])return done();
+ const[come,go]=MOVES[kind],how={duration:1200,easing:'ease-in-out'};
+ if(go)olds.forEach(x=>x.animate(go,{...how,fill:'forwards'}));
+ f.animate(come,how);setTimeout(done,how.duration+50)}
+function show(step){
+ clearTimeout(timer);
+ const items=list();
+ const at=items.findIndex(s=>s.id===current);
+ index=at>=0?(at+step+items.length)%items.length:(Math.max(index,-1)+1)%items.length;
+ const s=items[index];
+ // מסך יחיד: טוענים מחדש רק פעם בחמש דקות
+ if(!demo&&s.id===current&&Date.now()-frame.loaded<3e5){timer=setTimeout(()=>show(1),s.sec*1000);return}
+ current=s.id;
+ const f=document.createElement('iframe'),old=frame;frame=f;f.title=s.name;f.loaded=Date.now();f.tabIndex=-1;
+ f.onload=()=>setTimeout(()=>enter(f),250);
+ f.src=s.file+(s.file.includes('?')?location.search.replace('?','&'):location.search);document.body.appendChild(f);
+ timer=setTimeout(()=>show(1),demo?4000:Math.max(5,s.sec)*1000)}
+next.onclick=()=>show(1);prev.onclick=()=>show(-1);
+full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(1);if(e.key==='ArrowRight')show(-1)});
+let hide;const wake=()=>{document.body.classList.add('mouse');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('mouse'),4000)};
+addEventListener('mousemove',wake);addEventListener('touchstart',wake);wake();
+// שעון שחזר אחורה אחרי הפסקת חשמל
+function checkClock(){if(SHEMESH.preview)return;const last=+localStorage.getItem('hahida-seen')||0,now=Date.now();
+ const bad=now<last-864e5||new Date().getFullYear()<2026;warn.style.display=bad?'block':'none';
+ if(!bad)localStorage.setItem('hahida-seen',now)}
+checkClock();setInterval(checkClock,60000);
+show(1);
+</script>
+</body>
+</html>

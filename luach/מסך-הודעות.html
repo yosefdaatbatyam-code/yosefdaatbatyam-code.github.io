@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מודעות – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="היכל.css" rel="stylesheet">
+<style>body.full .win{overflow:visible;position:static;-webkit-mask:none;mask:none}body.full .banner{display:none}body.full .board{container-type:inline-size}</style>
+</head>
+<body>
+<main class="stage"><div class="board">
+<div class="win"><div class="inner" id="inner"></div></div>
+<div class="banner">מודעות הגבאים</div>
+</div></main>
+<script src="מודעות.js"></script>
+<script src="נתונים.js"></script>
+<script>
+const L=LUACH,box=document.getElementById('inner');
+// כל הודעה פעילה מוצגת 10 שניות. ההתחלה מהראשונה בכל כניסה למסך
+const start=Date.now();let shown='';
+function render(){
+ const q=new URLSearchParams(location.search),one=q.get('m');
+ const list=one?L.allHodaot().filter(x=>String(x.id)===one):L.activeMessages(new Date()),m=list[Math.floor((Date.now()-start)/(q.has('demo')?4000:Math.max(5,L.screens().find(s=>s.id==='hodaot').sec)*1000))%(list.length||1)];
+ document.body.classList.toggle('full',!!(m?.img||m?.bg));
+ const h=m?.img||m?.bg?L.poster(m):m?`<h1 style="${L.fontCss(m.font)}">${L.esc(m.title)}</h1><p class="text" style="${L.fontCss(m.font)}">${L.esc(m.text)}</p>`:'<p class="empty">אין כרגע מודעות</p>';
+ if(h===shown)return;shown=h;box.innerHTML=h;
+ // הודעה ארוכה: מקטינים עד שנכנסת
+ const t=box.querySelector('.text');if(!t)return;
+ for(let s=46;s>22&&box.scrollHeight>box.parentNode.clientHeight;s-=2)t.style.fontSize=`calc(var(--u)*${s})`}
+render();setInterval(render,1000);
+// אחרי שגופן נטען מודדים מחדש את גודל הטקסט
+document.fonts.onloadingdone=()=>{shown='';render()};
+</script>
+</body>
+</html>

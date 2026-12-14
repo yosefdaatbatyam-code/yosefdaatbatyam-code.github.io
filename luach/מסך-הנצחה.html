@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח הנצחה – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=David+Libre:wght@700&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+svg{width:min(100vw,177.68vh);display:block;font-family:'David Libre',David,serif}
+text{text-anchor:middle;direction:rtl;font-weight:700;fill:#35150b}
+.verse{font-family:'Frank Ruhl Libre',David,serif}
+.name{font-size:31px}
+.sub{font-size:20px;fill:#6b4316}
+.badge{font-size:17px}
+#add{position:fixed;bottom:14px;left:14px;opacity:0;transition:opacity .4s;background:#4a1d10;color:#F8E3A4;border-color:#C9A04A}
+.mouse #add,.editing #add,#add:focus{opacity:1}
+.flame,.glow{transform-box:fill-box}
+.flame{transform-origin:50% 92%;animation:flame var(--t) ease-in-out var(--d) infinite}
+.glow{transform-origin:50% 50%;mix-blend-mode:screen;animation:glow var(--t) ease-in-out var(--d) infinite}
+@keyframes flame{
+0%,100%{transform:scale(1,1) skewX(0)}
+18%{transform:scale(.93,1.13) skewX(5deg)}
+34%{transform:scale(1.05,.93) skewX(-2deg)}
+52%{transform:scale(.95,1.08) skewX(-6deg)}
+71%{transform:scale(1.03,.97) skewX(3deg)}
+86%{transform:scale(.92,1.11) skewX(-1deg)}}
+@keyframes glow{0%,100%{opacity:.55;transform:scale(1)}30%{opacity:.95;transform:scale(1.12)}55%{opacity:.45;transform:scale(.93)}78%{opacity:.8;transform:scale(1.05)}}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover{fill:#fff3;stroke:#fff;stroke-width:2}
+dialog{margin:auto;width:min(480px,94vw);background:#FAF6EC;color:#35150b;border:3px solid #C9A04A;border-radius:14px;padding:20px;font-family:'David Libre',David,serif}
+dialog::backdrop{background:rgba(20,8,4,.7)}
+h2{font-size:28px;margin-bottom:8px}
+label{display:block;font-size:19px;font-weight:700;margin-top:10px}
+input,select{display:block;width:100%;margin-top:3px;font:700 22px 'David Libre',David,serif;padding:9px 10px;border:1px solid #C9A04A;border-radius:8px;background:#fff;color:#35150b}
+.cols{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:700 18px 'David Libre',David,serif;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid #4a1d10;background:transparent;color:#4a1d10;cursor:pointer}
+button.main{background:#4a1d10;color:#F8E3A4}
+</style>
+</head>
+<body>
+<svg id="board" viewBox="0 0 1672 941" role="img" aria-label="לוח הנצחה לעילוי נשמת">
+<defs>
+<radialGradient id="warm"><stop offset="0" stop-color="#FFC85A" stop-opacity=".75"/><stop offset=".45" stop-color="#E8841A" stop-opacity=".3"/><stop offset="1" stop-color="#E8841A" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0BC"/><stop offset=".5" stop-color="#D9A93F"/><stop offset="1" stop-color="#9A6A1E"/></linearGradient>
+</defs>
+<image href="הנצחה-קיר.jpg" width="1672" height="941"/>
+
+<ellipse cx="837" cy="89" rx="128" ry="85" fill="#FFFDF7" stroke="url(#gold)" stroke-width="7"/>
+<ellipse cx="837" cy="89" rx="119" ry="77" fill="none" stroke="#B4852F" stroke-width="1.5"/>
+<image href="logo-שקוף.png" x="750" y="3" width="174" height="174"/>
+
+<text class="verse" x="837" y="232" style="font-size:49px;font-weight:900">״וְנָתַתִּי לָהֶם בְּבֵיתִי וּבְחוֹמֹתַי יָד וָשֵׁם טוֹב מִבָּנִים וּמִבָּנוֹת</text>
+<text class="verse" x="837" y="280" style="font-size:36px">שֵׁם עוֹלָם אֶתֶּן לוֹ אֲשֶׁר לֹא יִכָּרֵת״</text>
+<text x="368" y="278" style="font-size:24px">(ישעיהו נ״ו, ה׳)</text>
+<text x="1306" y="278" style="font-size:24px">עמותת יוסף דעת</text>
+
+<g id="lights"></g>
+<g id="plates"></g>
+</svg>
+
+<button id="add" type="button">הוספת שם</button>
+<dialog id="dlg">
+<form method="dialog" id="form">
+<h2 id="head"></h2>
+<label>שם הנפטר<input id="name" required maxlength="40" placeholder="למשל: פלוני בן פלונית" autocomplete="off"></label>
+<div class="cols">
+<label>יום<select id="d"></select></label>
+<label>חודש<select id="m"></select></label>
+<label>שנה<select id="y"></select></label>
+</div>
+<div class="row">
+<button class="main" value="save">שמירה</button>
+<button value="next">שמירה והוספת שם נוסף</button>
+<button value="cancel" formnovalidate>ביטול</button>
+<button value="del" id="del" formnovalidate>מחיקה</button>
+</div>
+</form>
+</dialog>
+
+<script src="נתונים.js"></script>
+<script>
+const L=LUACH,$=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e};
+// לכל להבה קצב משלה, כדי שלא יזוזו ביחד
+const pace=(e,i,slow=1)=>{e.style.setProperty('--t',((1.5+(i*37%11)/10)*slow)+'s');e.style.setProperty('--d',-((i*53%29)/10)+'s')};
+// שתי העששיות והנר שבתמונה
+[[133,258,55],[1541,258,55],[1563,790,75]].forEach(([cx,cy,r],i)=>pace(el('circle',{class:'glow',cx,cy,r,fill:'url(#warm)'},$('lights')),i+30,1.6));
+
+// ---------- סדר ותגיות ----------
+// האזכרה הבאה של כל נפטר, בתאריך עברי
+function coming(today,a){
+  for(let i=0;i<420;i++){const x=L.add(today,i);if(L.isYahrzeit(a,x))return{days:i,year:L.heb(x).y}}
+  return{days:999,year:0}}
+const RED=['#7d1610','#FFE9B0'],GOLD=['#F2CF78','#3b1608'],NAVY=['#14284A','#F8E3A4'];
+function badges(a,n){
+  const b=[];
+  if(a.y&&n.year-a.y===1)b.push(['שנה ראשונה',NAVY]);
+  if(n.days===0)b.push(['היום האזכרה',RED]);
+  else if(n.days===1)b.push(['מחר האזכרה',RED]);
+  else if(n.days<=7)b.push(['האזכרה השבוע',RED]);
+  else if(n.days<=30)b.push(['האזכרה בתוך חודש',GOLD]);
+  return b}
+const sorted=()=>{const today=L.halachicDay(new Date());return L.azkarot().map(a=>({a,n:coming(today,a)})).sort((x,y)=>x.n.days-y.n.days)};
+const dateText=a=>a.d&&a.m?`${L.gem(+a.d)} ב${L.monthName(a.m)}${a.y?' '+L.gem(a.y%1000):''}`:'';
+
+// ---------- סידור לפי מספר השמות ----------
+const TW=298,TH=104,PW=312,PH=124,AREA={x:175,y:310,w:1323,h:520},PAGE=30;
+function layout(n){
+  let best={s:0};
+  for(let cols=1;cols<=Math.min(n,6);cols++){const rows=Math.ceil(n/cols),s=Math.min(AREA.w/(cols*PW),AREA.h/(rows*PH),1.75);
+    if(s>best.s+.001)best={s,cols,rows}}
+  return best}
+const MAX=214,width=t=>t.getComputedTextLength();
+function line(g,cls,x,y,value){const t=el('text',{class:cls,x,y},g);t.textContent=value;return t}
+function plate(g,{a,n},i){
+  el('image',{href:'הנצחה-לוחית.png',width:TW,height:TH},g);
+  pace(el('circle',{class:'glow',cx:218,cy:14,r:30,fill:'url(#warm)'},g),i);
+  pace(el('image',{class:'flame',href:'הנצחה-להבה.png',x:202,y:-10,width:32,height:45},g),i);
+  const date=dateText(a),t=line(g,'name',149,date?61:73,a.name);
+  let size=31;while(width(t)>MAX&&size>22)t.style.fontSize=--size+'px';
+  if(width(t)>MAX){t.setAttribute('textLength',MAX);t.setAttribute('lengthAdjust','spacingAndGlyphs')}
+  if(date)line(g,'sub',149,84,date);
+  const made=badges(a,n).map(([text,[bg,ink]])=>{const b=el('g',{},g),r=el('rect',{y:91,height:21,rx:10.5,fill:bg,stroke:'#C9A04A','stroke-width':1.5},b),s=line(b,'badge',0,107,text);s.style.fill=ink;return{r,s,w:width(s)+22}});
+  let x=149+(made.reduce((t,b)=>t+b.w+6,-6))/2;
+  made.forEach(b=>{x-=b.w;b.r.setAttribute('x',x);b.r.setAttribute('width',b.w);b.s.setAttribute('x',x+b.w/2);x-=6});
+  const hit=el('rect',{class:'hit',x:4,y:24,width:290,height:78,rx:26,tabindex:0,role:'button','aria-label':'עריכת '+a.name},g);
+  hit.onclick=()=>edit(a.id);hit.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();edit(a.id)}}}
+let shown='';
+function render(force){
+  const all=sorted(),pages=Math.max(1,Math.ceil(all.length/PAGE)),page=Math.floor(Date.now()/12000)%pages,list=all.slice(page*PAGE,(page+1)*PAGE);
+  // לא מציירים מחדש אם דבר לא השתנה, כדי שהנרות לא יקפצו
+  const key=JSON.stringify(list);if(key===shown&&force!==true)return;shown=key;
+  const g=$('plates');g.textContent='';if(!list.length)return;
+  const{s,cols,rows}=layout(list.length),top=AREA.y+(AREA.h-rows*PH*s)/2;
+  list.forEach((item,i)=>{
+    const r=Math.floor(i/cols),inRow=Math.min(cols,list.length-r*cols),c=i%cols;
+    // מימין לשמאל, ושורה לא מלאה ממורכזת
+    const x=837+(inRow*PW*s)/2-(c+1)*PW*s+(PW-TW)*s/2,y=top+r*PH*s+6*s;
+    plate(el('g',{transform:`translate(${x},${y}) scale(${s})`},g),item,i)});
+}
+
+// ---------- עריכה ----------
+const opts=(sel,list)=>list.forEach(([v,t])=>$(sel).add(new Option(t,v)));
+const thisYear=L.heb(new Date()).y;
+opts('d',Array.from({length:30},(_,i)=>[i+1,L.gem(i+1)]));
+opts('m',L.MONTHS);
+opts('y',[['','לא ידוע'],...Array.from({length:thisYear-5599},(_,i)=>[thisYear-i,L.gem((thisYear-i)%1000)])]);
+let at=null;
+function edit(id){
+  at=id;const a=L.azkarot().find(x=>x.id===id)||{d:1,m:'Tishri'};
+  $('head').textContent=id?'תיקון שם':'הוספת שם';$('name').value=a.name||'';$('d').value=a.d;$('m').value=a.m;$('y').value=a.y||'';
+  $('del').hidden=!id;$('dlg').returnValue='';if(!$('dlg').open)$('dlg').showModal();$('name').focus()}
+$('dlg').onclose=async()=>{
+  const how=$('dlg').returnValue;if(!['save','next','del'].includes(how))return;
+  let list=L.azkarot();const i=list.findIndex(x=>x.id===at);
+  if(how==='del'){if(i<0||!await ask('למחוק את '+list[i].name+'?'))return;list.splice(i,1)}
+  else{const name=$('name').value.trim();if(!name)return;
+    const item={always:false,...list[i],id:at||Date.now().toString(36),name,d:+$('d').value,m:$('m').value,y:+$('y').value||0};
+    i<0?list.push(item):list[i]=item}
+  try{L.write('hahida-azkarot',list)}catch(e){alert('השמירה נכשלה')}
+  render();if(how==='next')setTimeout(()=>edit(null))};
+$('add').onclick=()=>edit(null);
+if(new URLSearchParams(location.search).has('edit'))document.body.classList.add('editing');
+let hide;addEventListener('mousemove',()=>{document.body.classList.add('mouse');clearTimeout(hide);hide=setTimeout(()=>document.body.classList.remove('mouse'),4000)});
+addEventListener('storage',render);
+localStorage.removeItem('hahida-hantzacha');
+document.fonts.load("700 31px 'David Libre'",'אבג').catch(()=>{}).then(()=>document.fonts.ready).then(()=>{render(true);setInterval(render,4000)});
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+/* עיצוב משותף למסך האזכרות ולמסך ההודעות, על רקע ההיכל */
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre','David Libre',David,serif;overflow:hidden}
+.stage{width:min(100vw,177.68vh);aspect-ratio:1672/941;position:relative;container-type:inline-size;background:url("תורמים-רקע.jpg") center/cover}
+.board{position:absolute;inset:0;--u:calc(100cqw / 1672)}
+.win{position:absolute;left:calc(var(--u)*330);width:calc(var(--u)*1012);top:calc(var(--u)*212);height:calc(var(--u)*545);overflow:hidden;text-align:center;color:#FFF8E6}
+.win.fade{-webkit-mask:linear-gradient(transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(transparent,#000 8%,#000 92%,transparent)}
+.inner{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*16)}
+.fade .inner{justify-content:flex-start;padding:calc(var(--u)*40) 0}
+.banner{position:absolute;left:calc(var(--u)*640);width:calc(var(--u)*392);top:calc(var(--u)*828);height:calc(var(--u)*70);display:flex;align-items:center;justify-content:center;color:#F9E6A8;font-weight:900;font-size:calc(var(--u)*42);white-space:nowrap}
+h1{font-size:calc(var(--u)*68);font-weight:900;color:#F5D98C;line-height:1.15;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+h2{font-size:calc(var(--u)*34);color:#F5D98C;font-weight:700;border-bottom:2px solid #C9A04A;padding:0 calc(var(--u)*40) calc(var(--u)*4);margin-top:calc(var(--u)*8)}
+.names{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*14);width:100%}
+.plate{background:linear-gradient(#FFFDF6,#F3E7C8);color:#14203A;border:calc(var(--u)*3) solid #C9A04A;border-radius:calc(var(--u)*12);padding:calc(var(--u)*10) calc(var(--u)*26);min-width:calc(var(--u)*300);font-size:calc(var(--u)*40);font-weight:900;line-height:1.2}
+.plate small{display:block;font-size:calc(var(--u)*23);font-weight:500;color:#5a4310}
+.plate.fresh{background:linear-gradient(#FFF0BC,#E7C36C);box-shadow:0 0 calc(var(--u)*24) rgba(255,214,120,.7)}
+.minor .plate{font-size:calc(var(--u)*29);min-width:calc(var(--u)*230)}
+.text{font-size:calc(var(--u)*46);line-height:1.5;white-space:pre-line;font-weight:500;max-width:94%}
+.empty{font-size:calc(var(--u)*36);opacity:.6}
