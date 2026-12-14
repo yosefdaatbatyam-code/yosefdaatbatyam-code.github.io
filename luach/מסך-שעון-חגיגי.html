@@ -19,7 +19,6 @@ text{fill:#14203A;font-weight:700}
 .bird{animation:fly linear infinite}@keyframes fly{0%{transform:translate(-80px,0)}50%{transform:translate(820px,-50px)}100%{transform:translate(1700px,10px)}}
 .wing{animation:flap .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes flap{50%{transform:scaleY(-.4)}}
 .star{animation:pulse 3s ease-in-out infinite}
-.flame{animation:flicker 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}@keyframes flicker{30%{transform:scale(.85,1.12)}70%{transform:scale(1.08,.92)}}
 .leaf{animation:sway 5s ease-in-out infinite;transform-origin:0 560px}@keyframes sway{50%{transform:rotate(2.5deg)}}
 .next{animation:pulse 2s ease-in-out infinite}
 </style>
@@ -77,11 +76,10 @@ function sky(){
  let leaves='<path d="M0 560q60-30 75-105" fill="none" stroke="#5a4a22" stroke-width="5"/>';
  [[20,545,-60],[34,530,30],[50,515,-70],[58,495,20],[68,478,-55],[76,458,-10],[40,548,20],[66,520,40]].forEach(([x,y,r])=>{leaves+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="19" transform="rotate(${r} ${x} ${y})" fill="#5f7d33"/>`});
  h+=`<g class="leaf">${leaves}</g>`;
- // שולחן עץ, פנס, ספרים, קסת ונוצה
+ // שולחן עץ וספרים
  h+=`<rect y="868" width="1600" height="32" fill="#6e451f"/><rect y="868" width="1600" height="6" fill="#c08a4a"/>`
   +`<g filter="url(#shade)"><rect x="18" y="846" width="126" height="24" rx="4" fill="#1d3466"/><rect x="24" y="824" width="116" height="22" rx="4" fill="#7b2230"/><path d="M30 835h100M26 858h108" stroke="#E9C466" stroke-width="3"/>`
-  +`<circle class="glow" cx="82" cy="770" r="62" fill="url(#sun)"/><rect x="58" y="812" width="48" height="12" rx="3" fill="url(#gold)"/><path d="M60 812l-4-72h52l-4 72z" fill="#FFD36B" opacity=".45" stroke="#7a5516" stroke-width="5"/><path d="M52 740q30-40 60 0z" fill="url(#gold)"/><circle cx="82" cy="712" r="7" fill="none" stroke="#B8862C" stroke-width="4"/><path class="flame" d="M82 802c-16-8-8-28 0-42c8 14 16 34 0 42z" fill="#ff9f1c"/></g>`
-  +`<g filter="url(#shade)"><path class="leaf" style="transform-origin:1525px 820px" d="M1525 830C1500 760 1525 700 1588 668C1590 728 1568 788 1525 830Z" fill="#FFFDF4" stroke="#c9b98a" stroke-width="2"/><path d="M1522 838q18-80 62-160" fill="none" stroke="#b7a26c" stroke-width="3"/><path d="M1490 832h70l-6 36h-58z" fill="#cfd4dc"/><rect x="1506" y="816" width="38" height="18" rx="4" fill="url(#gold)"/></g>`;
+  +`</g>`;
  $('sky').innerHTML=h}
 
 // ---------- סמלים קטנים ליד כל זמן ----------
