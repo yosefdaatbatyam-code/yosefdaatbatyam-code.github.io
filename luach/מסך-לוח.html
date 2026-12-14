@@ -40,7 +40,8 @@ $('logo').style.backgroundImage=`url("${L.read('hahida-logo','')||'logo-שקוף
 // איזה סוג לוח לכל מסך. למועדים נבחר הלוח של החג עצמו
 const moedKind={rosh:'rosh',rosh2:'rosh'};
 function data(){
- const n=L.nextMoed(new Date()),list=k=>ZMANIM.day(k);
+ let n=L.nextMoed(new Date());const pick=L.MOADIM.find(m=>m[0]===Q.get('moed'));if(pick)n={m:pick,start:L.moedDate(pick[0])};
+ const list=k=>ZMANIM.day(k);
  if(screen==='chol')return{type:'chol',rows:list('chol')};
  if(screen==='shabbat')return{type:'shabbat',rows:list('shabbat')};
  if(screen==='moed')return{type:moedKind[n.m[0]]||n.m[0],sub:L.hebText(n.start),title:n.m[1],rows:list('moed:'+n.m[0])};
@@ -54,13 +55,12 @@ function render(){
  const d=data();
  // חג שאין לו לוח בערכה הזו מקבל את הלוח שלו מהערכה הראשונה, ואם אין כלל – לוח תפילות רגיל
  const from=BOARDS[set][d.type]?set:BOARDS.a[d.type]?'a':set,type=BOARDS[from][d.type]?d.type:'chol';
- const[W,H,l,t,r,b,nw,nh]=BOARDS[from][type],url=`url("לוחות/${from}-${type}.jpg")`,ratio=W/H,m=$('board');
+ const[W,H,pts,[l,t,r,b]]=BOARDS[from][type],url=`url("לוחות/${from}-${type}.jpg")`,ratio=W/H,m=$('board');
  m.style.width=`min(100vw,${100*ratio}vh)`;m.style.aspectRatio=W+'/'+H;m.style.backgroundImage=url;$('bg').style.backgroundImage=url;
  const pc=v=>(v*100).toFixed(2)+'%';
- const pts=[[l,t],[r,t],[r,b],[nw||l,b]];if(nw)pts.push([nw,b-nh],[l,b-nh]);
+ // הדף מכסה את הכיתוב שבתמונה ועוקף את הקישוטים, והטקסט יושב במלבן שאין בו קישוט
  $('panel').style.clipPath=`polygon(${pts.map(([x,y])=>pc(x)+' '+pc(y)).join(',')})`;
- // הטקסט יושב מעל הקישוט שבפינה, כדי לא להתנגש בו
- const box=$('in');Object.assign(box.style,{left:pc(l+.015),width:pc(r-l-.03),top:pc(t+.012),height:pc(b-t-.024-(nw?nh:0))});
+ const box=$('in');Object.assign(box.style,{left:pc(l+.005),width:pc(r-l-.01),top:pc(t+.005),height:pc(b-t-.01)});
  // לוח של חג אחר (למשל תשעה באב) צריך את שם החג בתוך הדף
  const sub=[type!==d.type&&d.title,d.sub].filter(Boolean).join(' · ');
  let h=sub?`<div class="sub">${e(sub)}</div>`:'';

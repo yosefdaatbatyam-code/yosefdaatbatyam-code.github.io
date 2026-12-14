@@ -45,6 +45,7 @@ label{display:block;font-weight:700}
 <script src="מודעות.js"></script>
 <script src="נתונים.js"></script>
 <script src="זמנים.js"></script>
+<script src="זמני-היום.js"></script>
 <script src="לוח-עברי.js"></script>
 <script src="וואטסאפ.js"></script>
 <script>
@@ -69,14 +70,15 @@ function screens(){
  view.innerHTML=`<h2>הגדרות תצוגת המסכים</h2><p class="help">כאן בוחרים כמה זמן יוצג כל מסך, באיזה ימים יוצג כל מסך, ומה יהיה המקום של כל מסך בלולאה.</p>
  <div class="card"><label>הנפשה במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>
  <div class="row"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את ההנפשה</a></div></div>
- <div class="card"><label class="check"><input type="checkbox" id="tick"${L.read('hahida-ticker',false)?' checked':''}> <b>פס רץ בצד כל המסכים: זמני היום והלימוד היומי</b></label></div>
+ <div class="card"><label class="check"><input type="checkbox" id="tick"${L.read('hahida-ticker',false)?' checked':''}> <b>פס רץ בצד כל המסכים: זמני היום והלימוד היומי</b></label><p class="muted">מסמנים כאן, ואז לוחצים "לראות את הפס" (או "לצפייה" ליד כל מסך).</p><div class="row"><a class="btn small" href="לוח.html" target="_blank">לראות את הפס</a></div></div>
  <div class="card"><label>לוגו בית הכנסת ללוחות המעוטרים<input type="file" id="logofile" accept="image/*"></label>
  <div class="row"><img src="${L.esc(L.read('hahida-logo','')||'logo-שקוף.png')}" alt="הלוגו הנוכחי" style="width:80px;height:80px;object-fit:contain">${L.read('hahida-logo','')?'<button type="button" id="logoreset">חזרה ללוגו המקורי</button>':''}</div></div>`+
  list.map((s,i)=>`<div class="card" data-id="${s.id}"><div class="row">
   <label class="check grow"><input type="checkbox" data-k="on"${s.on?' checked':''}> <b>תצוגת מסך ${s.name}</b></label>
   <select data-pos="${i}" aria-label="המקום של ${s.name} בלולאה" style="width:auto">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]+' בלולאה']),i)}</select>
-  <a class="btn small" href="${s.file}" target="_blank">לצפייה</a></div>
+  <a class="btn small" href="לוח.html?only=${s.id}" target="_blank">לצפייה</a></div>
   ${L.BOARD_SCREENS.includes(s.id)?`<div class="row"><label class="grow">עיצוב הלוח<select data-board="${s.id}">${opt([['','העיצוב הקיים'],...L.BOARD_SETS],L.read('hahida-boards',{})[s.id]||'')}</select></label>${L.read('hahida-boards',{})[s.id]?`<img src="לוחות/${L.read('hahida-boards',{})[s.id]}-${{chol:'chol',shabbat:'shabbat',moed:'rosh',hodaot:'modaa'}[s.id]||'shiur'}.jpg" alt="תצוגה מקדימה של הלוח" style="width:160px;border-radius:8px">`:''}</div>`:''}
+  ${s.id==='halacha'?`<label>עיצוב הלוח<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','שעון חגיגי עם רקע חי']],L.read('hahida-halacha-design',''))}</select></label>`:''}
   <div class="grid"><label>${s.id==='hodaot'?'שניות לכל מודעה':'שניות על המסך'}<input type="number" min="5" max="600" data-k="sec" value="${s.sec}"></label>
   ${s.id==='moed'?`<label>להציג החל מ־<select data-k="before">${opt([[1,'יום לפני המועד'],[2,'יומיים לפני המועד'],[3,'3 ימים לפני המועד'],[4,'4 ימים לפני המועד'],[5,'5 ימים לפני המועד'],[6,'6 ימים לפני המועד'],[7,'שבוע לפני המועד']],s.before)}</select></label>`:s.id==='shabbat'?'':`<label>מתי<select data-k="when">${opt([['always','תמיד'],['weekday','ימות החול'],['shabbat','לקראת שבת']],s.when)}</select></label>`}
   ${s.when==='shabbat'?`<label>להציג את זמני תפילות שבת החל מ־<select data-k="from">${opt([[0,'יום ראשון'],[1,'יום שני'],[2,'יום שלישי'],[3,'יום רביעי'],[4,'יום חמישי בבוקר'],['eve','יום חמישי בערב'],[5,'יום שישי']],s.from??'eve')}</select></label>`:''}
@@ -85,6 +87,7 @@ function screens(){
  // בחירת מקום חדש מזיזה את המסך לשם, והשאר מסתדרים אחריו
  view.onchange=e=>{if(e.target.id==='anim')return save('hahida-anim',e.target.value);
   if(e.target.id==='tick')return save('hahida-ticker',e.target.checked);
+  if(e.target.id==='hdesign'){save('hahida-halacha-design',e.target.value);return screens()}
   if(e.target.dataset.board){const b=L.read('hahida-boards',{});b[e.target.dataset.board]=e.target.value;save('hahida-boards',b);return screens()}
   if(e.target.id==='logofile'){const f=e.target.files[0];if(!f)return;
    // מקטינים את התמונה כדי שתישמר בדפדפן
@@ -325,9 +328,39 @@ function settings(){
   if(t.hasAttribute('data-imp'))pickFile('.json',async text=>{let data;try{data=JSON.parse(text);if(!Object.keys(data).every(k=>k.startsWith('hahida-')))throw 0}catch{return alert('הקובץ אינו גיבוי של הלוח')}
    if(await ask('הטעינה תחליף את הנתונים הנוכחיים. להמשיך?')){for(const k in data)localStorage.setItem(k,data[k]);toast('הגיבוי נטען');settings()}})}}
 
-const TABS=[['הגדרות תצוגת המסכים',screens],['תפילות',prayers],['שיעורים',lessons],['אזכרות והנצחה',memorial],['מודעות',messages],['תורמים',donors],['וואטסאפ',whatsapp],['הגדרות וגיבוי',settings]];
+// ---------- זמני הלכה ----------
+function halacha(){
+ const H=HAYOM,design=L.read('hahida-halacha-design',''),page={clock:'מסך-שעון.html',clock2:'מסך-שעון-חגיגי.html'}[design]||'מסך-הלכה.html',all=H.all();
+ const box=(key,label)=>`<label class="pick"><input type="checkbox" data-z="${L.esc(key)}" ${H.shown(key)?'checked':''}><span>${L.esc(label)}</span></label>`;
+ const card=(id,title,items)=>`<div class="card" data-group="${id}"><h3>${title}</h3><p><button class="small" data-all="1">לסמן הכל</button> <button class="small" data-all="">לנקות הכל</button></p><div class="picks">${items}</div></div>`;
+ const sages=H.sages().sort((a,b)=>L.MONTHS.findIndex(x=>x[0]===a.m)-L.MONTHS.findIndex(x=>x[0]===b.m)||a.d-b.d);
+ const open=document.getElementById('zprev')?scrollY:0;
+ view.innerHTML=`<style>.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 14px}.pick{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:600}.pick input{flex:none}#zprev{width:100%;aspect-ratio:16/9;border:2px solid #C9A04A;border-radius:12px;margin:10px 0}</style>
+ <h2>זמני הלכה ולימוד יומי</h2><p class="help">מסמנים מה רוצים לראות במסך ובפס הרץ. מה שלא מסומן, לא מוצג. השינוי נשמר לבד.</p>
+ <div class="card"><label>עיצוב המסך<select id="zdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','שעון חגיגי עם רקע חי']],design)}</select></label>
+ <iframe id="zprev" src="${page}" title="תצוגת המסך"></iframe><a class="btn" href="לוח.html?only=halacha">לראות את המסך בגדול</a></div>
+ ${card('times','זמני היום',all.times.map(t=>box(t,t)).join(''))}
+ ${card('study','לימוד יומי',all.study.map(t=>box(t,t)).join(''))}
+ ${card('sages','הילולות צדיקים',sages.map(s=>box(s.key,`${s.name} – ${L.gem(+s.d)} ב${L.monthName(s.m)}`)+'').join(''))}
+ <div class="card"><h3>להוסיף חכם או צדיק</h3><label>שם<input id="zname" autocomplete="off"></label>
+ <label>יום בחודש<select id="zday">${opt([...Array(30)].map((_,i)=>[String(i+1),L.gem(i+1)]),'1')}</select></label>
+ <label>חודש<select id="zmonth">${opt(L.MONTHS,'Tishri')}</select></label><button class="main" id="zadd" style="margin-top:10px">הוספה</button>
+ ${H.prefs().custom.map((s,i)=>`<p>${L.esc(s.name)} <button class="small" data-del="${i}">הסרה</button></p>`).join('')}</div>`;
+ if(open)scrollTo(0,open);
+ const store=p=>save(H.SHOW,p),reload=()=>{document.getElementById('zprev').contentWindow.location.reload()};
+ view.onchange=e=>{
+  if(e.target.id==='zdesign'){save('hahida-halacha-design',e.target.value);return halacha()}
+  if(e.target.dataset.z){const p=H.prefs();p.set[e.target.dataset.z]=e.target.checked;store(p);reload()}};
+ view.onclick=async e=>{const t=e.target,p=H.prefs();
+  if(t.dataset.all!==undefined){t.closest('[data-group]').querySelectorAll('[data-z]').forEach(c=>{c.checked=!!t.dataset.all;p.set[c.dataset.z]=c.checked});store(p);reload()}
+  if(t.id==='zadd'){const name=document.getElementById('zname').value.trim();if(!name)return toast('צריך לכתוב שם');
+   p.custom.push({name,d:+document.getElementById('zday').value,m:document.getElementById('zmonth').value});store(p);halacha()}
+  if(t.dataset.del!==undefined&&await ask('להסיר את '+p.custom[t.dataset.del].name+'?')){p.custom.splice(+t.dataset.del,1);store(p);halacha()}};
+}
+
+const TABS=[['הגדרות תצוגת המסכים',screens],['תפילות',prayers],['שיעורים',lessons],['זמני הלכה',halacha],['אזכרות והנצחה',memorial],['מודעות',messages],['תורמים',donors],['וואטסאפ',whatsapp],['הגדרות וגיבוי',settings]];
 document.getElementById('today').textContent=L.hebText(L.halachicDay(new Date()));
-function go(i){view.oninput=null;showDue();tabsEl.innerHTML=TABS.map((t,n)=>`<button data-tab="${n}" aria-current="${n===i}">${t[0]}</button>`).join('');TABS[i][1]()}
+function go(i){view.oninput=view.onclick=view.onchange=null;showDue();tabsEl.innerHTML=TABS.map((t,n)=>`<button data-tab="${n}" aria-current="${n===i}">${t[0]}</button>`).join('');TABS[i][1]()}
 tabsEl.onclick=e=>{if(e.target.dataset.tab)go(+e.target.dataset.tab)};
 if(L.settings().pin){
  view.innerHTML='<form id="lock" class="card"><label>קוד כניסה<input type="password" inputmode="numeric" id="code" autocomplete="off"></label><button class="main" style="margin-top:10px">כניסה</button></form>';

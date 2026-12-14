@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שעון זמני היום – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0c1740;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+svg{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;font-family:'Frank Ruhl Libre',David,serif}
+text{fill:#14203A;font-weight:700}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1600 900" role="img" aria-label="שעון מחוגים עם זמני היום והלימוד היומי"></svg>
+<script src="נתונים.js"></script>
+<script src="זמני-היום.js"></script>
+<script>
+const CX=800,CY=402,R=270,svg=document.getElementById('s');
+const AM='#B8862C',PM='#22386e';
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const at=(angle,r)=>[CX+Math.sin(angle)*r,CY-Math.cos(angle)*r];
+const line=(x1,y1,x2,y2,color,w,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" ${extra}/>`;
+const text=(x,y,t,size,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" ${extra}>${esc(t)}</text>`;
+function face(){
+ let h=`<rect width="1600" height="900" fill="#FBF5E6"/><rect x="8" y="8" width="1584" height="884" fill="none" stroke="#C9A04A" stroke-width="10"/>`
+  +`<circle cx="${CX}" cy="${CY}" r="${R+18}" fill="#14203A"/><circle cx="${CX}" cy="${CY}" r="${R+4}" fill="#C9A04A"/><circle cx="${CX}" cy="${CY}" r="${R-8}" fill="#FFFDF4"/>`;
+ for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5===0;h+=line(...at(a,R-14),...at(a,R-(big?38:24)),'#14203A',big?6:2)}
+ for(let i=1;i<=12;i++){const[x,y]=at(i*Math.PI/6,R-70);h+=text(x,y+15,i,44,'style="font-weight:900"')}
+ return h}
+// כל זמן מסומן על היקף השעון בזווית שלו, ושמו בטור שבצד. כך שום כיתוב לא עולה על אחר
+function marks(){
+ const now=new Date(),min=now.getHours()*60+now.getMinutes();
+ const list=HAYOM.times().map(([name,time])=>{const[h,m]=time.split(':').map(Number);return{name,time,t:h*60+m,a:((h%12)*60+m)/720*2*Math.PI}});
+ const next=list.find(z=>z.t>min);
+ const sides=[list.filter(z=>z.a<Math.PI),list.filter(z=>z.a>=Math.PI)];
+ // מאזנים את שני הטורים, כדי שלא יהיו יותר מדי שורות בצד אחד
+ for(const[from,to]of[[0,1],[1,0]])while(sides[from].length-sides[to].length>1){
+  const i=sides[from].reduce((best,z,k)=>Math.abs(Math.sin(z.a))<Math.abs(Math.sin(sides[from][best].a))?k:best,0);sides[to].push(...sides[from].splice(i,1))}
+ let h='';
+ sides.forEach((side,right)=>{
+  const isRight=right===0;side.sort((p,q)=>Math.cos(q.a)-Math.cos(p.a));
+  const step=Math.min(100,640/Math.max(1,side.length)),top=CY-step*(side.length-1)/2,bh=Math.min(68,step-6),k=Math.min(1,bh/56);
+  side.forEach((z,i)=>{const y=top+i*step,color=z.t<720?AM:PM,on=z===next;
+   const x=isRight?1160:40,edge=isRight?x:x+400,[dx,dy]=at(z.a,R+11),[ex,ey]=at(z.a,R+40);
+   h+=`<path d="M${dx} ${dy}L${ex} ${ey}L${isRight?edge-70:edge+70} ${y}L${edge} ${y}" fill="none" stroke="${color}" stroke-width="${on?4:2}"/>`
+    +`<circle cx="${dx}" cy="${dy}" r="${on?13:9}" fill="${color}" stroke="#fff" stroke-width="3"/>`
+    +`<rect x="${x}" y="${y-bh/2}" width="400" height="${bh}" rx="14" fill="${on?'#F9E6A8':'#fff'}" stroke="${color}" stroke-width="${on?5:2.5}"/>`
+    +`<text x="${x+384}" y="${y+9*k}" font-size="${25*k}">${esc(z.name)}</text>`
+    +`<text x="${x+16}" y="${y+12*k}" font-size="${34*k}" style="font-weight:900;direction:ltr" text-anchor="start">${z.time}</text>`})});
+ return h}
+function study(){
+ const all=HAYOM.study();if(!all.length)return'';
+ // יותר מחמישה לימודים מתחלפים בקבוצות
+ const pages=Math.ceil(all.length/5),p=Math.floor(Date.now()/10000)%pages,s=all.slice(p*5,p*5+5),w=1530/s.length;
+ return s.map(([name,value],i)=>{const x=1565-(i+1)*w;
+  const size=Math.min(30,(w-28)*1.9/Math.max(1,value.length));
+  return`<rect x="${x+5}" y="782" width="${w-10}" height="96" rx="14" fill="#14203A"/>`
+   +text(x+w/2,818,name,20,'style="fill:#F9E6A8"')+text(x+w/2,858,value,Math.max(15,size),'style="fill:#fff;font-weight:900"')}).join('')}
+function render(){
+ const date=new Intl.DateTimeFormat('he-IL',{weekday:'long'}).format(new Date())+', '+LUACH.hebText(LUACH.halachicDay(new Date()));
+ const h=HAYOM.hillulot().filter(x=>x[0]==='היום'),hl=h.length?'הילולת היום: '+h.map(x=>x[1]).join(' · '):'';
+ svg.innerHTML=face()+marks()+study()+text(CX,52,'זמני היום ולימוד יומי',42,'style="font-weight:900"')+text(CX,hl?722:745,date,30)+(hl?text(CX,762,hl,hl.length>60?20:25,'style="fill:#7a5a12"'):'')+'<g id="hands"></g>';hands()}
+function hands(){
+ const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+ const hand=(v,of,len,w,color)=>{const a=v/of*2*Math.PI;return line(...at(a,-28),...at(a,len),color,w,'stroke-linecap="round"')};
+ document.getElementById('hands').innerHTML=hand(h,12,R*.48,16,'#14203A')+hand(m,60,R*.72,10,'#14203A')+hand(s,60,R*.8,4,'#9B2C2C')+`<circle cx="${CX}" cy="${CY}" r="14" fill="#C9A04A" stroke="#14203A" stroke-width="4"/>`}
+render();setInterval(hands,1000);setInterval(render,10000);addEventListener('storage',render);addEventListener('limud',render);document.fonts.ready.then(render);
+</script>
+</body>
+</html>

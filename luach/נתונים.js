@@ -124,6 +124,8 @@ const screens=()=>{const saved=read('hahida-screens',[]);
  // הלוח של שיעורי התורה נבחר בלשונית "שיעורים" בניהול
  list.find(s=>s.id==='shiurim').file=(SHIUR_BOARDS.find(b=>b[0]===read('hahida-shiurim-design','columns'))||SHIUR_BOARDS[0])[2];
  // עיצוב מעוטר שנבחר למסך בניהול גובר על העיצוב הקיים
+ const clock={clock:'מסך-שעון.html',clock2:'מסך-שעון-חגיגי.html'}[read('hahida-halacha-design','')];
+ if(clock)list.find(s=>s.id==='halacha').file=clock;
  const boards=read('hahida-boards',{});
  list.forEach(s=>{if(boards[s.id])s.file='מסך-לוח.html?s='+s.id+'&b='+boards[s.id]});
  return list};

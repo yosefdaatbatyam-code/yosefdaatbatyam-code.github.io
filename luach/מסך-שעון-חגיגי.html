@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שעון זמני היום – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0c1740;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+svg{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;font-family:'Frank Ruhl Libre',David,serif}
+text{fill:#14203A;font-weight:700}
+/* הרקע החי */
+.cloud{animation:drift linear infinite}@keyframes drift{from{transform:translateX(-420px)}to{transform:translateX(1700px)}}
+.rays{transform-origin:800px 640px;animation:spin 180s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.glow{animation:pulse 6s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}
+.bird{animation:fly linear infinite}@keyframes fly{0%{transform:translate(-80px,0)}50%{transform:translate(820px,-50px)}100%{transform:translate(1700px,10px)}}
+.wing{animation:flap .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes flap{50%{transform:scaleY(-.4)}}
+.star{animation:pulse 3s ease-in-out infinite}
+.flame{animation:flicker 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}@keyframes flicker{30%{transform:scale(.85,1.12)}70%{transform:scale(1.08,.92)}}
+.leaf{animation:sway 5s ease-in-out infinite;transform-origin:0 560px}@keyframes sway{50%{transform:rotate(2.5deg)}}
+.next{animation:pulse 2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 1600 900" role="img" aria-label="שעון מחוגים עם זמני היום והלימוד היומי">
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".45" stop-color="#D9A93F"/><stop offset=".7" stop-color="#9C6F1C"/><stop offset="1" stop-color="#E9C466"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24427c"/><stop offset="1" stop-color="#0c1a3c"/></linearGradient>
+ <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFDF4"/><stop offset="1" stop-color="#F3E3B8"/></linearGradient>
+ <linearGradient id="stone" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b89c6c"/><stop offset=".4" stop-color="#FBF0D2"/><stop offset="1" stop-color="#a98c5c"/></linearGradient>
+ <radialGradient id="sun"><stop offset="0" stop-color="#FFF8D6"/><stop offset=".35" stop-color="#FFD873" stop-opacity=".9"/><stop offset="1" stop-color="#FFB347" stop-opacity="0"/></radialGradient>
+ <filter id="shade" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#2b1a05" flood-opacity=".35"/></filter>
+ <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<g id="sky"></g><g id="body"></g><g id="hands"></g>
+</svg>
+<script src="נתונים.js"></script>
+<script src="זמני-היום.js"></script>
+<script>
+const CX=800,CY=405,R=255,$=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const at=(angle,r)=>[CX+Math.sin(angle)*r,CY-Math.cos(angle)*r];
+const line=(x1,y1,x2,y2,color,w,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" ${extra}/>`;
+const text=(x,y,t,size,extra='')=>`<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" ${extra}>${esc(t)}</text>`;
+const minutes=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+
+// ---------- הרקע: השמים משתנים לפי שעת היום ----------
+function phase(){
+ const d=new Date(),now=d.getHours()*60+d.getMinutes(),rise=SHEMESH.sun(d,true),set=SHEMESH.sun(d,false);
+ if(now<rise-75||now>set+45)return'night';
+ return now<rise+60?'dawn':now>set-90?'dusk':'day'}
+const SKIES={dawn:['#5d7fb8','#f2b8a0','#ffe3a8'],day:['#4f9bdc','#a9d6f5','#fdf1cf'],dusk:['#4a68a8','#e9a98c','#ffd27a'],night:['#070f2e','#1b2f63','#56518a']};
+let drawn='';
+function sky(){
+ const p=phase();if(p===drawn)return;drawn=p;
+ const[a,b,c]=SKIES[p],night=p==='night';
+ let h=`<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset=".8" stop-color="${c}"/></linearGradient><rect width="1600" height="900" fill="url(#sk)"/>`;
+ if(night){for(let i=0;i<90;i++){const x=(i*397)%1600,y=(i*211)%520;h+=`<circle class="star" style="animation-delay:${-(i%13)/4}s" cx="${x}" cy="${y}" r="${1+i%3}" fill="#fff"/>`}
+  h+=`<circle class="glow" cx="1180" cy="100" r="110" fill="url(#sun)" opacity=".35"/><path d="M1190 70a42 42 0 1 0 28 66a34 34 0 1 1-28-66z" fill="#FFF4C4"/>`}
+ else{let rays='';for(let i=0;i<24;i++){const q=i*Math.PI/12;rays+=`<path d="M800 640L${800+Math.cos(q-.045)*1100} ${640+Math.sin(q-.045)*1100}L${800+Math.cos(q+.045)*1100} ${640+Math.sin(q+.045)*1100}Z"/>`}
+  h+=`<g class="rays" fill="#fff" opacity=".11">${rays}</g><circle class="glow" cx="${p==='dusk'?430:p==='dawn'?1170:800}" cy="${p==='day'?120:620}" r="230" fill="url(#sun)"/>`}
+ // עננים נעים וציפורים
+ [[90,1,95,-10],[210,.7,140,-80],[330,1.3,115,-55],[480,.8,160,-125]].forEach(([y,s,dur,delay])=>{
+  h+=`<g class="cloud" style="animation-duration:${dur}s;animation-delay:${delay}s"><g transform="translate(0 ${y}) scale(${s})" fill="#fff" opacity="${night?.1:.75}" filter="url(#soft)"><ellipse cx="90" cy="30" rx="110" ry="26"/><circle cx="70" cy="14" r="36"/><circle cx="125" cy="8" r="46"/><circle cx="165" cy="26" r="28"/></g></g>`});
+ if(!night)[[130,0],[165,-1.2],[105,-2.6]].forEach(([y,d],i)=>{h+=`<g class="bird" style="animation-duration:${38+i*3}s;animation-delay:${d}s"><g transform="translate(${-i*46} ${y})"><path class="wing" d="M0 0q11-12 22 0q11-12 22 0" fill="none" stroke="#2b3553" stroke-width="3" stroke-linecap="round"/></g></g>`});
+ // הרים, ברושים ושדות
+ h+=`<path d="M0 650Q180 560 390 635T820 625T1230 620T1600 600V900H0Z" fill="${night?'#232a55':'#8d86ad'}" opacity=".85"/>`
+  +`<path d="M0 700Q250 620 520 690T1080 680T1600 665V900H0Z" fill="${night?'#16203f':'#6f7d55'}"/>`
+  +`<path d="M0 745Q300 700 700 740T1600 720V900H0Z" fill="${night?'#0f1730':'#4f6136'}"/>`;
+ [[105,708,1],[140,718,.7],[455,700,.85],[1150,702,.9],[1185,712,.65],[1470,696,1.05],[1500,708,.7]].forEach(([x,y,s])=>{h+=`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0C-18-10-20-60 0-115C20-60 18-10 0 0Z" fill="${night?'#0b1a22':'#27422c'}"/>`});
+ // עמודי אבן בצדדים
+ for(const x of[0,1556])h+=`<g filter="url(#shade)"><rect x="${x+6}" y="120" width="32" height="640" fill="url(#stone)"/><rect x="${x+16}" y="135" width="4" height="610" fill="#9c7f4f" opacity=".5"/><path d="M${x} 92h44l-6 34h-32z" fill="url(#gold)"/><rect x="${x}" y="80" width="44" height="14" rx="4" fill="url(#gold)"/><rect x="${x}" y="756" width="44" height="22" rx="4" fill="url(#gold)"/></g>`;
+ // ענף זית שמתנדנד
+ let leaves='<path d="M0 560q60-30 75-105" fill="none" stroke="#5a4a22" stroke-width="5"/>';
+ [[20,545,-60],[34,530,30],[50,515,-70],[58,495,20],[68,478,-55],[76,458,-10],[40,548,20],[66,520,40]].forEach(([x,y,r])=>{leaves+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="19" transform="rotate(${r} ${x} ${y})" fill="#5f7d33"/>`});
+ h+=`<g class="leaf">${leaves}</g>`;
+ // שולחן עץ, פנס, ספרים, קסת ונוצה
+ h+=`<rect y="868" width="1600" height="32" fill="#6e451f"/><rect y="868" width="1600" height="6" fill="#c08a4a"/>`
+  +`<g filter="url(#shade)"><rect x="18" y="846" width="126" height="24" rx="4" fill="#1d3466"/><rect x="24" y="824" width="116" height="22" rx="4" fill="#7b2230"/><path d="M30 835h100M26 858h108" stroke="#E9C466" stroke-width="3"/>`
+  +`<circle class="glow" cx="82" cy="770" r="62" fill="url(#sun)"/><rect x="58" y="812" width="48" height="12" rx="3" fill="url(#gold)"/><path d="M60 812l-4-72h52l-4 72z" fill="#FFD36B" opacity=".45" stroke="#7a5516" stroke-width="5"/><path d="M52 740q30-40 60 0z" fill="url(#gold)"/><circle cx="82" cy="712" r="7" fill="none" stroke="#B8862C" stroke-width="4"/><path class="flame" d="M82 802c-16-8-8-28 0-42c8 14 16 34 0 42z" fill="#ff9f1c"/></g>`
+  +`<g filter="url(#shade)"><path class="leaf" style="transform-origin:1525px 820px" d="M1525 830C1500 760 1525 700 1588 668C1590 728 1568 788 1525 830Z" fill="#FFFDF4" stroke="#c9b98a" stroke-width="2"/><path d="M1522 838q18-80 62-160" fill="none" stroke="#b7a26c" stroke-width="3"/><path d="M1490 832h70l-6 36h-58z" fill="#cfd4dc"/><rect x="1506" y="816" width="38" height="18" rx="4" fill="url(#gold)"/></g>`;
+ $('sky').innerHTML=h}
+
+// ---------- סמלים קטנים ליד כל זמן ----------
+function icon(name,x,y,r){
+ const night=/לילה|כוכבים|צאת|משיכיר/.test(name),sun=/שקיעה|פלג|שחר|הנץ|חצות/.test(name),k=r/26;
+ let p;
+ if(night)p='<path d="M3-15a16 16 0 1 0 12 22a13 13 0 1 1-12-22z" fill="#F9E6A8"/><circle cx="12" cy="-9" r="3" fill="#F9E6A8"/>';
+ else if(sun){const up=/חצות/.test(name)?-2:8;p=`<circle cy="${up}" r="10" fill="#FFC94A"/><path d="M0 ${up-20}v6M-18 ${up}h6M12 ${up}h6M-13 ${up-13}l4 4M13 ${up-13}l-4 4" stroke="#FFC94A" stroke-width="3" stroke-linecap="round"/>${up>0?'<path d="M-20 10h40M-13 17h26" stroke="#e8893a" stroke-width="3" stroke-linecap="round"/>':''}`}
+ else p='<path d="M0-8q-9-7-18-3v20q9-4 18 3q9-7 18-3v-20q-9-4-18 3z" fill="#FFF7DC"/><path d="M0-8v20" stroke="#B8862C" stroke-width="2"/>';
+ return`<g transform="translate(${x} ${y}) scale(${k})"><circle r="26" fill="url(#navy)" stroke="url(#gold)" stroke-width="3"/>${p}</g>`}
+
+function clock(){
+ let h=`<g filter="url(#shade)"><circle cx="${CX}" cy="${CY}" r="${R+20}" fill="url(#gold)"/></g><circle cx="${CX}" cy="${CY}" r="${R+3}" fill="#8a611a"/><circle cx="${CX}" cy="${CY}" r="${R-5}" fill="url(#cream)"/>`;
+ for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5===0;h+=line(...at(a,R-12),...at(a,R-(big?34:22)),'#14203A',big?6:2)}
+ for(let i=1;i<=12;i++){const[x,y]=at(i*Math.PI/6,R-66);h+=text(x,y+16,i,46,'style="font-weight:900"')}
+ return h}
+
+// הזמנים לפי הסדר: טור ימין ואחריו טור שמאל. על שפת השעון נקודה בשעה של כל זמן
+function marks(){
+ const d=new Date(),min=d.getHours()*60+d.getMinutes();
+ const list=HAYOM.times().map(([name,time])=>({name,time,t:minutes(time)}))
+  .sort((a,b)=>(a.name==='חצות הלילה')-(b.name==='חצות הלילה')||a.t-b.t);
+ const next=list.find(z=>z.t>min);
+ const half=Math.ceil(list.length/2),step=Math.min(86,535/Math.max(1,half-1)),bh=Math.min(68,step-6),k=bh/68,top=Math.max(150,405-step*(half-1)/2);
+ let h='',dots='';
+ list.forEach((z,i)=>{const right=i<half,x=right?1092:58,y=top+(right?i:i-half)*step,w=450,on=z===next;
+  const a=(z.t%720)/720*2*Math.PI,[dx,dy]=at(a,R+11);
+  dots+=`<circle ${on?'class="next"':''} cx="${dx}" cy="${dy}" r="${on?14:8}" fill="${on?'#e23b2e':z.t<720?'#f0a020':'#22386e'}" stroke="#fff" stroke-width="3"/>`;
+  const[main,note]=z.name.split(/ (?=\()/);
+  h+=`<g filter="url(#shade)"><rect x="${x}" y="${y-bh/2}" width="${w}" height="${bh}" rx="${bh/2}" fill="url(#gold)"/></g>`
+   +`<rect x="${x+4}" y="${y-bh/2+4}" width="${w-8}" height="${bh-8}" rx="${bh/2-4}" fill="${on?'#FFE27A':'url(#cream)'}"/>`
+   +(on?`<rect class="next" x="${x-5}" y="${y-bh/2-5}" width="${w+10}" height="${bh+10}" rx="${bh/2+5}" fill="none" stroke="#FFE27A" stroke-width="6"/>`:'')
+   +`<rect x="${x+10}" y="${y-bh/2+8}" width="128" height="${bh-16}" rx="${bh/2-8}" fill="#F7E2A6" stroke="#B8862C" stroke-width="2"/>`
+   +`<text x="${x+74}" y="${y+13*k}" font-size="${38*k}" text-anchor="middle" style="font-weight:900;direction:ltr">${z.time}</text>`
+   +`<text class="fit" data-w="${w-216}" x="${x+w-72}" y="${y+9*k}" font-size="${27*k}">${esc(main)}${note?` <tspan font-size="${19*k}">${esc(note)}</tspan>`:''}</text>`
+   +icon(z.name,x+w-36,y,bh/2-6)});
+ return h+dots}
+
+const plaque=(x,y,w,h,fill)=>`<g filter="url(#shade)"><path d="M${x+22} ${y}H${x+w-22}q0 ${h/4} 22 ${h/4}v${h/2}q-22 0-22 ${h/4}H${x+22}q0-${h/4}-22-${h/4}v-${h/2}q22 0 22-${h/4}z" fill="${fill}" stroke="url(#gold)" stroke-width="5"/></g>`;
+function study(){
+ const all=HAYOM.study();if(!all.length)return'';
+ // יותר מחמישה לימודים מתחלפים בקבוצות
+ const pages=Math.ceil(all.length/5),p=Math.floor(Date.now()/10000)%pages,s=all.slice(p*5,p*5+5),w=1320/s.length;
+ return s.map(([name,value],i)=>{const x=1470-(i+1)*w,m=x+w/2;
+  return plaque(x+6,778,w-12,106,'url(#navy)')
+   +`<path transform="translate(${m} 779)" d="M0-4q-11-8-24-4v20q13-4 24 4q11-8 24-4v-20q-13-4-24 4z" fill="#FFF7DC" stroke="#B8862C" stroke-width="2"/>`
+   +`<text class="fit" data-w="${w-50}" x="${m}" y="822" font-size="22" text-anchor="middle" style="fill:#FFE08A">${esc(name)}</text>`
+   +line(m-w*.3,834,m+w*.3,834,'#C9A04A',1.5)
+   +lines(value).map((t,j,all)=>`<text class="fit" data-w="${w-44}" x="${m}" y="${all.length>1?855+j*23:868}" font-size="${all.length>1?23:31}" text-anchor="middle" style="fill:#fff;font-weight:900">${esc(t)}</text>`).join('')}).join('')}
+// לימוד עם שם ארוך נשבר לשתי שורות
+function lines(v){if(v.length<=20)return[v];const words=v.split(' ');let i=1;while(i<words.length-1&&words.slice(0,i+1).join(' ').length<=v.length/2+3)i++;
+ return[words.slice(0,i).join(' '),words.slice(i).join(' ')]}
+function render(){
+ sky();
+ const date=new Intl.DateTimeFormat('he-IL',{weekday:'long'}).format(new Date())+', '+LUACH.hebText(LUACH.halachicDay(new Date()));
+ const h=HAYOM.hillulot().filter(x=>x[0]==='היום'),hl=h.length?'הילולת היום: '+h.map(x=>x[1]).join(' · '):'';
+ $('body').innerHTML=plaque(470,14,660,86,'url(#navy)')
+  +`<path transform="translate(800 17) scale(2)" d="M0-2q-11-8-24-4v16q13-4 24 4q11-8 24-4v-16q-13-4-24 4z" fill="#FFF7DC" stroke="#B8862C" stroke-width="1.5"/>`
+  +text(800,79,'זמני היום ולימוד יומי',52,'style="font-weight:900;fill:#FFE08A"')
+  +clock()+marks()
+  +plaque(560,696,480,hl?72:58,'url(#cream)')+text(800,hl?728:736,date,32,'style="font-weight:900"')
+  +(hl?`<text class="fit" data-w="430" x="800" y="756" font-size="21" text-anchor="middle" style="fill:#7a5a12">${esc(hl)}</text>`:'')
+  +study();
+ // כיתוב ארוך מוקטן עד שהוא נכנס
+ for(const t of document.querySelectorAll('.fit')){const len=t.getComputedTextLength(),w=+t.dataset.w;
+  if(len>w){const k=w/len;for(const e of[t,...t.querySelectorAll('tspan')])e.setAttribute('font-size',e.getAttribute('font-size')*k)}}
+ hands()}
+function hands(){
+ const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+ const hand=(v,of,len,w,color)=>{const a=v/of*2*Math.PI;return line(...at(a,-30),...at(a,len),color,w,'stroke-linecap="round" filter="url(#shade)"')};
+ // קו ישר אנכי נעלם עם צל, לכן הצל ניתן לקבוצה כולה
+ $('hands').innerHTML=`<g>${[hand(h,12,R*.48,17,'#14264f'),hand(m,60,R*.72,11,'#14264f'),hand(s,60,R*.8,4,'#b3261e')].join('').replaceAll(' filter="url(#shade)"','')}</g><circle cx="${CX}" cy="${CY}" r="17" fill="url(#gold)" stroke="#14203A" stroke-width="3"/>`}
+render();setInterval(hands,1000);setInterval(render,10000);addEventListener('storage',render);addEventListener('limud',render);document.fonts.ready.then(render);
+</script>
+</body>
+</html>
