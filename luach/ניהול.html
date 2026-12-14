@@ -78,7 +78,7 @@ function screens(){
   <select data-pos="${i}" aria-label="המקום של ${s.name} בלולאה" style="width:auto">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]+' בלולאה']),i)}</select>
   <a class="btn small" href="לוח.html?only=${s.id}" target="_blank">לצפייה</a> <a class="btn" href="${s.file}${s.file.includes('?')?'&':'?'}words=1">לשנות כיתוב</a></div>
   ${L.BOARD_SCREENS.includes(s.id)?`<div class="row"><label class="grow">עיצוב הלוח<select data-board="${s.id}">${opt([['','העיצוב הקיים'],...L.BOARD_SETS],L.read('hahida-boards',{})[s.id]?'e':'')}</select></label>${L.read('hahida-boards',{})[s.id]?`<iframe src="מסך-לוח.html?s=${s.id}&b=${L.read('hahida-boards',{})[s.id]}" title="תצוגה מקדימה של הלוח" style="width:192px;height:108px;border:0;border-radius:8px"></iframe>`:''}</div>`:''}
-  ${s.id==='halacha'?`<label>עיצוב הלוח<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','שעון חגיגי עם רקע חי']],L.read('hahida-halacha-design',''))}</select></label>`:''}
+  ${s.id==='halacha'?`<label>עיצוב הלוח<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],L.read('hahida-halacha-design',''))}</select></label>`:''}
   <div class="grid"><label>${s.id==='hodaot'?'שניות לכל מודעה':'שניות על המסך'}<input type="number" min="5" max="600" data-k="sec" value="${s.sec}"></label>
   ${s.id==='moed'?`<label>להציג החל מ־<select data-k="before">${opt([[1,'יום לפני המועד'],[2,'יומיים לפני המועד'],[3,'3 ימים לפני המועד'],[4,'4 ימים לפני המועד'],[5,'5 ימים לפני המועד'],[6,'6 ימים לפני המועד'],[7,'שבוע לפני המועד']],s.before)}</select></label>`:s.id==='shabbat'?'':`<label>מתי<select data-k="when">${opt([['always','תמיד'],['weekday','ימות החול'],['shabbat','לקראת שבת']],s.when)}</select></label>`}
   ${s.when==='shabbat'?`<label>להציג את זמני תפילות שבת החל מ־<select data-k="from">${opt([[0,'יום ראשון'],[1,'יום שני'],[2,'יום שלישי'],[3,'יום רביעי'],[4,'יום חמישי בבוקר'],['eve','יום חמישי בערב'],[5,'יום שישי']],s.from??'eve')}</select></label>`:''}
@@ -337,7 +337,7 @@ function halacha(){
  const open=document.getElementById('zprev')?scrollY:0;
  view.innerHTML=`<style>.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 14px}.pick{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:600}.pick input{flex:none}#zprev{width:100%;aspect-ratio:16/9;border:2px solid #C9A04A;border-radius:12px;margin:10px 0}</style>
  <h2>זמני הלכה ולימוד יומי</h2><p class="help">מסמנים מה רוצים לראות במסך ובפס הרץ. מה שלא מסומן, לא מוצג. השינוי נשמר לבד.</p>
- <div class="card"><label>עיצוב המסך<select id="zdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','שעון חגיגי עם רקע חי']],design)}</select></label>
+ <div class="card"><label>עיצוב המסך<select id="zdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],design)}</select></label>
  <iframe id="zprev" src="${page}" title="תצוגת המסך"></iframe><a class="btn" href="לוח.html?only=halacha">לראות את המסך בגדול</a></div>
  ${card('times','זמני היום',all.times.map(t=>box(t,t)).join(''))}
  ${card('study','לימוד יומי',all.study.map(t=>box(t,t)).join(''))}

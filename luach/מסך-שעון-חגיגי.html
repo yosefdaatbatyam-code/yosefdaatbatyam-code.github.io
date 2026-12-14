@@ -12,8 +12,10 @@ html,body{height:100%;background:#0c1740;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
 svg{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;font-family:'Frank Ruhl Libre',David,serif}
 text{fill:#14203A;font-weight:700}
+#body text.num{font-weight:900}
 #body text:not([style*="fill"]){stroke:#FFF8E4;stroke-width:4;stroke-linejoin:round;paint-order:stroke}
 @keyframes pulse{50%{opacity:.55}}
+#h-hour,#h-minute{filter:drop-shadow(0 0 2px #0b1230) drop-shadow(0 0 3px #0b1230)}
 .next{animation:pulse 2s ease-in-out infinite}
 </style>
 </head>
@@ -28,12 +30,13 @@ text{fill:#14203A;font-weight:700}
  <filter id="shade" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#2b1a05" flood-opacity=".35"/></filter>
  <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
 </defs>
-<g id="sky"></g><g id="body"></g><g id="hands"></g>
+<g id="sky"></g><image href="לוחות/clock-frame.png" x="532" y="68.7" width="536" height="617.4"/><g id="body"></g><g id="hands"></g>
 </svg>
 <script src="נתונים.js"></script>
 <script src="זמני-היום.js"></script>
 <script>
-const CX=800,CY=405,R=255,$=id=>document.getElementById(id);
+// המסגרת והמחוגים מפלואו. R הוא רדיוס הקלף שבתוך המסגרת
+const CX=800,CY=418,R=184,$=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const at=(angle,r)=>[CX+Math.sin(angle)*r,CY-Math.cos(angle)*r];
 const line=(x1,y1,x2,y2,color,w,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" ${extra}/>`;
@@ -62,9 +65,9 @@ function icon(name,x,y,r){
  return`<g transform="translate(${x} ${y}) scale(${k})"><circle r="26" fill="url(#navy)" stroke="url(#gold)" stroke-width="3"/>${p}</g>`}
 
 function clock(){
- let h=`<circle cx="${CX}" cy="${CY}" r="${R-5}" fill="url(#cream)" fill-opacity=".55"/><circle cx="${CX}" cy="${CY}" r="${R-1}" fill="none" stroke="#8a611a" stroke-width="8"/><circle cx="${CX}" cy="${CY}" r="${R+11.5}" fill="none" stroke="url(#gold)" stroke-width="17"/>`;
- for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5===0;h+=line(...at(a,R-12),...at(a,R-(big?34:22)),'#14203A',big?6:2)}
- for(let i=1;i<=12;i++){const[x,y]=at(i*Math.PI/6,R-66);h+=text(x,y+16,i,46,'style="font-weight:900"')}
+ let h='';
+ for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5===0;h+=line(...at(a,R-5),...at(a,R-(big?18:11)),'#14203A',big?4:1.5)}
+ for(let i=1;i<=12;i++){const[x,y]=at(i*Math.PI/6,R-39);h+=text(x,y+12,i,34,'class="num"')}
  return h}
 
 // הזמנים לפי הסדר: טור ימין ואחריו טור שמאל. על שפת השעון נקודה בשעה של כל זמן
@@ -76,8 +79,8 @@ function marks(){
  const half=Math.ceil(list.length/2),step=Math.min(86,535/Math.max(1,half-1)),bh=Math.min(68,step-6),k=bh/68,top=Math.max(150,405-step*(half-1)/2);
  let h='',dots='';
  list.forEach((z,i)=>{const right=i<half,x=right?1092:58,y=top+(right?i:i-half)*step,w=450,on=z===next;
-  const a=(z.t%720)/720*2*Math.PI,[dx,dy]=at(a,R+11);
-  dots+=`<circle ${on?'class="next"':''} cx="${dx}" cy="${dy}" r="${on?14:8}" fill="${on?'#e23b2e':z.t<720?'#f0a020':'#22386e'}" stroke="#fff" stroke-width="3"/>`;
+  const a=(z.t%720)/720*2*Math.PI,[dx,dy]=at(a,R+8);
+  dots+=`<circle ${on?'class="next"':''} cx="${dx}" cy="${dy}" r="${on?11:6}" fill="${on?'#e23b2e':z.t<720?'#f0a020':'#22386e'}" stroke="#fff" stroke-width="3"/>`;
   const[main,note]=z.name.split(/ (?=\()/);
   h+=`<rect x="${x+2}" y="${y-bh/2+2}" width="${w-4}" height="${bh-4}" rx="${bh/2-2}" fill="none" stroke="url(#gold)" stroke-width="4"/>`
    +`<rect x="${x+4}" y="${y-bh/2+4}" width="${w-8}" height="${bh-8}" rx="${bh/2-4}" fill="${on?'#FFE27A':'url(#cream)'}" fill-opacity="${on?.85:.6}"/>`
@@ -117,11 +120,16 @@ function render(){
  for(const t of document.querySelectorAll('.fit')){const len=t.getComputedTextLength(),w=+t.dataset.w;
   if(len>w){const k=w/len;for(const e of[t,...t.querySelectorAll('tspan')])e.setAttribute('font-size',e.getAttribute('font-size')*k)}}
  hands()}
+// אורך כל מחוג ונקודת הסיבוב שלו בתוך התמונה: רוחב, גובה, ציר
+const HANDS={hour:[307,874,152.5,801,R*.66],minute:[184,1227,91,1168.5,R*.9]};
 function hands(){
+ if(!$('h-hour')){
+  const img=n=>{const[w,h,px,py,len]=HANDS[n],k=len/py;
+   return`<g id="h-${n}"><image href="לוחות/clock-${n}.png" x="${CX-px*k*1.6}" y="${CY-py*k}" width="${w*k*1.6}" height="${h*k}" preserveAspectRatio="none"/></g>`};
+  $('hands').innerHTML=img('hour')+img('minute')
+   +`<g id="h-second">${line(CX,CY+30,CX,CY-R*.86,'#b3261e',3,'stroke-linecap="round"')}</g><circle cx="${CX}" cy="${CY}" r="7" fill="url(#gold)" stroke="#14203A" stroke-width="2"/>`}
  const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
- const hand=(v,of,len,w,color)=>{const a=v/of*2*Math.PI;return line(...at(a,-30),...at(a,len),color,w,'stroke-linecap="round" filter="url(#shade)"')};
- // קו ישר אנכי נעלם עם צל, לכן הצל ניתן לקבוצה כולה
- $('hands').innerHTML=`<g>${[hand(h,12,R*.48,17,'#14264f'),hand(m,60,R*.72,11,'#14264f'),hand(s,60,R*.8,4,'#b3261e')].join('').replaceAll(' filter="url(#shade)"','')}</g><circle cx="${CX}" cy="${CY}" r="17" fill="url(#gold)" stroke="#14203A" stroke-width="3"/>`}
+ for(const[n,v]of[['hour',h*30],['minute',m*6],['second',s*6]])$('h-'+n).setAttribute('transform',`rotate(${v} ${CX} ${CY})`)}
 render();setInterval(hands,1000);setInterval(render,10000);addEventListener('storage',render);addEventListener('limud',render);document.fonts.ready.then(render);
 </script>
 <script src="עריכת-כיתוב.js"></script>
