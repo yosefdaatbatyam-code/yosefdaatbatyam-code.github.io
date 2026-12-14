@@ -99,6 +99,9 @@ const moedTimes=id=>window.ZMANIM?ZMANIM.day('moed:'+id):[];
 // ---------- מסכים ----------
 const SHIUR_BOARDS=[['columns','עמודה לכל יום (ספרייה)','מסך-עמודות.html'],['arches','היכל הקשתות (עם תמונת השיעור)','מסך-שיעורים.html']];
 const ANIMS=[['fade','דהייה רכה'],['slide','החלקה לצד'],['zoom','התקרבות'],['page','דפדוף'],['curtain','פתיחה מהאמצע'],['up','עולה מלמטה'],['down','יורד מלמעלה'],['zoomout','צומח מהאמצע'],['circle','עיגול שנפתח'],['diagonal','ניגוב באלכסון'],['blinds','וילון מלמעלה'],['flip','היפוך'],['swing','נפתח כמו דלת'],['blur','מטושטש לחד'],['mix','מתחלף: בכל מעבר הנפשה אחרת'],['none','בלי הנפשה']];
+// ערכות הלוחות המעוטרים, ואילו מסכים יכולים לשבת בהן
+const BOARD_SETS=[['a','אבן וזהב (כל החגים)'],['b1','תכלת ושמיים'],['b2','בורדו מזרחי'],['b3','ספריית עץ'],['c1','ירושלים תכלת'],['c2','בורדו ועמודים'],['c3','עץ וספרים'],['d','קשתות ברוחב המסך']];
+const BOARD_SCREENS=['chol','shabbat','moed','shiurim','lsnshabbat','lsnmoed','hodaot'];
 const SCREENS=[
  {id:'chol',name:'תפילות ימות החול',file:'מסך-חול-שיש.html',sec:25,when:'weekday'},
  {id:'shabbat',name:'תפילות שבת',file:'מסך-שבת.html',sec:25,when:'shabbat'},
@@ -106,6 +109,7 @@ const SCREENS=[
  {id:'shiurim',name:'שיעורי תורה',file:'מסך-שיעורים.html',sec:20,when:'weekday'},
  {id:'lsnshabbat',name:'שיעורי תורה לשבת',file:'מסך-מועדים.html?s=shabbat',sec:20,when:'shabbat'},
  {id:'lsnmoed',name:'שיעורי תורה למועדים',file:'מסך-מועדים.html?s=moed',sec:20,when:'always'},
+ {id:'halacha',name:'זמני הלכה ולימוד יומי',file:'מסך-הלכה.html',sec:25,when:'always'},
  {id:'azkarot',name:'לעילוי נשמת',file:'מסך-אזכרות.html',sec:25,when:'always'},
  {id:'hantzacha',name:'לוח הנצחה',file:'מסך-הנצחה.html',sec:25,when:'always'},
  {id:'hodaot',name:'מודעות',file:'מסך-הודעות.html',sec:10,when:'always'},
@@ -119,6 +123,9 @@ const screens=()=>{const saved=read('hahida-screens',[]);
  list.find(s=>s.id==='lsnmoed').when='always';
  // הלוח של שיעורי התורה נבחר בלשונית "שיעורים" בניהול
  list.find(s=>s.id==='shiurim').file=(SHIUR_BOARDS.find(b=>b[0]===read('hahida-shiurim-design','columns'))||SHIUR_BOARDS[0])[2];
+ // עיצוב מעוטר שנבחר למסך בניהול גובר על העיצוב הקיים
+ const boards=read('hahida-boards',{});
+ list.forEach(s=>{if(boards[s.id])s.file='מסך-לוח.html?s='+s.id+'&b='+boards[s.id]});
  return list};
 // שבת: מהיום שנבחר (ברירת מחדל: חמישי בשקיעה) עד מוצאי שבת. חול: כל השאר, ועד חצות היום בשישי
 function fits(when,now,from='eve'){const d=now.getDay(),m=mins(now),night=shkia(now)+40;
@@ -136,5 +143,5 @@ function hasContent(id,now){
  if(id==='tormim')return!!(localStorage.getItem('hahida-tormim')||'').trim();
  return true}
 
-return{MOADIM,nextMoed,moedDate,moedTimes,SHIUR_BOARDS,ANIMS,FONTS,fontCss,read,write,esc,add,gem,MONTHS,monthName,heb,hebText,halachicDay,settings,azkarot,memorial,isYahrzeit,hodaot,allHodaot,poster,activeMessages,screens,fits,hasContent,iso};
+return{BOARD_SETS,BOARD_SCREENS,MOADIM,nextMoed,moedDate,moedTimes,SHIUR_BOARDS,ANIMS,FONTS,fontCss,read,write,esc,add,gem,MONTHS,monthName,heb,hebText,halachicDay,settings,azkarot,memorial,isYahrzeit,hodaot,allHodaot,poster,activeMessages,screens,fits,hasContent,iso};
 })();

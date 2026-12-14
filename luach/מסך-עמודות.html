@@ -73,12 +73,12 @@ const DEF=[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספ
 let saved;
 function draw(){
  const raw=localStorage.getItem('hahida-shiurim')||'';const key=raw+new Date().toDateString();if(key===saved)return;saved=key;
- const data=L.read('hahida-shiurim',DEF).slice(0,5).map(s=>[...s.slice(0,4),ZMANIM.lessonTime(s),s[6]||'']),days=[...new Set(data.map(s=>+s[1]))].sort((a,b)=>a-b);
+ const data=L.read('hahida-shiurim',DEF).slice(0,5).map(s=>[...s.slice(0,4),ZMANIM.lessonTime(s),s[6]||'רב בית הכנסת']),days=[...new Set(data.map(s=>+s[1]))].sort((a,b)=>a-b);
  list.className='n'+days.length;
  const pillar='<div class="pillar"></div>';
  list.innerHTML=pillar+days.map(d=>{const items=data.filter(s=>+s[1]===d);
   return`<section class="col${items.length>1?' two':''}" data-day="${d}"><h2 class="day">${L.esc(items[0][0])}</h2><div class="panel">${items.map(([,,topic,detail,time,by])=>
-  `<article class="les"><div class="topic">${L.esc(topic)}</div>${detail?`<div class="detail">${L.esc(detail)}</div>`:''}${by?`<div class="detail">מוסר: ${L.esc(by)}</div>`:''}${time?`<div class="time">${L.esc(time)}</div>`:''}</article>`).join('')}</div></section>`}).join(pillar)+pillar}
+  `<article class="les"><div class="topic">${L.esc(topic)}</div>${detail?`<div class="detail">${L.esc(detail)}</div>`:''}${by?`<div class="detail">מפי ${L.esc(by)}</div>`:''}${time?`<div class="time">${L.esc(time)}</div>`:''}</article>`).join('')}</div></section>`}).join(pillar)+pillar}
 function tick(){
  draw();
  const cols=[...list.querySelectorAll('.col')],today=new Date().getDay(),next=cols.find(c=>+c.dataset.day>=today)||cols[0];

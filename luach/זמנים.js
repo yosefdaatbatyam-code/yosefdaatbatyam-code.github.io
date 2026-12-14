@@ -127,7 +127,7 @@ window.ZMANIM={
  anchors:()=>Object.entries(ANCHORS).map(([k,a])=>[k,a[0]]),
  // כל תפילות המועד שיש להן שעה, לפי הסדר
  day(scr){screen=scr;saved=load();return list(scr).map(x=>{const c=conf(scr,x.id);
-  return c.mode==='fixed'&&!c.time?null:{label:c.label,by:c.by||'',time:hm(calc(c,dateFor(c,new Date())))}}).filter(Boolean)},
+  return c.mode==='fixed'&&!c.time?null:{label:c.label,by:isLsn()?c.by||'רב בית הכנסת':'',time:hm(calc(c,dateFor(c,new Date())))}}).filter(Boolean)},
  get(id,now){const c=conf(screen,id),d=dateFor(c,now);let note=c.note;
   const out={time:hm(calc(c,d)),note};
   // השעות זו לצד זו: ימים רגילים, שני וחמישי, ובשבוע שיש בו ראש חודש גם שלו
@@ -178,7 +178,7 @@ function row(id,c){
  return`<div class="r" data-id="${id}">
  <div class="h"><span class="n">${c.label}:</span><span class="nowbox">${chol?'היום':isMoed()?'במועד':'בשבת הקרובה'}<b class="now"></b></span></div>
  <div class="b">
-  ${isLsn()?field('מוסר השיעור',`<input data-k="by" maxlength="30" value="${esc(c.by||'')}">`)+'<div style="height:10px"></div>':''}
+  ${isLsn()?field('מפי',`<input data-k="by" maxlength="30" placeholder="רב בית הכנסת" value="${esc(c.by||'')}">`)+'<div style="height:10px"></div>':''}
   <label class="mode">סוג קביעת זמן:${sel('mode',[['fixed','שעה קבועה'],['rel','לפי זמני היום']],c.mode)}</label>
   <div class="fix${chol&&id==='sh'?' days':''}">${!chol?time('time','שעה',c.time):id!=='sh'?time('time','שעה בחורף',c.time)+time('summer','שעה בקיץ',c.summer):
    [['ימים א׳, ג׳, ד׳, ו׳','time','summer',c.time,c.summer],['שני וחמישי','alt','altSummer',c.alt,c.altSummer],['ראש חודש','rc','rcSummer',c.rc||c.alt,c.rcSummer||c.altSummer]]

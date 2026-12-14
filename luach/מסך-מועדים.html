@@ -36,7 +36,7 @@ function render(){
  const size=lines.length>8?1.9:lines.length>5?2.4:3;
  const title=shab?'שיעורי תורה לשבת קודש':!n?'':kind==='moed'?'שיעורי תורה – '+n.m[1]:n.m[1];
  const h=!title?'':`<h1>${title}</h1>${n?`<p class="when">${L.hebText(n.start)}</p>`:''}`+
-  (lines.length?`<ul style="--f:${size}cqw">${lines.map(l=>`<li><span>${L.esc(l.label)}${l.by?` <small>· ${L.esc(l.by)}</small>`:''}</span><b>${l.time}</b></li>`).join('')}</ul>`:'');
+  (lines.length?`<ul style="--f:${size}cqw">${lines.map(l=>`<li><span>${L.esc(l.label)}${l.by?` <small>· מפי ${L.esc(l.by)}</small>`:''}</span><b>${l.time}</b></li>`).join('')}</ul>`:'');
  if(h!==shown)box.innerHTML=shown=h}
 render();setInterval(render,60000);
 </script>

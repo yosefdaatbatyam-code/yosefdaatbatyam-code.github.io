@@ -129,10 +129,10 @@ let SHIURIM=[
  ['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית'],
 ];
 // מה שנשמר במסך הניהול גובר על הרשימה כאן
-try{const s=JSON.parse(localStorage.getItem('hahida-shiurim'));if(s&&s.length)SHIURIM=s.slice(0,5).map(x=>[...x.slice(0,4),ZMANIM.lessonTime(x),x[6]||''].map(v=>typeof v==='string'?v.replace(/&/g,'&amp;').replace(/</g,'&lt;'):v))}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('hahida-shiurim'));if(s&&s.length)SHIURIM=s.slice(0,5).map(x=>[...x.slice(0,4),ZMANIM.lessonTime(x),x[6]||'רב בית הכנסת'].map(v=>typeof v==='string'?v.replace(/&/g,'&amp;').replace(/</g,'&lt;'):v))}catch(e){}
 (()=>{
  const arch=(x,y,w,ht,r)=>`M${x} ${y+ht}V${y+r}Q${x} ${y} ${x+r*1.6} ${y}H${x+w-r*1.6}Q${x+w} ${y} ${x+w} ${y+r}V${y+ht}Z`;
- const door=(s,x,y,w,ht,big)=>{const[day,wd,topic,detail,time,by]=s,who=by?'מוסר: '+by:'',m=x+w/2,p=arch(x,y,w,ht,26);
+ const door=(s,x,y,w,ht,big)=>{const[day,wd,topic,detail,time,by]=s,who='מפי '+(by||'רב בית הכנסת'),m=x+w/2,p=arch(x,y,w,ht,26);
   const t=(cls,yy,txt)=>`<text class="${cls}" x="${m}" y="${yy}">${txt}</text>`;
   const body=big
    ?t('day',y+92,day)+`<path d="M${m-100} ${y+116}H${m-14}M${m+14} ${y+116}H${m+100}" stroke="url(#goldv)" stroke-width="2.5"/><path d="M${m} ${y+108}l9 8l-9 8l-9-8Z" fill="url(#goldv)"/>`

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>זמני הלכה ולימוד יומי – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0c1740;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+main{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;container-type:inline-size;background:#FBF5E6;border:.6cqw solid #C9A04A;font-family:'Frank Ruhl Libre',David,serif;color:#14203A;display:flex;flex-direction:column;padding:1.4cqw 2.4cqw}
+h1{font-size:3.4cqw;font-weight:900;text-align:center;line-height:1.2}
+.when{text-align:center;font-size:1.7cqw;margin-bottom:1cqw}
+.cols{flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:2.4cqw;min-height:0}
+section{background:#fff;border:.2cqw solid #C9A04A;border-radius:1cqw;overflow:hidden;display:flex;flex-direction:column}
+h2{background:#14203A;color:#F9E6A8;font-size:2.2cqw;text-align:center;padding:.4cqw}
+ul{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:.4cqw 1.6cqw}
+li{display:flex;justify-content:space-between;gap:1cqw;align-items:baseline;border-bottom:.1cqw solid #e6d7ac;font-size:1.85cqw;font-weight:700}
+li b{direction:ltr;font-weight:900;font-size:2.1cqw}
+#st li{flex-direction:column;align-items:center;gap:0}
+#st span{font-size:1.5cqw;color:#7a5a12}#st b{direction:rtl;font-size:2.3cqw;text-align:center}
+</style>
+</head>
+<body>
+<main>
+ <h1>זמני הלכה ולימוד יומי</h1><p class="when" id="when"></p>
+ <div class="cols"><section><h2>זמני היום – בת ים</h2><ul id="tm"></ul></section><section><h2>לימוד יומי</h2><ul id="st"></ul></section></div>
+</main>
+<script src="זמני-היום.js"></script>
+<script>
+const rows=list=>list.map(([t,v])=>`<li><span>${t}</span><b>${String(v).replace(/</g,'&lt;')}</b></li>`).join('');
+function render(){
+ document.getElementById('when').textContent=new Intl.DateTimeFormat('he-u-ca-hebrew',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+ document.getElementById('tm').innerHTML=rows(HAYOM.times());
+ document.getElementById('st').innerHTML=rows(HAYOM.study())}
+render();addEventListener('limud',render);setInterval(render,60000);
+</script>
+</body>
+</html>

@@ -63,16 +63,20 @@ const pickFile=(accept,fn)=>{const f=document.createElement('input');f.type='fil
 const adsTotal=sec=>{const n=L.activeMessages(new Date()).length;return n===1?`כרגע מודעה אחת, ${sec} שניות`:`כרגע ${n} מודעות × ${sec} שניות = ${n*sec} שניות בסך הכל`};
 const moedNote=now=>{const n=L.nextMoed(now);if(!n)return'';
  return`המועד הקרוב: ${n.m[1]}${n.in?', בעוד '+n.in+' ימים':''}${L.moedTimes(n.m[0]).length?'':'. חסרים לו זמנים (תפילות > מועדים)'}`};
-const ORDER=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי'];
+const ORDER=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי','אחד עשר'];
 function screens(){
  const list=L.screens(),now=new Date();
  view.innerHTML=`<h2>הגדרות תצוגת המסכים</h2><p class="help">כאן בוחרים כמה זמן יוצג כל מסך, באיזה ימים יוצג כל מסך, ומה יהיה המקום של כל מסך בלולאה.</p>
  <div class="card"><label>הנפשה במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>
- <div class="row"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את ההנפשה</a></div></div>`+
+ <div class="row"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את ההנפשה</a></div></div>
+ <div class="card"><label class="check"><input type="checkbox" id="tick"${L.read('hahida-ticker',false)?' checked':''}> <b>פס רץ בצד כל המסכים: זמני היום והלימוד היומי</b></label></div>
+ <div class="card"><label>לוגו בית הכנסת ללוחות המעוטרים<input type="file" id="logofile" accept="image/*"></label>
+ <div class="row"><img src="${L.esc(L.read('hahida-logo','')||'logo-שקוף.png')}" alt="הלוגו הנוכחי" style="width:80px;height:80px;object-fit:contain">${L.read('hahida-logo','')?'<button type="button" id="logoreset">חזרה ללוגו המקורי</button>':''}</div></div>`+
  list.map((s,i)=>`<div class="card" data-id="${s.id}"><div class="row">
   <label class="check grow"><input type="checkbox" data-k="on"${s.on?' checked':''}> <b>תצוגת מסך ${s.name}</b></label>
   <select data-pos="${i}" aria-label="המקום של ${s.name} בלולאה" style="width:auto">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]+' בלולאה']),i)}</select>
   <a class="btn small" href="${s.file}" target="_blank">לצפייה</a></div>
+  ${L.BOARD_SCREENS.includes(s.id)?`<div class="row"><label class="grow">עיצוב הלוח<select data-board="${s.id}">${opt([['','העיצוב הקיים'],...L.BOARD_SETS],L.read('hahida-boards',{})[s.id]||'')}</select></label>${L.read('hahida-boards',{})[s.id]?`<img src="לוחות/${L.read('hahida-boards',{})[s.id]}-${{chol:'chol',shabbat:'shabbat',moed:'rosh',hodaot:'modaa'}[s.id]||'shiur'}.jpg" alt="תצוגה מקדימה של הלוח" style="width:160px;border-radius:8px">`:''}</div>`:''}
   <div class="grid"><label>${s.id==='hodaot'?'שניות לכל מודעה':'שניות על המסך'}<input type="number" min="5" max="600" data-k="sec" value="${s.sec}"></label>
   ${s.id==='moed'?`<label>להציג החל מ־<select data-k="before">${opt([[1,'יום לפני המועד'],[2,'יומיים לפני המועד'],[3,'3 ימים לפני המועד'],[4,'4 ימים לפני המועד'],[5,'5 ימים לפני המועד'],[6,'6 ימים לפני המועד'],[7,'שבוע לפני המועד']],s.before)}</select></label>`:s.id==='shabbat'?'':`<label>מתי<select data-k="when">${opt([['always','תמיד'],['weekday','ימות החול'],['shabbat','לקראת שבת']],s.when)}</select></label>`}
   ${s.when==='shabbat'?`<label>להציג את זמני תפילות שבת החל מ־<select data-k="from">${opt([[0,'יום ראשון'],[1,'יום שני'],[2,'יום שלישי'],[3,'יום רביעי'],[4,'יום חמישי בבוקר'],['eve','יום חמישי בערב'],[5,'יום שישי']],s.from??'eve')}</select></label>`:''}
@@ -80,11 +84,18 @@ function screens(){
  const collect=()=>$$('.card[data-id]').map(c=>({id:c.dataset.id,on:c.querySelector('[data-k=on]').checked,sec:Math.max(5,+c.querySelector('[data-k=sec]').value||20),when:c.querySelector('[data-k=when]')?.value??(c.dataset.id==='moed'?'always':'shabbat'),before:+c.querySelector('[data-k=before]')?.value||undefined,from:c.querySelector('[data-k=from]')?.value??L.screens().find(s=>s.id===c.dataset.id).from}));
  // בחירת מקום חדש מזיזה את המסך לשם, והשאר מסתדרים אחריו
  view.onchange=e=>{if(e.target.id==='anim')return save('hahida-anim',e.target.value);
+  if(e.target.id==='tick')return save('hahida-ticker',e.target.checked);
+  if(e.target.dataset.board){const b=L.read('hahida-boards',{});b[e.target.dataset.board]=e.target.value;save('hahida-boards',b);return screens()}
+  if(e.target.id==='logofile'){const f=e.target.files[0];if(!f)return;
+   // מקטינים את התמונה כדי שתישמר בדפדפן
+   const img=new Image();img.onload=()=>{const k=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);save('hahida-logo',c.toDataURL('image/png'));screens()};
+   img.onerror=()=>alert('לא הצלחתי לפתוח את התמונה.');img.src=URL.createObjectURL(f);return}
   const a=collect(),from=e.target.dataset.pos;
   // שינוי ב"מתי" מוסיף או מסתיר את בחירת יום ההתחלה
   if(from===undefined){save('hahida-screens',a);if(['when','sec','before'].includes(e.target.dataset.k))screens();return}
   a.splice(+e.target.value,0,a.splice(+from,1)[0]);save('hahida-screens',a);screens()};
- view.onclick=null}
+ view.onclick=e=>{if(e.target.id==='logoreset'){save('hahida-logo','');screens()}}}
 
 // ---------- תפילות ----------
 function prayers(){
@@ -112,7 +123,7 @@ function lessons(){
   <label>יום<select data-k="day">${opt(DAYS.slice(0,6).map((d,n)=>[n,'יום '+d]),s[1])}</select></label>
   <label>נושא<input data-k="topic" maxlength="24" value="${L.esc(s[2])}"></label>
   <label>פירוט<input data-k="detail" maxlength="34" value="${L.esc(s[3])}"></label>
-  <label>מוסר השיעור<input data-k="by" maxlength="30" value="${L.esc(s[6]||'')}"></label>
+  <label>מפי<input data-k="by" maxlength="30" placeholder="רב בית הכנסת" value="${L.esc(s[6]||'')}"></label>
   <label>סוג קביעת זמן<select data-k="mode">${opt([['text','מילים (למשל: אחרי ערבית)'],['fixed','שעה קבועה'],['rel','לפי זמני היום']],s[5]?.mode||'text')}</select></label>
   <label data-m="text">מתי<input data-k="time" maxlength="18" value="${s[5]&&s[5].mode!=='text'?'':L.esc(s[4])}"></label>
   <label data-m="fixed">שעה<input type="time" data-k="clock" value="${s[5]?.time||''}"></label>
