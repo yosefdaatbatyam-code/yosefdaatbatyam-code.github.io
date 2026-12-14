@@ -12,14 +12,8 @@ html,body{height:100%;background:#0c1740;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
 svg{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;font-family:'Frank Ruhl Libre',David,serif}
 text{fill:#14203A;font-weight:700}
-/* הרקע החי */
-.cloud{animation:drift linear infinite}@keyframes drift{from{transform:translateX(-420px)}to{transform:translateX(1700px)}}
-.rays{transform-origin:800px 640px;animation:spin 180s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.glow{animation:pulse 6s ease-in-out infinite}@keyframes pulse{50%{opacity:.55}}
-.bird{animation:fly linear infinite}@keyframes fly{0%{transform:translate(-80px,0)}50%{transform:translate(820px,-50px)}100%{transform:translate(1700px,10px)}}
-.wing{animation:flap .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes flap{50%{transform:scaleY(-.4)}}
-.star{animation:pulse 3s ease-in-out infinite}
-.leaf{animation:sway 5s ease-in-out infinite;transform-origin:0 560px}@keyframes sway{50%{transform:rotate(2.5deg)}}
+#body text:not([style*="fill"]){stroke:#FFF8E4;stroke-width:4;stroke-linejoin:round;paint-order:stroke}
+@keyframes pulse{50%{opacity:.55}}
 .next{animation:pulse 2s ease-in-out infinite}
 </style>
 </head>
@@ -51,36 +45,12 @@ function phase(){
  const d=new Date(),now=d.getHours()*60+d.getMinutes(),rise=SHEMESH.sun(d,true),set=SHEMESH.sun(d,false);
  if(now<rise-75||now>set+45)return'night';
  return now<rise+60?'dawn':now>set-90?'dusk':'day'}
-const SKIES={dawn:['#5d7fb8','#f2b8a0','#ffe3a8'],day:['#4f9bdc','#a9d6f5','#fdf1cf'],dusk:['#4a68a8','#e9a98c','#ffd27a'],night:['#070f2e','#1b2f63','#56518a']};
+// הרקעים מפלואו: תמונת יום ותמונת לילה (אם תמונת הלילה חסרה, מוצגת תמונת היום)
 let drawn='';
 function sky(){
- const p=phase();if(p===drawn)return;drawn=p;
- const[a,b,c]=SKIES[p],night=p==='night';
- let h=`<linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset=".8" stop-color="${c}"/></linearGradient><rect width="1600" height="900" fill="url(#sk)"/>`;
- if(night){for(let i=0;i<90;i++){const x=(i*397)%1600,y=(i*211)%520;h+=`<circle class="star" style="animation-delay:${-(i%13)/4}s" cx="${x}" cy="${y}" r="${1+i%3}" fill="#fff"/>`}
-  h+=`<circle class="glow" cx="1180" cy="100" r="110" fill="url(#sun)" opacity=".35"/><path d="M1190 70a42 42 0 1 0 28 66a34 34 0 1 1-28-66z" fill="#FFF4C4"/>`}
- else{let rays='';for(let i=0;i<24;i++){const q=i*Math.PI/12;rays+=`<path d="M800 640L${800+Math.cos(q-.045)*1100} ${640+Math.sin(q-.045)*1100}L${800+Math.cos(q+.045)*1100} ${640+Math.sin(q+.045)*1100}Z"/>`}
-  h+=`<g class="rays" fill="#fff" opacity=".11">${rays}</g><circle class="glow" cx="${p==='dusk'?430:p==='dawn'?1170:800}" cy="${p==='day'?120:620}" r="230" fill="url(#sun)"/>`}
- // עננים נעים וציפורים
- [[90,1,95,-10],[210,.7,140,-80],[330,1.3,115,-55],[480,.8,160,-125]].forEach(([y,s,dur,delay])=>{
-  h+=`<g class="cloud" style="animation-duration:${dur}s;animation-delay:${delay}s"><g transform="translate(0 ${y}) scale(${s})" fill="#fff" opacity="${night?.1:.75}" filter="url(#soft)"><ellipse cx="90" cy="30" rx="110" ry="26"/><circle cx="70" cy="14" r="36"/><circle cx="125" cy="8" r="46"/><circle cx="165" cy="26" r="28"/></g></g>`});
- if(!night)[[130,0],[165,-1.2],[105,-2.6]].forEach(([y,d],i)=>{h+=`<g class="bird" style="animation-duration:${38+i*3}s;animation-delay:${d}s"><g transform="translate(${-i*46} ${y})"><path class="wing" d="M0 0q11-12 22 0q11-12 22 0" fill="none" stroke="#2b3553" stroke-width="3" stroke-linecap="round"/></g></g>`});
- // הרים, ברושים ושדות
- h+=`<path d="M0 650Q180 560 390 635T820 625T1230 620T1600 600V900H0Z" fill="${night?'#232a55':'#8d86ad'}" opacity=".85"/>`
-  +`<path d="M0 700Q250 620 520 690T1080 680T1600 665V900H0Z" fill="${night?'#16203f':'#6f7d55'}"/>`
-  +`<path d="M0 745Q300 700 700 740T1600 720V900H0Z" fill="${night?'#0f1730':'#4f6136'}"/>`;
- [[105,708,1],[140,718,.7],[455,700,.85],[1150,702,.9],[1185,712,.65],[1470,696,1.05],[1500,708,.7]].forEach(([x,y,s])=>{h+=`<path transform="translate(${x} ${y}) scale(${s})" d="M0 0C-18-10-20-60 0-115C20-60 18-10 0 0Z" fill="${night?'#0b1a22':'#27422c'}"/>`});
- // עמודי אבן בצדדים
- for(const x of[0,1556])h+=`<g filter="url(#shade)"><rect x="${x+6}" y="120" width="32" height="640" fill="url(#stone)"/><rect x="${x+16}" y="135" width="4" height="610" fill="#9c7f4f" opacity=".5"/><path d="M${x} 92h44l-6 34h-32z" fill="url(#gold)"/><rect x="${x}" y="80" width="44" height="14" rx="4" fill="url(#gold)"/><rect x="${x}" y="756" width="44" height="22" rx="4" fill="url(#gold)"/></g>`;
- // ענף זית שמתנדנד
- let leaves='<path d="M0 560q60-30 75-105" fill="none" stroke="#5a4a22" stroke-width="5"/>';
- [[20,545,-60],[34,530,30],[50,515,-70],[58,495,20],[68,478,-55],[76,458,-10],[40,548,20],[66,520,40]].forEach(([x,y,r])=>{leaves+=`<ellipse cx="${x}" cy="${y}" rx="7" ry="19" transform="rotate(${r} ${x} ${y})" fill="#5f7d33"/>`});
- h+=`<g class="leaf">${leaves}</g>`;
- // שולחן עץ וספרים
- h+=`<rect y="868" width="1600" height="32" fill="#6e451f"/><rect y="868" width="1600" height="6" fill="#c08a4a"/>`
-  +`<g filter="url(#shade)"><rect x="18" y="846" width="126" height="24" rx="4" fill="#1d3466"/><rect x="24" y="824" width="116" height="22" rx="4" fill="#7b2230"/><path d="M30 835h100M26 858h108" stroke="#E9C466" stroke-width="3"/>`
-  +`</g>`;
- $('sky').innerHTML=h}
+ const file=phase()==='night'?'clock-night':'clock-day';if(file===drawn)return;drawn=file;
+ const img=n=>`<image href="לוחות/${n}.jpg" width="1600" height="900" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/>`;
+ $('sky').innerHTML=img('clock-day')+(file==='clock-night'?img(file):'')}
 
 // ---------- סמלים קטנים ליד כל זמן ----------
 function icon(name,x,y,r){
@@ -92,7 +62,7 @@ function icon(name,x,y,r){
  return`<g transform="translate(${x} ${y}) scale(${k})"><circle r="26" fill="url(#navy)" stroke="url(#gold)" stroke-width="3"/>${p}</g>`}
 
 function clock(){
- let h=`<g filter="url(#shade)"><circle cx="${CX}" cy="${CY}" r="${R+20}" fill="url(#gold)"/></g><circle cx="${CX}" cy="${CY}" r="${R+3}" fill="#8a611a"/><circle cx="${CX}" cy="${CY}" r="${R-5}" fill="url(#cream)"/>`;
+ let h=`<circle cx="${CX}" cy="${CY}" r="${R-5}" fill="url(#cream)" fill-opacity=".55"/><circle cx="${CX}" cy="${CY}" r="${R-1}" fill="none" stroke="#8a611a" stroke-width="8"/><circle cx="${CX}" cy="${CY}" r="${R+11.5}" fill="none" stroke="url(#gold)" stroke-width="17"/>`;
  for(let i=0;i<60;i++){const a=i*Math.PI/30,big=i%5===0;h+=line(...at(a,R-12),...at(a,R-(big?34:22)),'#14203A',big?6:2)}
  for(let i=1;i<=12;i++){const[x,y]=at(i*Math.PI/6,R-66);h+=text(x,y+16,i,46,'style="font-weight:900"')}
  return h}
@@ -109,16 +79,16 @@ function marks(){
   const a=(z.t%720)/720*2*Math.PI,[dx,dy]=at(a,R+11);
   dots+=`<circle ${on?'class="next"':''} cx="${dx}" cy="${dy}" r="${on?14:8}" fill="${on?'#e23b2e':z.t<720?'#f0a020':'#22386e'}" stroke="#fff" stroke-width="3"/>`;
   const[main,note]=z.name.split(/ (?=\()/);
-  h+=`<g filter="url(#shade)"><rect x="${x}" y="${y-bh/2}" width="${w}" height="${bh}" rx="${bh/2}" fill="url(#gold)"/></g>`
-   +`<rect x="${x+4}" y="${y-bh/2+4}" width="${w-8}" height="${bh-8}" rx="${bh/2-4}" fill="${on?'#FFE27A':'url(#cream)'}"/>`
+  h+=`<rect x="${x+2}" y="${y-bh/2+2}" width="${w-4}" height="${bh-4}" rx="${bh/2-2}" fill="none" stroke="url(#gold)" stroke-width="4"/>`
+   +`<rect x="${x+4}" y="${y-bh/2+4}" width="${w-8}" height="${bh-8}" rx="${bh/2-4}" fill="${on?'#FFE27A':'url(#cream)'}" fill-opacity="${on?.85:.6}"/>`
    +(on?`<rect class="next" x="${x-5}" y="${y-bh/2-5}" width="${w+10}" height="${bh+10}" rx="${bh/2+5}" fill="none" stroke="#FFE27A" stroke-width="6"/>`:'')
-   +`<rect x="${x+10}" y="${y-bh/2+8}" width="128" height="${bh-16}" rx="${bh/2-8}" fill="#F7E2A6" stroke="#B8862C" stroke-width="2"/>`
+   +`<rect x="${x+10}" y="${y-bh/2+8}" width="128" height="${bh-16}" rx="${bh/2-8}" fill="#F7E2A6" fill-opacity=".7" stroke="#B8862C" stroke-width="2"/>`
    +`<text x="${x+74}" y="${y+13*k}" font-size="${38*k}" text-anchor="middle" style="font-weight:900;direction:ltr">${z.time}</text>`
    +`<text class="fit" data-w="${w-216}" x="${x+w-72}" y="${y+9*k}" font-size="${27*k}">${esc(main)}${note?` <tspan font-size="${19*k}">${esc(note)}</tspan>`:''}</text>`
    +icon(z.name,x+w-36,y,bh/2-6)});
  return h+dots}
 
-const plaque=(x,y,w,h,fill)=>`<g filter="url(#shade)"><path d="M${x+22} ${y}H${x+w-22}q0 ${h/4} 22 ${h/4}v${h/2}q-22 0-22 ${h/4}H${x+22}q0-${h/4}-22-${h/4}v-${h/2}q22 0 22-${h/4}z" fill="${fill}" stroke="url(#gold)" stroke-width="5"/></g>`;
+const plaque=(x,y,w,h,fill)=>`<g filter="url(#shade)"><path d="M${x+22} ${y}H${x+w-22}q0 ${h/4} 22 ${h/4}v${h/2}q-22 0-22 ${h/4}H${x+22}q0-${h/4}-22-${h/4}v-${h/2}q22 0 22-${h/4}z" fill="${fill}" fill-opacity=".72" stroke="url(#gold)" stroke-width="5"/></g>`;
 function study(){
  const all=HAYOM.study();if(!all.length)return'';
  // יותר מחמישה לימודים מתחלפים בקבוצות
@@ -154,5 +124,6 @@ function hands(){
  $('hands').innerHTML=`<g>${[hand(h,12,R*.48,17,'#14264f'),hand(m,60,R*.72,11,'#14264f'),hand(s,60,R*.8,4,'#b3261e')].join('').replaceAll(' filter="url(#shade)"','')}</g><circle cx="${CX}" cy="${CY}" r="17" fill="url(#gold)" stroke="#14203A" stroke-width="3"/>`}
 render();setInterval(hands,1000);setInterval(render,10000);addEventListener('storage',render);addEventListener('limud',render);document.fonts.ready.then(render);
 </script>
+<script src="עריכת-כיתוב.js"></script>
 </body>
 </html>

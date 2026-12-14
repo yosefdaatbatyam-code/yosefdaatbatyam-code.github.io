@@ -10,31 +10,90 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:#0c1740}
 body{display:flex;align-items:center;justify-content:center}
-#bg{position:fixed;inset:-4vmax;background:center/cover;filter:blur(3vmax) brightness(.55)}
-main{position:relative;container-type:inline-size;background:center/100% 100%}
-#panel{position:absolute;inset:0;background:#FBF3DF;display:flex}
-#in{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;font-family:'Frank Ruhl Libre',David,serif;color:#14203A;text-align:center}
-.sub{font-weight:900;color:#7a1f2b;line-height:1.2}
-.r{display:flex;justify-content:space-between;align-items:center;gap:.4em;border-bottom:.12cqw solid #d3b56a;font-weight:900;line-height:1.15;flex:1;min-height:0;max-height:2.3em;text-align:right}
-.r b{direction:ltr;background:#fff;border:.18cqw solid #C9A04A;border-radius:.5em;padding:0 .45em;font-weight:900;white-space:nowrap}
-.r small{font-size:.62em;font-weight:700;color:#6b4d12}
-table{width:100%;border-collapse:collapse;table-layout:fixed;font-weight:700;line-height:1.15}
-th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a;padding:.2em;overflow-wrap:break-word;background:#fffaf0}
-#logo{position:absolute;top:2%;right:2%;width:11%;aspect-ratio:1;border-radius:50%;background:#FFFDF4 center/82% no-repeat;border:.35cqw solid #C9A04A}
+/* הכל מצויר בדף עצמו, ולכן חד בכל גודל מסך */
+main{position:relative;width:min(100vw,calc(100vh * 16 / 9));aspect-ratio:16/9;container-type:size;overflow:hidden;font-family:'Frank Ruhl Libre',David,serif;color:#14203A;
+ background:var(--bg)}
+#art{position:absolute;inset:0;width:100%;height:100%}
+header{position:absolute;top:3.5cqh;left:22cqw;right:22cqw;height:17cqh;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9cqh;
+ background:var(--plaque);border:.5cqh solid #E3B955;box-shadow:0 0 0 .6cqh var(--edge),0 0 0 1cqh #E3B955,0 1.6cqh 3cqh rgba(0,0,0,.4);color:#FFE7A3;text-align:center;line-height:1.1}
+h1{font-size:8.4cqh;font-weight:900;text-shadow:0 .4cqh .6cqh rgba(0,0,0,.45);white-space:nowrap}
+#sub{font-size:3.8cqh;font-weight:700;color:#fff}
+.seal{position:absolute;top:3.5cqh;width:17cqh;height:17cqh;border-radius:50%;background:#FFFDF4 center/80% no-repeat;border:.6cqh solid #E3B955;box-shadow:0 1.2cqh 2.4cqh rgba(0,0,0,.4)}
+#logo{right:5cqw}
+#emblem{left:5cqw;background:var(--plaque);display:flex;align-items:center;justify-content:center}
+#emblem svg{width:72%;height:72%;fill:none;stroke:#FFE7A3;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#in{position:absolute;top:25cqh;bottom:4.5cqh;left:5cqw;right:5cqw;overflow:hidden}
+.cards{height:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:2.6cqh 1.8cqw}
+.cards .head{flex:0 0 100%;height:calc((100% - (var(--n) - 1) * 2.6cqh) / var(--n))}
+.cards .r{width:calc((100% - (var(--c) - 1) * 1.8cqw) / var(--c) - .1px);height:calc((100% - (var(--n) - 1) * 2.6cqh) / var(--n))}
+.r{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.18em;min-height:0;overflow:hidden;padding:.2em .4em;border-radius:3cqh;text-align:center;
+ background:linear-gradient(#FFFDF4,#F6E7BD);border:.45cqh solid #C9972F;box-shadow:inset 0 0 0 .4cqh #FFF6D6,inset 0 0 0 .6cqh #d9b45a,0 1cqh 1.8cqh rgba(0,0,0,.35);font-weight:900;line-height:1.08}
+.r small{display:block;font-size:.6em;font-weight:700;color:#7a5a12}
+.r b{direction:ltr;font-weight:900;font-size:1.75em;white-space:nowrap;padding:0 .4em;border-radius:1em;background:var(--plaque);color:#FFE7A3;border:.35cqh solid #E3B955;line-height:1.15}
+table{width:100%;height:100%;border-collapse:separate;border-spacing:0 1.4cqh;font-weight:800;line-height:1.15;text-align:center}
+th{background:var(--plaque);color:#FFE7A3;padding:.3em;height:1px}
+td{background:linear-gradient(#FFFDF4,#F6E7BD);padding:.2em .4em;border-block:.3cqh solid #C9972F;overflow-wrap:break-word}
+td small{font-weight:700;color:#7a5a12}
+tr>:first-child{border-radius:0 2cqh 2cqh 0}tr>:last-child{border-radius:2cqh 0 0 2cqh}
+.note{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;text-align:center;padding:3cqh 4cqw;border-radius:3cqh;background:linear-gradient(#FFFDF4,#F6E7BD);border:.5cqh solid #C9972F;box-shadow:0 1cqh 2cqh rgba(0,0,0,.35)}
 #post{width:100%;height:100%;object-fit:contain}
+.note h2{color:#7a1f2b;font-size:1.35em}
 .msg{white-space:pre-line;font-weight:800;line-height:1.4}
+/* תמונה מלאה של הרב: הכותרת והקישוטים מהתמונה, והזמנים על הקלף שבתוכה */
+main.photo{background:center/100% 100% no-repeat}
+main.photo #art,main.photo header,main.photo #emblem{display:none}
+main.photo #logo{width:12cqh;height:12cqh;top:2cqh;right:1.2cqw}
+#paper{position:absolute;inset:0;display:none;background:linear-gradient(#fffaec,#f8ecd0)}
+main.photo #paper{display:block}main.photo #paper[hidden]{display:none}
+.list{height:100%;display:grid;grid-auto-flow:column;column-gap:2.5cqw}
+.line{display:flex;align-items:center;justify-content:space-between;gap:1cqw;min-height:0;overflow:hidden;border-bottom:.3cqh solid #d9b766;font-weight:900;line-height:1.05;color:#0f1f45}
+.line:last-child{border-bottom:0}
+.line span{flex:1;text-align:right}.line small{display:block;font-size:.55em;color:#6b4d12}
+.line b{direction:ltr;min-width:3.6em;text-align:center;font-size:1.2em;font-weight:900;white-space:nowrap}
+#ptitle{position:absolute;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#1b2f66,#0b1844);border-radius:3cqh;color:#FFE7A3;font-weight:900;text-align:center;line-height:1.1;overflow:hidden}
+#ptitle b{font-size:8cqh;white-space:nowrap}#ptitle span{font-size:3.6cqh;color:#fff}
+.head{grid-column:1/-1;display:flex;align-items:center;justify-content:center;background:var(--plaque,#14203A);color:#FFE7A3;border-radius:1.4cqh;font-weight:900;font-size:.85em}
+#editor{position:fixed;top:56px;right:0;bottom:0;width:290px;overflow:auto;background:#FAF6EC;color:#14203A;padding:14px;font:16px system-ui;z-index:90;border-left:4px solid #C9A04A}
+#editor label{display:block;font-weight:700;margin-top:10px}#editor input,#editor select{width:100%;font:inherit;padding:7px;margin-top:4px}
+#editor button{font:700 15px system-ui;padding:7px 12px;margin-top:8px;border-radius:8px;border:2px solid #14203A;background:#fff;cursor:pointer}
+body.editing{padding-right:290px}body.editing main{flex:none;width:min(calc(100vw - 290px),calc(100vh * 16 / 9))}
 </style>
 </head>
 <body>
-<div id="bg"></div>
-<main id="board"><div id="panel"></div><div id="in"></div><div id="logo" role="img" aria-label="לוגו בית הכנסת"></div></main>
+<main id="board"><svg id="art" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div id="paper"></div>
+<header><h1 id="title"></h1><div id="sub"></div></header>
+<div id="logo" class="seal" role="img" aria-label="לוגו בית הכנסת"></div><div id="emblem" class="seal" aria-hidden="true"></div>
+<div id="ptitle"><b></b><span></span></div>
+<div id="in"></div></main>
 <script src="מודעות.js"></script>
 <script src="נתונים.js"></script>
 <script>window.NO_ZBTN=true</script>
 <script src="זמנים.js"></script>
-<script src="לוחות/boards.js"></script>
 <script>
-const L=LUACH,Q=new URLSearchParams(location.search),screen=Q.get('s')||'chol',set=BOARDS[Q.get('b')]?Q.get('b'):'a';
+// לוחות מתמונה מלאה: איזה חלק מהתמונה מכסים (צורה) ואיפה נכתבים הזמנים (שמאל, למעלה, ימין, למטה), באחוזים
+const PHOTOS={
+ chol:['',[33.2, 33.5, 75.2, 87.1]],
+ shiur:['',[24.2, 32.2, 79.0, 80.1]],
+ modaa:['',[25.3, 34.3, 75.2, 92.1]],
+ shabbat:['',[41.2, 31.0, 75.5, 90.5]],
+ sukkot:['',[40.1, 34.3, 76.5, 92.1]],
+ chmsukkot:['',[37.7, 37.7, 73.9, 91.3]],
+ simchat:['',[35.9, 36.5, 76.1, 90.5]],
+ pesach7:['',[39.6, 37.2, 73.2, 89.1]],
+ shavuot:['',[44.7, 37.5, 75.6, 88.4]],
+ chanuka:['',[26,37,85,81]],
+ chmpesach:['25.8 37.5,86 37.5,86 91,31 91,31 87,25.8 87',[27,39,84.5,89]],
+ kippur:['22.5 27.5,81.5 27.5,81.5 89,27 89,27 77,22.5 72',[31,29,79.5,87.5]],
+ purim:['32.5 34.5,91 34.5,91 88.5,32.5 88.5',[34,36,89.5,87]],
+ rosh:['',[23,30,92,77]],
+ pesach:['32 31.5,84.5 31.5,84.5 89.5,32 89.5',[33.5,33,83,88]]};
+// איפה הכותרת המצוירת בכל תמונה (שמאל, למעלה, ימין, למטה): שם נכתבת כותרת שהרב שינה
+const PTITLE={chol:[31, 12, 69, 29],shiur:[31, 12, 69, 29],modaa:[31, 12, 69, 29],shabbat:[31, 12, 69, 29],sukkot:[30, 7, 70, 32],chmsukkot:[30, 7, 70, 32],simchat:[30, 7, 70, 32],pesach7:[30, 7, 70, 32],shavuot:[30, 7, 70, 32],chanuka:[25,13,78,32.5],chmpesach:[20,10,80,34],kippur:[22,13,79,25.5],purim:[31,9.5,70,33],rosh:[20,12,80,26],pesach:[25,9.5,76,26]};
+const mine=()=>({cols:'',title:'',sub:'',heads:[],...(L.read('hahida-board-edit',{})[window.boardKey]||{})});
+// כותרות ביניים, לפני שורה שנבחרה
+const withHeads=(rows,cell)=>{const hs=mine().heads;return rows.map(x=>hs.filter(h=>h.before===x.label).map(h=>`<div class="head">${e(h.text)}</div>`).join('')+cell(x)).join('')};
+const L=LUACH,Q=new URLSearchParams(location.search),screen=Q.get('s')||'chol',set=Q.get('b')||'a';
 const $=id=>document.getElementById(id),e=L.esc;
 $('logo').style.backgroundImage=`url("${L.read('hahida-logo','')||'logo-שקוף.png'}")`;
 // איזה סוג לוח לכל מסך. למועדים נבחר הלוח של החג עצמו
@@ -50,30 +109,104 @@ function data(){
  if(screen==='hodaot'){const m=L.allHodaot().find(x=>x.id===Q.get('m'))||L.activeMessages(new Date())[0];return{type:'modaa',msg:m}}
  const lessons=L.read('hahida-shiurim',[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספר ירמיה','אחרי ערבית'],['יום שלישי',2,'הלכות שבת','לפי סדר מלאכות שבת','אחרי ערבית'],['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית']]);
  return{type:'shiur',table:lessons}}
+// כל ערכה: צבעי הרקע, צבע הכותרת, ומה מצויר מסביב
+const THEMES={
+ a:{bg:'linear-gradient(#f3dfb2,#c9a56a)',plaque:'linear-gradient(#27457f,#0c1a3c)',edge:'#0c1a3c',art:'arch'},
+ b1:{bg:'linear-gradient(#5fa9e3,#d9efff 70%,#fbe9bd)',plaque:'linear-gradient(#1f5fa8,#0d2d5c)',edge:'#0d2d5c',art:'sky'},
+ b2:{bg:'radial-gradient(circle at 50% 40%,#9c2b41,#450b18)',plaque:'linear-gradient(#8a1f33,#4a0a16)',edge:'#3a0711',art:'lattice'},
+ b3:{bg:'linear-gradient(90deg,#4a2a12,#7b4a22 50%,#4a2a12)',plaque:'linear-gradient(#27457f,#0c1a3c)',edge:'#241206',art:'wood'},
+ c1:{bg:'linear-gradient(#4f86cc,#f6c99a 75%,#e8b877)',plaque:'linear-gradient(#27457f,#0c1a3c)',edge:'#0c1a3c',art:'city'},
+ c2:{bg:'linear-gradient(#6d1426,#35070f)',plaque:'linear-gradient(#8a1f33,#4a0a16)',edge:'#2b040b',art:'pillars'},
+ c3:{bg:'linear-gradient(#5b3418,#2c1608)',plaque:'linear-gradient(#6b3f1c,#38200c)',edge:'#241206',art:'wood'},
+ d:{bg:'linear-gradient(#14275a,#081028)',plaque:'linear-gradient(#2c4c8c,#112252)',edge:'#081028',art:'arches'}};
+const TITLES={chol:'זמני תפילות',shabbat:'זמני תפילות שבת קודש',shiur:'שיעורי תורה',modaa:'לוח מודעות'};
+// סמל לכל לוח, בקווי זהב בתוך עיגול
+const BOOK='<path d="M32 18q-12-9-25-4v34q13-5 25 4q12-9 25-4V14q-13-5-25 4zM32 18v34"/>';
+const EMBLEMS={
+ chol:BOOK,shiur:BOOK,
+ modaa:'<path d="M12 14h40v38H12zM22 26h20M22 34h20M22 42h12"/><circle cx="32" cy="12" r="4"/>',
+ shabbat:'<path d="M22 56V30M42 56V30M14 56h16M34 56h16M22 30c-7-3-5-11 0-18c5 7 7 15 0 18zM42 30c-7-3-5-11 0-18c5 7 7 15 0 18z"/>',
+ rosh:'<path d="M8 22c2 22 22 32 48 26l-2-14c-20 4-32-2-34-16zM8 22l12-4"/>',
+ kippur:'<path d="M32 10v44M20 54h24M12 18h40M12 18L5 36h14zM52 18l-7 18h14z"/>',
+ sukkot:'<path d="M32 56V6M32 16L18 30M32 16l14 14M32 30L20 44M32 30l12 14"/><ellipse cx="14" cy="50" rx="7" ry="9"/>',
+ simchat:'<path d="M18 14v36M46 14v36M18 18h28v28H18zM18 8v6M46 8v6M18 50v6M46 50v6M26 26h12M26 33h12M26 40h12"/>',
+ chanuka:'<path d="M32 16v40M20 56h24M8 24q0 22 24 22t24-22M16 24q0 14 16 14t16-14M24 24q0 7 8 7t8-7M8 18v-3M16 18v-3M24 18v-3M32 10V7M40 18v-3M48 18v-3M56 18v-3"/>',
+ purim:'<path d="M6 24q13-10 26 2q13-12 26-2q-2 22-16 20q-7-1-10-9q-3 8-10 9Q8 46 6 24zM16 28q5-3 9 2M48 28q-5-3-9 2"/>',
+ pesach:'<circle cx="32" cy="32" r="25"/><path d="M20 18v2M32 14v2M44 18v2M16 30v2M28 26v2M40 28v2M48 32v2M22 42v2M34 40v2M44 46v2M30 50v2"/>',
+ shavuot:'<path d="M10 56V20q10-14 21 0v36zM33 56V20q10-14 21 0v36zM16 28h9M16 36h9M16 44h9M39 28h9M39 36h9M39 44h9"/>',
+ av:'<path d="M8 56V22h10v-8h8v8h12v-8h8v8h10v34zM8 34h48M8 45h48M26 22v12M40 34v11M20 45v11"/>'};
+const emblemFor=t=>t.startsWith('chm')?t.slice(3):t==='pesach7'?'pesach':t;
+function art(kind){
+ const gold='#E3B955';let h=`<defs><linearGradient id="col" x1="0" x2="1"><stop offset="0" stop-color="#9c7f4f"/><stop offset=".4" stop-color="#FFF3D4"/><stop offset="1" stop-color="#8d7044"/></linearGradient></defs>`;
+ const column=x=>`<rect x="${x}" y="190" width="38" height="660" fill="url(#col)"/><path d="M${x+10} 205v630M${x+19} 205v630M${x+28} 205v630" stroke="#9c7f4f" stroke-width="2" opacity=".5"/><rect x="${x-8}" y="170" width="54" height="24" rx="5" fill="${gold}"/><rect x="${x-8}" y="846" width="54" height="24" rx="5" fill="${gold}"/>`;
+ const cloud=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".7"><ellipse cx="80" cy="30" rx="100" ry="24"/><circle cx="62" cy="14" r="32"/><circle cx="112" cy="8" r="40"/></g>`;
+ if(kind==='arch'||kind==='pillars')h+=column(18)+column(1544);
+ if(kind==='arch')h+=`<path d="M37 190Q37 30 330 30M1563 190Q1563 30 1270 30" fill="none" stroke="#a98a52" stroke-width="16"/>`;
+ if(kind==='pillars')h+=`<path d="M0 0H1600V40Q1500 110 1400 40Q1300 110 1200 40L400 40Q300 110 200 40Q100 110 0 40Z" fill="#8a1f33" stroke="${gold}" stroke-width="5"/>`;
+ if(kind==='sky')h+=cloud(60,230,1.4)+cloud(1220,120,1)+cloud(700,780,1.8)+cloud(1350,600,1.1);
+ if(kind==='city'){h+=cloud(120,120,1)+cloud(1250,200,1.2)+'<path d="M0 900V800h70v-30h24v30h50v-60h16v-24h16v24h16v60h90v-20h60v20h120v-44q30-34 60 0v44h130v-26h80v26h110v-70h22v-30h12v30h22v70h140v-40h70v40h130v-24h60v24h90v-52h24v52h80v-30h70v130z" fill="#a9763f" opacity=".75"/>'}
+ if(kind==='lattice'){let p='';for(let x=0;x<=1600;x+=80)for(let y=0;y<=900;y+=80)p+=`M${x} ${y-40}l40 40l-40 40l-40-40z`;h+=`<path d="${p}" fill="none" stroke="${gold}" stroke-width="1.5" opacity=".22"/>`}
+ if(kind==='wood'){let p='';for(let x=100;x<1600;x+=100)p+=`M${x} 0V900`;h+=`<path d="${p}" stroke="#1b0c03" stroke-width="3" opacity=".45"/>`}
+ if(kind==='arches'){for(let x=40;x<1600;x+=260)h+=`<path d="M${x} 900V330q0-80 110-130q110 50 110 130v570" fill="none" stroke="${gold}" stroke-width="3" opacity=".3"/>`}
+ // מסגרת זהב ופינות
+ h+=`<g fill="none" stroke="${gold}"><rect x="10" y="10" width="1580" height="880" rx="18" stroke-width="7"/>`
+  +['10 10|1 1','1590 10|-1 1','10 890|1 -1','1590 890|-1 -1'].map(c=>{const[p,k]=c.split('|');return`<path transform="translate(${p}) scale(${k})" d="M12 92Q12 12 92 12M26 66q0-40 40-40q-4 26-40 40z" stroke-width="5"/>`}).join('')+'</g>';
+ return h}
 let shown='';
 function render(){
- const d=data();
- // חג שאין לו לוח בערכה הזו מקבל את הלוח שלו מהערכה הראשונה, ואם אין כלל – לוח תפילות רגיל
- const from=BOARDS[set][d.type]?set:BOARDS.a[d.type]?'a':set,type=BOARDS[from][d.type]?d.type:'chol';
- const[W,H,pts,[l,t,r,b]]=BOARDS[from][type],url=`url("לוחות/${from}-${type}.jpg")`,ratio=W/H,m=$('board');
- m.style.width=`min(100vw,${100*ratio}vh)`;m.style.aspectRatio=W+'/'+H;m.style.backgroundImage=url;$('bg').style.backgroundImage=url;
- const pc=v=>(v*100).toFixed(2)+'%';
- // הדף מכסה את הכיתוב שבתמונה ועוקף את הקישוטים, והטקסט יושב במלבן שאין בו קישוט
- $('panel').style.clipPath=`polygon(${pts.map(([x,y])=>pc(x)+' '+pc(y)).join(',')})`;
- const box=$('in');Object.assign(box.style,{left:pc(l+.005),width:pc(r-l-.01),top:pc(t+.005),height:pc(b-t-.01)});
- // לוח של חג אחר (למשל תשעה באב) צריך את שם החג בתוך הדף
- const sub=[type!==d.type&&d.title,d.sub].filter(Boolean).join(' · ');
- let h=sub?`<div class="sub">${e(sub)}</div>`:'';
- if(d.msg!==undefined){const x=d.msg;h+=!x?'':x.img?`<img id="post" src="${e(x.img)}" alt="${e(x.title||'')}">`:`<div class="sub">${e(x.title||'')}</div><div class="msg">${e(x.text||x.body||'')}</div>`}
- else if(d.table)h+=`<table><tr><th>יום</th><th>שעה</th><th>נושא השיעור</th><th>מפי</th></tr>${d.table.map(s=>`<tr><td>${e(String(s[0]).replace('יום ',''))}</td><td>${e(ZMANIM.lessonTime(s))}</td><td>${e(s[2])}${s[3]?`<br><small>${e(s[3])}</small>`:''}</td><td>${e(s[6]||'רב בית הכנסת')}</td></tr>`).join('')}</table>`;
- else h+=d.rows.map(x=>`<div class="r"><span>${e(x.label)}${x.by?` <small>מפי ${e(x.by)}</small>`:''}</span><b>${x.time}</b></div>`).join('');
- const key=from+type+h;if(key===shown)return;shown=key;box.innerHTML=h;fit()}
-// מקטינים את האות עד שהכל נכנס בלוח
-function fit(){const box=$('in'),w=$('board').clientWidth/100;let size=d=>box.style.fontSize=d*w+'px';
- let s=4.4;size(s);
- const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r')].some(r=>r.scrollHeight>r.clientHeight+1);
- while(s>1.1&&over())size(s-=.15)}
+ const d=data();window.boardKey=screen+(screen==='moed'||screen==='lsnmoed'?':'+(Q.get('moed')||L.nextMoed(new Date()).m[0]):'');
+ const th=THEMES[set]||THEMES.a,m=$('board'),sub=[d.sub].filter(Boolean).join(' · ');
+ const own=mine(),title=own.title?own.title:d.title?d.title:TITLES[d.type]||TITLES.chol;
+ const pt=d.type==='rosh2'?'rosh':d.type,ptype=PHOTOS[pt]?pt:'chol',photo=PHOTOS[ptype];
+ let h='';
+ if(d.msg!==undefined){const x=d.msg;h=!x?'':x.img?`<img id="post" src="${e(x.img)}" alt="${e(x.title||'')}">`:`<div class="note"><h2>${e(x.title||'')}</h2><div class="msg">${e(x.text||x.body||'')}</div></div>`}
+ else if(d.table)h=`<table>${photo&&d.sub?`<tr><th colspan="4">${e(d.sub)}</th></tr>`:''}<tr><th>יום</th><th>שעה</th><th>נושא השיעור</th><th>מפי</th></tr>${d.table.map(s=>`<tr><td>${e(String(s[0]).replace('יום ',''))}</td><td>${e(ZMANIM.lessonTime(s))}</td><td>${e(s[2])}${s[3]?`<br><small>${e(s[3])}</small>`:''}</td><td>${e(s[6]||'רב בית הכנסת')}</td></tr>`).join('')}</table>`;
+ else{const n=d.rows.length,own=mine(),extra=own.heads.filter(x=>d.rows.some(r=>r.label===x.before)).length;
+  const cols=+own.cols||(photo?(n>10?2:1):n<=3?n||1:n===4?2:n<=9?3:n<=16?4:5),rows=Math.max(photo?3:1,Math.ceil(n/cols)+extra);
+  const inner=x=>`<span>${e(x.label)}${x.by?`<small>מפי ${e(x.by)}</small>`:''}</span><b>${x.time}</b>`;
+  if(photo)h=`<div class="list" style="grid-auto-flow:row;grid-template-rows:repeat(${rows},minmax(0,1fr));grid-template-columns:repeat(${cols},minmax(0,1fr))">${withHeads(d.rows,x=>`<div class="line">${inner(x)}</div>`)}</div>`;
+  else h=`<div class="cards" style="--c:${cols};--n:${Math.ceil(n/cols)+extra||1}">${withHeads(d.rows,x=>`<div class="r">${inner(x)}</div>`)}</div>`;
+  window.rowNames=d.rows.map(r=>r.label)}
+ const key=set+d.type+title+own.sub+sub+h;if(key===shown)return;shown=key;
+ m.style.setProperty('--bg',th.bg);m.style.setProperty('--plaque',th.plaque);m.style.setProperty('--edge',th.edge);
+ $('art').innerHTML=art(th.art);$('title').textContent=title;$('sub').textContent=own.sub||sub;
+ const pb=$('ptitle'),custom=photo&&(own.title||own.sub||ptype!==pt);pb.style.display=custom?'flex':'none';
+ if(custom){const[l,t,r,b]=PTITLE[ptype];Object.assign(pb.style,{left:l+'%',top:t+'%',width:r-l+'%',height:b-t+'%'});pb.children[0].textContent=own.title||title;pb.children[1].textContent=own.sub}
+ $('emblem').innerHTML=`<svg viewBox="0 0 64 64">${EMBLEMS[emblemFor(d.type)]||EMBLEMS.chol}</svg>`;
+ m.classList.toggle('photo',!!photo);const box=$('in');
+ m.style.backgroundImage=photo?`url("לוחות/e-${ptype}.jpg")`:'';
+ if(photo){const[poly,[l,t,r,b]]=photo;$('paper').hidden=!poly;$('paper').style.clipPath=`polygon(${poly.split(',').map(p=>p.split(' ').join('% ')+'%').join(',')})`;
+  Object.assign(box.style,{left:l+'%',top:t+'%',right:100-r+'%',bottom:100-b+'%'})}
+ else Object.assign(box.style,{left:'',top:'',right:'',bottom:''});
+ box.innerHTML=h;window.WORDS&&WORDS.apply();fit()}
+// הכתב גדול ככל האפשר, ומוקטן רק עד שהכל נכנס
+function fit(){const box=$('in'),H=$('board').clientHeight/100,size=v=>box.style.fontSize=v*H+'px';
+ let s=10;size(s);
+ const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r,.line,.head,table')].some(r=>r.scrollHeight>r.clientHeight+1||r.scrollWidth>r.clientWidth+1);
+ while(s>2&&over())size(s-=.2);
+ const p=$('ptitle').children[0];p.style.fontSize='';for(let v=8;p.scrollWidth>p.parentElement.clientWidth*.94&&v>3;)p.style.fontSize=(v-=.3)+'cqh';
+ const t=$('title');t.style.fontSize='';for(let v=8.4;t.scrollWidth>t.parentElement.clientWidth*.9&&v>4;)t.style.fontSize=(v-=.3)+'cqh'}
 render();setInterval(render,60000);addEventListener('resize',()=>{shown='';render()});document.fonts.ready.then(()=>{shown='';render()});
+</script>
+<script src="עריכת-כיתוב.js"></script>
+<script>
+if(window.WORDS&&WORDS.editing){
+ document.body.classList.add('editing');
+ const box=document.createElement('div');box.id='editor';box.dataset.noedit='';document.body.appendChild(box);
+ const store=o=>{const a=L.read('hahida-board-edit',{});a[boardKey]=o;L.write('hahida-board-edit',a);shown='';render();draw()};
+ const draw=()=>{const o=mine();box.innerHTML=`<label>כותרת (גם שם החג)<input data-k="title" value="${e(o.title)}" placeholder="כמו במקור"></label>
+  <label>שורה מתחת לכותרת<input data-k="sub" value="${e(o.sub)}"></label>
+  <label>כמה עמודות<select data-k="cols">${['','1','2','3','4'].map(v=>`<option value="${v}"${v===String(o.cols)?' selected':''}>${v||'אוטומטי'}</option>`).join('')}</select></label>
+  <label>כותרת ביניים (חלוקה)<input id="htext" placeholder="למשל: יום ראשון"></label>
+  <label>לפני איזו שורה<select id="hbefore">${(window.rowNames||[]).map(n=>`<option>${e(n)}</option>`).join('')}</select></label>
+  <button id="hadd">להוסיף כותרת ביניים</button>
+  ${o.heads.map((h,i)=>`<p>${e(h.text)} – לפני ${e(h.before)} <button data-del="${i}">הסרה</button></p>`).join('')}
+  <p style="margin-top:14px">את שמות התפילות משנים בלחיצה עליהם בלוח. שעות משנים בניהול.</p>`};
+ box.onchange=ev=>{const k=ev.target.dataset.k;if(k)store({...mine(),[k]:ev.target.value})};
+ box.onclick=ev=>{const o=mine(),t=ev.target;
+  if(t.id==='hadd'){const text=box.querySelector('#htext').value.trim(),before=box.querySelector('#hbefore').value;if(text&&before)store({...o,heads:[...o.heads,{text,before}]})}
+  if(t.dataset.del!==undefined){o.heads.splice(+t.dataset.del,1);store(o)}};
+ draw()}
 </script>
 </body>
 </html>

@@ -100,7 +100,7 @@ const moedTimes=id=>window.ZMANIM?ZMANIM.day('moed:'+id):[];
 const SHIUR_BOARDS=[['columns','עמודה לכל יום (ספרייה)','מסך-עמודות.html'],['arches','היכל הקשתות (עם תמונת השיעור)','מסך-שיעורים.html']];
 const ANIMS=[['fade','דהייה רכה'],['slide','החלקה לצד'],['zoom','התקרבות'],['page','דפדוף'],['curtain','פתיחה מהאמצע'],['up','עולה מלמטה'],['down','יורד מלמעלה'],['zoomout','צומח מהאמצע'],['circle','עיגול שנפתח'],['diagonal','ניגוב באלכסון'],['blinds','וילון מלמעלה'],['flip','היפוך'],['swing','נפתח כמו דלת'],['blur','מטושטש לחד'],['mix','מתחלף: בכל מעבר הנפשה אחרת'],['none','בלי הנפשה']];
 // ערכות הלוחות המעוטרים, ואילו מסכים יכולים לשבת בהן
-const BOARD_SETS=[['a','אבן וזהב (כל החגים)'],['b1','תכלת ושמיים'],['b2','בורדו מזרחי'],['b3','ספריית עץ'],['c1','ירושלים תכלת'],['c2','בורדו ועמודים'],['c3','עץ וספרים'],['d','קשתות ברוחב המסך']];
+const BOARD_SETS=[['e','התמונות שלי']];
 const BOARD_SCREENS=['chol','shabbat','moed','shiurim','lsnshabbat','lsnmoed','hodaot'];
 const SCREENS=[
  {id:'chol',name:'תפילות ימות החול',file:'מסך-חול-שיש.html',sec:25,when:'weekday'},
