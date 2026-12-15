@@ -15,19 +15,22 @@ main{position:relative;container-type:inline-size;background:center/100% 100%}
 #panel{position:absolute;inset:0;background:#FBF3DF;display:flex}
 #in{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;font-family:'Frank Ruhl Libre',David,serif;color:#14203A;text-align:center}
 .sub{font-weight:900;color:#7a1f2b;line-height:1.2}
-.r{display:flex;justify-content:space-between;align-items:center;gap:.4em;border-bottom:.12cqw solid #d3b56a;font-weight:900;line-height:1.15;flex:1;min-height:0;max-height:2.3em;text-align:right}
-.r b{direction:ltr;background:#fff;border:.18cqw solid #C9A04A;border-radius:.5em;padding:0 .45em;font-weight:900;white-space:nowrap}
+.list{display:grid;flex:1;min-height:0;gap:0 3cqw}
+.r{display:flex;justify-content:space-between;align-items:center;gap:.4em;font-weight:900;line-height:1.15;min-height:0;overflow:hidden;text-align:right}
+.r b{direction:ltr;font-weight:900;white-space:nowrap;padding:0}
+.head{font-weight:900;color:#7a1f2b;text-align:center;display:flex;align-items:center;justify-content:center;grid-column:1/-1;min-height:0}
+#ptitle{position:absolute;display:none;align-items:center;justify-content:center;border-radius:2cqw;color:#FFE7A3;font-family:'Frank Ruhl Libre',David,serif;font-weight:900;text-align:center;line-height:1.1;overflow:hidden;white-space:nowrap}
 .r small{font-size:.62em;font-weight:700;color:#6b4d12}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-weight:700;line-height:1.15}
 th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a;padding:.2em;overflow-wrap:break-word;background:#fffaf0}
 #logo{position:absolute;top:2%;right:2%;width:11%;aspect-ratio:1;border-radius:50%;background:#FFFDF4 center/82% no-repeat;border:.35cqw solid #C9A04A}
 #post{width:100%;height:100%;object-fit:contain}
 .msg{white-space:pre-line;font-weight:800;line-height:1.4}
-</style>
+#editor{position:fixed;top:0;right:0;width:min(330px,40vw);max-height:100vh;overflow:auto;background:#fffdf4;border:3px solid #C9A04A;padding:12px;font:15px system-ui;z-index:50;direction:rtl}#editor label{display:block;margin:6px 0;font-weight:700}#editor input,#editor select{display:block;width:100%;font:inherit;padding:6px;margin-top:3px}#editor button{font:700 15px system-ui;padding:6px 10px;margin:4px 0}</style>
 </head>
 <body>
 <div id="bg"></div>
-<main id="board"><div id="panel"></div><div id="in"></div><div id="logo" role="img" aria-label="לוגו בית הכנסת"></div></main>
+<main id="board"><div id="panel"></div><div id="ptitle"></div><div id="in"></div><div id="logo" role="img" aria-label="לוגו בית הכנסת"></div></main>
 <script src="מודעות.js"></script>
 <script src="נתונים.js"></script>
 <script>window.NO_ZBTN=true</script>
@@ -50,30 +53,61 @@ function data(){
  const lessons=L.read('hahida-shiurim',[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספר ירמיה','אחרי ערבית'],['יום שלישי',2,'הלכות שבת','לפי סדר מלאכות שבת','אחרי ערבית'],['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית']]);
  return{type:'shiur',table:lessons}}
 let shown='';
+const TITLES={chol:'זמני תפילות',shabbat:'זמני תפילות שבת קודש',shiur:'שיעורי תורה',modaa:'לוח מודעות'};
+const mine=()=>({cols:'',title:'',sub:'',heads:[],...(L.read('hahida-board-edit',{})[window.boardKey]||{})});
 function render(){
- const d=data();
+ const d=data();window.boardKey=screen+(screen==='moed'||screen==='lsnmoed'?':'+(Q.get('moed')||L.nextMoed(new Date()).m[0]):'');
+ const own=mine();
  // חג שאין לו לוח בערכה הזו מקבל את הלוח שלו מהערכה הראשונה, ואם אין כלל – לוח תפילות רגיל
  const from=BOARDS[set][d.type]?set:BOARDS.a[d.type]?'a':set,type=BOARDS[from][d.type]?d.type:'chol';
- const[W,H,l,t,r,b,nw,nh]=BOARDS[from][type],url=`url("לוחות/${from}-${type}.jpg")`,ratio=W/H,m=$('board');
+ const E=BOARDS[from][type],[W,H,l,t,r,b,nw,nh]=E,url=`url("לוחות/${from}-${type}.jpg")`,ratio=W/H,m=$('board');
  m.style.width=`min(100vw,${100*ratio}vh)`;m.style.aspectRatio=W+'/'+H;m.style.backgroundImage=url;$('bg').style.backgroundImage=url;
  const pc=v=>(v*100).toFixed(2)+'%';
  const pts=[[l,t],[r,t],[r,b],[nw||l,b]];if(nw)pts.push([nw,b-nh],[l,b-nh]);
  $('panel').style.clipPath=`polygon(${pts.map(([x,y])=>pc(x)+' '+pc(y)).join(',')})`;
- // הטקסט יושב מעל הקישוט שבפינה, כדי לא להתנגש בו
  const box=$('in');Object.assign(box.style,{left:pc(l+.015),width:pc(r-l-.03),top:pc(t+.012),height:pc(b-t-.024-(nw?nh:0))});
- // לוח של חג אחר (למשל תשעה באב) צריך את שם החג בתוך הדף
- const sub=[type!==d.type&&d.title,d.sub].filter(Boolean).join(' · ');
+ // כותרת ששינו: מכסים את הכותרת המצוירת בלוחית באותו צבע וכותבים במקומה
+ const baseTitle=d.title||TITLES[d.type]||TITLES.chol,hasTB=E.length>=13,pt=$('ptitle');
+ const custom=!!(own.title||own.sub)&&hasTB;pt.style.display=custom?'flex':'none';
+ if(custom){const[tl,tt,tr,tbm,col]=E.slice(8);Object.assign(pt.style,{left:pc(tl),top:pc(tt),width:pc(tr-tl),height:pc(tbm-tt),background:col});pt.textContent=own.title||baseTitle}
+ // שם החג בתוך הדף כשהלוח הוא של חג אחר, או כשאין לוחית להחליף
+ const sub=[type!==d.type&&d.title,!hasTB&&own.title,own.sub,d.sub].filter(Boolean).join(' · ');
  let h=sub?`<div class="sub">${e(sub)}</div>`:'';
  if(d.msg!==undefined){const x=d.msg;h+=!x?'':x.img?`<img id="post" src="${e(x.img)}" alt="${e(x.title||'')}">`:`<div class="sub">${e(x.title||'')}</div><div class="msg">${e(x.text||x.body||'')}</div>`}
  else if(d.table)h+=`<table><tr><th>יום</th><th>שעה</th><th>נושא השיעור</th><th>מפי</th></tr>${d.table.map(s=>`<tr><td>${e(String(s[0]).replace('יום ',''))}</td><td>${e(ZMANIM.lessonTime(s))}</td><td>${e(s[2])}${s[3]?`<br><small>${e(s[3])}</small>`:''}</td><td>${e(s[6]||'רב בית הכנסת')}</td></tr>`).join('')}</table>`;
- else h+=d.rows.map(x=>`<div class="r"><span>${e(x.label)}${x.by?` <small>מפי ${e(x.by)}</small>`:''}</span><b>${x.time}</b></div>`).join('');
- const key=from+type+h;if(key===shown)return;shown=key;box.innerHTML=h;fit()}
+ else{const n=d.rows.length,extra=own.heads.filter(x=>d.rows.some(q=>q.label===x.before)).length,cols=+own.cols||(n>8?2:1),rows=Math.max(3,Math.ceil(n/cols)+extra);
+  const inner=x=>`<span>${e(x.label)}${x.by?` <small>מפי ${e(x.by)}</small>`:''}</span><b>${x.time}</b>`;
+  const body=d.rows.map(x=>own.heads.filter(q=>q.before===x.label).map(q=>`<div class="head">${e(q.text)}</div>`).join('')+`<div class="r">${inner(x)}</div>`).join('');
+  h+=`<div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));grid-auto-flow:row">${body}</div>`;
+  window.rowNames=d.rows.map(x=>x.label)}
+ const key=from+type+own.title+own.sub+own.cols+JSON.stringify(own.heads)+h;if(key===shown)return;shown=key;box.innerHTML=h;window.WORDS&&WORDS.apply();fit()}
 // מקטינים את האות עד שהכל נכנס בלוח
 function fit(){const box=$('in'),w=$('board').clientWidth/100;let size=d=>box.style.fontSize=d*w+'px';
  let s=4.4;size(s);
- const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r')].some(r=>r.scrollHeight>r.clientHeight+1);
- while(s>1.1&&over())size(s-=.15)}
+ const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r,.head')].some(r=>r.scrollHeight>r.clientHeight+1||r.scrollWidth>r.clientWidth+1);
+ while(s>1.1&&over())size(s-=.15);
+ const p=$('ptitle');p.style.fontSize='';if(p.style.display==='flex'){let v=p.clientHeight*.62;p.style.fontSize=v+'px';while(p.scrollWidth>p.clientWidth+1&&v>8)p.style.fontSize=(v-=2)+'px'}}
 render();setInterval(render,60000);addEventListener('resize',()=>{shown='';render()});document.fonts.ready.then(()=>{shown='';render()});
+</script>
+<script src="עריכת-כיתוב.js"></script>
+<script>
+if(window.WORDS&&WORDS.editing){
+ document.body.classList.add('editing');
+ const box=document.createElement('div');box.id='editor';box.dataset.noedit='';document.body.appendChild(box);
+ const store=o=>{const a=L.read('hahida-board-edit',{});a[boardKey]=o;L.write('hahida-board-edit',a);shown='';render();draw()};
+ const draw=()=>{const o=mine();box.innerHTML=`<label>כותרת (גם שם החג)<input data-k="title" value="${e(o.title)}" placeholder="כמו במקור"></label>
+  <label>שורה מתחת לכותרת<input data-k="sub" value="${e(o.sub)}"></label>
+  <label>כמה עמודות<select data-k="cols">${['','1','2','3','4'].map(v=>`<option value="${v}"${v===String(o.cols)?' selected':''}>${v||'אוטומטי'}</option>`).join('')}</select></label>
+  <label>כותרת ביניים (חלוקה)<input id="htext" placeholder="למשל: יום ראשון"></label>
+  <label>לפני איזו שורה<select id="hbefore">${(window.rowNames||[]).map(n=>`<option>${e(n)}</option>`).join('')}</select></label>
+  <button id="hadd">להוסיף כותרת ביניים</button>
+  ${o.heads.map((h,i)=>`<p>${e(h.text)} – לפני ${e(h.before)} <button data-del="${i}">הסרה</button></p>`).join('')}
+  <p style="margin-top:14px">את שמות התפילות משנים בלחיצה עליהם בלוח. שעות משנים בניהול.</p>`};
+ box.onchange=ev=>{const k=ev.target.dataset.k;if(k)store({...mine(),[k]:ev.target.value})};
+ box.onclick=ev=>{const o=mine(),t=ev.target;
+  if(t.id==='hadd'){const text=box.querySelector('#htext').value.trim(),before=box.querySelector('#hbefore').value;if(text&&before)store({...o,heads:[...o.heads,{text,before}]})}
+  if(t.dataset.del!==undefined){o.heads.splice(+t.dataset.del,1);store(o)}};
+ draw()}
 </script>
 </body>
 </html>
