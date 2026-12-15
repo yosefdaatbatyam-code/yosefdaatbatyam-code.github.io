@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לוח – בית כנסת החיד״א</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0c1740}
+body{display:flex;align-items:center;justify-content:center}
+#bg{position:fixed;inset:-4vmax;background:center/cover;filter:blur(3vmax) brightness(.55)}
+main{position:relative;container-type:inline-size;background:center/100% 100%}
+#panel{position:absolute;inset:0;background:#FBF3DF;display:flex}
+#in{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:stretch;overflow:hidden;font-family:'Frank Ruhl Libre',David,serif;color:#14203A;text-align:center}
+.sub{font-weight:900;color:#7a1f2b;line-height:1.2}
+.r{display:flex;justify-content:space-between;align-items:center;gap:.4em;border-bottom:.12cqw solid #d3b56a;font-weight:900;line-height:1.15;flex:1;min-height:0;max-height:2.3em;text-align:right}
+.r b{direction:ltr;background:#fff;border:.18cqw solid #C9A04A;border-radius:.5em;padding:0 .45em;font-weight:900;white-space:nowrap}
+.r small{font-size:.62em;font-weight:700;color:#6b4d12}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-weight:700;line-height:1.15}
+th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a;padding:.2em;overflow-wrap:break-word;background:#fffaf0}
+#logo{position:absolute;top:2%;right:2%;width:11%;aspect-ratio:1;border-radius:50%;background:#FFFDF4 center/82% no-repeat;border:.35cqw solid #C9A04A}
+#post{width:100%;height:100%;object-fit:contain}
+.msg{white-space:pre-line;font-weight:800;line-height:1.4}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<main id="board"><div id="panel"></div><div id="in"></div><div id="logo" role="img" aria-label="לוגו בית הכנסת"></div></main>
+<script src="מודעות.js"></script>
+<script src="נתונים.js"></script>
+<script>window.NO_ZBTN=true</script>
+<script src="זמנים.js"></script>
+<script src="לוחות/boards-קולאז.js"></script>
+<script>
+const L=LUACH,Q=new URLSearchParams(location.search),screen=Q.get('s')||'chol',set=BOARDS[Q.get('b')]?Q.get('b'):'a';
+const $=id=>document.getElementById(id),e=L.esc;
+$('logo').style.backgroundImage=`url("${L.read('hahida-logo','')||'logo-שקוף.png'}")`;
+// איזה סוג לוח לכל מסך. למועדים נבחר הלוח של החג עצמו
+const moedKind={rosh:'rosh',rosh2:'rosh'};
+function data(){
+ const n=L.nextMoed(new Date()),list=k=>ZMANIM.day(k);
+ if(screen==='chol')return{type:'chol',rows:list('chol')};
+ if(screen==='shabbat')return{type:'shabbat',rows:list('shabbat')};
+ if(screen==='moed')return{type:moedKind[n.m[0]]||n.m[0],sub:L.hebText(n.start),title:n.m[1],rows:list('moed:'+n.m[0])};
+ if(screen==='lsnshabbat')return{type:'shiur',sub:'לשבת קודש',rows:list('lsn:shabbat')};
+ if(screen==='lsnmoed')return{type:'shiur',sub:n.m[1],rows:list('lsn:moed:'+n.m[0])};
+ if(screen==='hodaot'){const m=L.allHodaot().find(x=>x.id===Q.get('m'))||L.activeMessages(new Date())[0];return{type:'modaa',msg:m}}
+ const lessons=L.read('hahida-shiurim',[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספר ירמיה','אחרי ערבית'],['יום שלישי',2,'הלכות שבת','לפי סדר מלאכות שבת','אחרי ערבית'],['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית']]);
+ return{type:'shiur',table:lessons}}
+let shown='';
+function render(){
+ const d=data();
+ // חג שאין לו לוח בערכה הזו מקבל את הלוח שלו מהערכה הראשונה, ואם אין כלל – לוח תפילות רגיל
+ const from=BOARDS[set][d.type]?set:BOARDS.a[d.type]?'a':set,type=BOARDS[from][d.type]?d.type:'chol';
+ const[W,H,l,t,r,b,nw,nh]=BOARDS[from][type],url=`url("לוחות/${from}-${type}.jpg")`,ratio=W/H,m=$('board');
+ m.style.width=`min(100vw,${100*ratio}vh)`;m.style.aspectRatio=W+'/'+H;m.style.backgroundImage=url;$('bg').style.backgroundImage=url;
+ const pc=v=>(v*100).toFixed(2)+'%';
+ const pts=[[l,t],[r,t],[r,b],[nw||l,b]];if(nw)pts.push([nw,b-nh],[l,b-nh]);
+ $('panel').style.clipPath=`polygon(${pts.map(([x,y])=>pc(x)+' '+pc(y)).join(',')})`;
+ // הטקסט יושב מעל הקישוט שבפינה, כדי לא להתנגש בו
+ const box=$('in');Object.assign(box.style,{left:pc(l+.015),width:pc(r-l-.03),top:pc(t+.012),height:pc(b-t-.024-(nw?nh:0))});
+ // לוח של חג אחר (למשל תשעה באב) צריך את שם החג בתוך הדף
+ const sub=[type!==d.type&&d.title,d.sub].filter(Boolean).join(' · ');
+ let h=sub?`<div class="sub">${e(sub)}</div>`:'';
+ if(d.msg!==undefined){const x=d.msg;h+=!x?'':x.img?`<img id="post" src="${e(x.img)}" alt="${e(x.title||'')}">`:`<div class="sub">${e(x.title||'')}</div><div class="msg">${e(x.text||x.body||'')}</div>`}
+ else if(d.table)h+=`<table><tr><th>יום</th><th>שעה</th><th>נושא השיעור</th><th>מפי</th></tr>${d.table.map(s=>`<tr><td>${e(String(s[0]).replace('יום ',''))}</td><td>${e(ZMANIM.lessonTime(s))}</td><td>${e(s[2])}${s[3]?`<br><small>${e(s[3])}</small>`:''}</td><td>${e(s[6]||'רב בית הכנסת')}</td></tr>`).join('')}</table>`;
+ else h+=d.rows.map(x=>`<div class="r"><span>${e(x.label)}${x.by?` <small>מפי ${e(x.by)}</small>`:''}</span><b>${x.time}</b></div>`).join('');
+ const key=from+type+h;if(key===shown)return;shown=key;box.innerHTML=h;fit()}
+// מקטינים את האות עד שהכל נכנס בלוח
+function fit(){const box=$('in'),w=$('board').clientWidth/100;let size=d=>box.style.fontSize=d*w+'px';
+ let s=4.4;size(s);
+ const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r')].some(r=>r.scrollHeight>r.clientHeight+1);
+ while(s>1.1&&over())size(s-=.15)}
+render();setInterval(render,60000);addEventListener('resize',()=>{shown='';render()});document.fonts.ready.then(()=>{shown='';render()});
+</script>
+</body>
+</html>
