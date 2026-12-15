@@ -44,7 +44,7 @@ $('logo').style.backgroundImage=`url("${L.read('hahida-logo','')||'logo-שקוף
 // איזה סוג לוח לכל מסך. למועדים נבחר הלוח של החג עצמו
 const moedKind={rosh:'rosh',rosh2:'rosh'};
 function data(){
- const n=L.nextMoed(new Date()),list=k=>ZMANIM.day(k);
+ const n0=L.nextMoed(new Date()),pm=Q.get('moed')&&L.MOADIM.find(x=>x[0]===Q.get('moed')),n=pm?{m:pm,start:n0.start,in:n0.in}:n0,list=k=>ZMANIM.day(k);
  if(screen==='chol')return{type:'chol',rows:list('chol')};
  if(screen==='shabbat')return{type:'shabbat',rows:list('shabbat')};
  if(screen==='moed')return{type:moedKind[n.m[0]]||n.m[0],sub:L.hebText(n.start),title:n.m[1],rows:list('moed:'+n.m[0])};
