@@ -18,11 +18,13 @@ function needed(texts,custom){
 function draw(el,TB,[small,big]){
  const[l,t,r,b,top,low]=TB,pc=v=>(v*100).toFixed(2)+'%';
  Object.assign(el.style,{display:'flex',left:pc(l),top:pc(t),width:pc(r-l),height:pc(b-t)});
+ // לוחית נמוכה: הכותרת המצוירת בשורה אחת, ולכן גם שלנו
+ const short=b-t<.16;el.dataset.short=short?'1':'';if(short&&small){big=small+' '+big;small=''}
  el.style.setProperty('--top',top);el.style.setProperty('--low',low);
  const key=small+'|'+big;if(el.dataset.key!==key){el.dataset.key=key;el.innerHTML='<span></span><b></b>';el.children[0].textContent=small;el.children[1].textContent=big}}
 // האות גדולה כמו בציור, ומוקטנת רק אם הכותרת ארוכה
 function fit(el){
  if(el.style.display!=='flex')return;const[small,big]=el.children,h=el.clientHeight,two=!!small.textContent;
  const size=(x,v)=>{x.style.fontSize=v+'px';const g=document.createRange();g.selectNodeContents(x);while(g.getBoundingClientRect().width>el.clientWidth*.96&&v>8)x.style.fontSize=(v-=2)+'px'};
- size(small,h*.34);size(big,h*(two?.56:.66))}
+ size(small,h*.34);size(big,h*(two?.56:el.dataset.short?.92:.66))}
 return{lines,needed,draw,fit}})();

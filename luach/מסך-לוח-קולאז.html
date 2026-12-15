@@ -78,7 +78,7 @@ function render(){
  let h=sub?`<div class="sub">${e(sub)}</div>`:'';
  if(d.msg!==undefined){const x=d.msg;h+=!x?'':x.img?`<img id="post" src="${e(x.img)}" alt="${e(x.title||'')}">`:`<div class="sub">${e(x.title||'')}</div><div class="msg">${e(x.text||x.body||'')}</div>`}
  else if(d.table)h+=`<table><tr><th>יום</th><th>שעה</th><th>נושא השיעור</th><th>מפי</th></tr>${d.table.map(s=>`<tr><td>${e(String(s[0]).replace('יום ',''))}</td><td>${e(ZMANIM.lessonTime(s))}</td><td>${e(s[2])}${s[3]?`<br><small>${e(s[3])}</small>`:''}</td><td>${e(s[6]||'רב בית הכנסת')}</td></tr>`).join('')}</table>`;
- else{const n=d.rows.length,extra=own.heads.filter(x=>d.rows.some(q=>q.label===x.before)).length,cols=+own.cols||(n>8?2:1),rows=Math.max(3,Math.ceil(n/cols)+extra);
+ else{const n=d.rows.length,extra=own.heads.filter(x=>d.rows.some(q=>q.label===x.before)).length,cols=+own.cols||(n>8||n>3&&from==='c3'&&type==='rosh'?2:1),rows=Math.max(3,Math.ceil(n/cols)+extra);
   const inner=x=>`<span>${e(x.label)}${x.by?` <small>מפי ${e(x.by)}</small>`:''}</span><b>${x.time}</b>`;
   const body=d.rows.map(x=>own.heads.filter(q=>q.before===x.label).map(q=>`<div class="head">${e(q.text)}</div>`).join('')+`<div class="r">${inner(x)}</div>`).join('');
   h+=`<div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));grid-auto-flow:row">${body}</div>`;
