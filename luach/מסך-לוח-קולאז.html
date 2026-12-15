@@ -19,7 +19,6 @@ main{position:relative;container-type:inline-size;background:center/100% 100%}
 .r{display:flex;justify-content:space-between;align-items:center;gap:.4em;font-weight:900;line-height:1.15;min-height:0;overflow:hidden;text-align:right}
 .r b{direction:ltr;font-weight:900;white-space:nowrap;padding:0}
 .head{font-weight:900;color:#7a1f2b;text-align:center;display:flex;align-items:center;justify-content:center;grid-column:1/-1;min-height:0}
-#ptitle{position:absolute;display:none;align-items:center;justify-content:center;color:#FFE7A3;font-family:'Frank Ruhl Libre',David,serif;font-weight:900;text-align:center;line-height:1.1;overflow:hidden;white-space:nowrap}
 .r small{font-size:.62em;font-weight:700;color:#6b4d12}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-weight:700;line-height:1.15}
 th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a;padding:.2em;overflow-wrap:break-word;background:#fffaf0}
@@ -33,6 +32,7 @@ th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a
 <main id="board"><div id="panel"></div><div id="ptitle"></div><div id="in"></div><div id="logo" role="img" aria-label="לוגו בית הכנסת"></div></main>
 <script src="מודעות.js"></script>
 <script src="נתונים.js"></script>
+<script src="כותרת-לוח.js"></script>
 <script>window.NO_ZBTN=true</script>
 <script src="זמנים.js"></script>
 <script src="לוחות/boards-קולאז.js"></script>
@@ -67,12 +67,14 @@ function render(){
  const pts=[[l,t],[r,t],[r,b],[nw||l,b]];if(nw)pts.push([nw,b-nh],[l,b-nh]);
  $('panel').style.clipPath=`polygon(${pts.map(([x,y])=>pc(x)+' '+pc(y)).join(',')})`;
  const box=$('in');Object.assign(box.style,{left:pc(l+.015),width:pc(r-l-.03),top:pc(t+.012),height:pc(b-t-.024-(nw?nh:0))});
- // כותרת ששינו: מכסים את הכותרת המצוירת בלוחית באותו צבע וכותבים במקומה
- const baseTitle=d.title||TITLES[d.type]||TITLES.chol,TB=window.TITLEBOX&&TITLEBOX[from+'-'+type],hasTB=!!TB,pt=$('ptitle');
- const custom=!!(own.title||own.sub)&&hasTB;pt.style.display=custom?'flex':'none';
- if(custom){const[tl,tt,tr,tbm,tcol,col]=TB;Object.assign(pt.style,{left:pc(tl),top:pc(tt),width:pc(tr-tl),height:pc(tbm-tt),background:col,color:tcol,borderRadius:((tbm-tt)*H*.38/W*100).toFixed(2)+'cqw'});pt.textContent=own.title||baseTitle}
- // שם החג בתוך הדף כשהלוח הוא של חג אחר, או כשאין לוחית להחליף
- const sub=[type!==d.type&&d.title,!hasTB&&own.title,own.sub,d.sub].filter(Boolean).join(' · ');
+ // כותרת ששינו: תמונה נקייה מהכותרת המצוירת, וכותבים ישר על הלוחית
+ const TB=window.TITLEBOX&&TITLEBOX[from+'-'+type],hasTB=!!TB,pt=$('ptitle');
+ const holiday=type!==d.type&&d.title,txt=PLAQUE.lines(d.type,d.title,own.title);
+ const custom=hasTB&&(!!holiday||PLAQUE.needed(txt,own.title));
+ const art=custom?`url("לוחות/clean/${from}-${type}.jpg")`:url;m.style.backgroundImage=art;$('bg').style.backgroundImage=art;
+ if(custom)PLAQUE.draw(pt,TB,txt);else pt.style.display='none';
+ // שם החג בתוך הדף רק כשאין לוחית לכתוב עליה
+ const sub=[!hasTB&&holiday,!hasTB&&own.title,own.sub,d.sub].filter(Boolean).join(' · ');
  let h=sub?`<div class="sub">${e(sub)}</div>`:'';
  if(d.msg!==undefined){const x=d.msg;h+=!x?'':x.img?`<img id="post" src="${e(x.img)}" alt="${e(x.title||'')}">`:`<div class="sub">${e(x.title||'')}</div><div class="msg">${e(x.text||x.body||'')}</div>`}
  else if(d.table)h+=`<table><tr><th>יום</th><th>שעה</th><th>נושא השיעור</th><th>מפי</th></tr>${d.table.map(s=>`<tr><td>${e(String(s[0]).replace('יום ',''))}</td><td>${e(ZMANIM.lessonTime(s))}</td><td>${e(s[2])}${s[3]?`<br><small>${e(s[3])}</small>`:''}</td><td>${e(s[6]||'רב בית הכנסת')}</td></tr>`).join('')}</table>`;
@@ -81,13 +83,13 @@ function render(){
   const body=d.rows.map(x=>own.heads.filter(q=>q.before===x.label).map(q=>`<div class="head">${e(q.text)}</div>`).join('')+`<div class="r">${inner(x)}</div>`).join('');
   h+=`<div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));grid-auto-flow:row">${body}</div>`;
   window.rowNames=d.rows.map(x=>x.label)}
- const key=from+type+own.title+own.sub+own.cols+JSON.stringify(own.heads)+h;if(key===shown)return;shown=key;box.innerHTML=h;window.WORDS&&WORDS.apply();fit()}
+ const key=from+type+custom+txt+own.title+own.sub+own.cols+JSON.stringify(own.heads)+h;if(key===shown)return;shown=key;box.innerHTML=h;window.WORDS&&WORDS.apply();fit()}
 // מקטינים את האות עד שהכל נכנס בלוח
 function fit(){const box=$('in'),w=$('board').clientWidth/100;let size=d=>box.style.fontSize=d*w+'px';
  let s=4.4;size(s);
  const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r,.head')].some(r=>r.scrollHeight>r.clientHeight+1||r.scrollWidth>r.clientWidth+1);
  while(s>1.1&&over())size(s-=.15);
- const p=$('ptitle');p.style.fontSize='';if(p.style.display==='flex'){let v=p.clientHeight*.62;p.style.fontSize=v+'px';const tw=()=>{const g=document.createRange();g.selectNodeContents(p);return g.getBoundingClientRect().width};while(tw()>p.clientWidth*.94&&v>8)p.style.fontSize=(v-=2)+'px'}}
+ PLAQUE.fit($('ptitle'))}
 render();setInterval(render,60000);addEventListener('resize',()=>{shown='';render()});document.fonts.ready.then(()=>{shown='';render()});
 </script>
 <script src="עריכת-כיתוב.js"></script>

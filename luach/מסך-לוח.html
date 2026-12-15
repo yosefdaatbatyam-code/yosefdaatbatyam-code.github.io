@@ -38,6 +38,8 @@ tr>:first-child{border-radius:0 2cqh 2cqh 0}tr>:last-child{border-radius:2cqh 0 
 .note{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;text-align:center;padding:3cqh 4cqw;border-radius:3cqh;background:linear-gradient(#FFFDF4,#F6E7BD);border:.5cqh solid #C9972F;box-shadow:0 1cqh 2cqh rgba(0,0,0,.35)}
 #post{width:100%;height:100%;object-fit:contain}
 .note h2{color:#7a1f2b;font-size:1.35em}
+.under{text-align:center;font-weight:900;color:#7a1f2b;font-size:.8em;line-height:1.2}
+#in:has(>.under){display:flex;flex-direction:column}#in>.under+.list{flex:1;min-height:0;height:auto}
 .msg{white-space:pre-line;font-weight:800;line-height:1.4}
 /* תמונה מלאה של הרב: הכותרת והקישוטים מהתמונה, והזמנים על הקלף שבתוכה */
 main.photo{background:center/100% 100% no-repeat}
@@ -50,8 +52,6 @@ main.photo #paper{display:block}main.photo #paper[hidden]{display:none}
 .line:last-child{border-bottom:0}
 .line span{flex:1;text-align:right}.line small{display:block;font-size:.55em;color:#6b4d12}
 .line b{direction:ltr;min-width:3.6em;text-align:center;font-size:1.2em;font-weight:900;white-space:nowrap}
-#ptitle{position:absolute;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#1b2f66,#0b1844);border-radius:3cqh;color:#FFE7A3;font-weight:900;text-align:center;line-height:1.1;overflow:hidden}
-#ptitle b{font-size:8cqh;white-space:nowrap}#ptitle span{font-size:3.6cqh;color:#fff}
 .head{grid-column:1/-1;display:flex;align-items:center;justify-content:center;background:var(--plaque,#14203A);color:#FFE7A3;border-radius:1.4cqh;font-weight:900;font-size:.85em}
 #editor{position:fixed;top:56px;right:0;bottom:0;width:290px;overflow:auto;background:#FAF6EC;color:#14203A;padding:14px;font:16px system-ui;z-index:90;border-left:4px solid #C9A04A}
 #editor label{display:block;font-weight:700;margin-top:10px}#editor input,#editor select{width:100%;font:inherit;padding:7px;margin-top:4px}
@@ -64,12 +64,14 @@ body.editing{padding-right:290px}body.editing main{flex:none;width:min(calc(100v
 <div id="paper"></div>
 <header><h1 id="title"></h1><div id="sub"></div></header>
 <div id="logo" class="seal" role="img" aria-label="לוגו בית הכנסת"></div><div id="emblem" class="seal" aria-hidden="true"></div>
-<div id="ptitle"><b></b><span></span></div>
+<div id="ptitle"></div>
 <div id="in"></div></main>
 <script src="מודעות.js"></script>
 <script src="נתונים.js"></script>
 <script>window.NO_ZBTN=true</script>
 <script src="זמנים.js"></script>
+<script src="לוחות/titles.js"></script>
+<script src="כותרת-לוח.js"></script>
 <script>
 // לוחות מתמונה מלאה: איזה חלק מהתמונה מכסים (צורה) ואיפה נכתבים הזמנים (שמאל, למעלה, ימין, למטה), באחוזים
 const PHOTOS={
@@ -88,8 +90,6 @@ const PHOTOS={
  purim:['',[35, 35, 91, 89]],
  rosh:['',[28, 33, 89, 80]],
  pesach:['',[32, 33, 82, 89]]};
-// איפה הכותרת המצוירת בכל תמונה (שמאל, למעלה, ימין, למטה): שם נכתבת כותרת שהרב שינה
-const PTITLE={chol:[31, 11, 75, 28],shiur:[27, 11, 80, 28],modaa:[17, 11, 83, 28],shabbat:[20, 13, 80, 26],sukkot:[31, 10, 76, 32],chmsukkot:[27, 11, 73, 33],simchat:[25, 8, 75, 31],pesach7:[26, 9, 73, 31],shavuot:[27, 10, 73, 34],chanuka:[21, 12, 81, 29],chmpesach:[16, 11, 84, 34],kippur:[18, 11, 81, 25],purim:[25, 10, 75, 32],rosh:[16, 12, 84, 26],pesach:[23, 9, 77, 27.5]};
 const mine=()=>({cols:'',title:'',sub:'',heads:[],...(L.read('hahida-board-edit',{})[window.boardKey]||{})});
 // כותרות ביניים, לפני שורה שנבחרה
 const withHeads=(rows,cell)=>{const hs=mine().heads;return rows.map(x=>hs.filter(h=>h.before===x.label).map(h=>`<div class="head">${e(h.text)}</div>`).join('')+cell(x)).join('')};
@@ -167,14 +167,15 @@ function render(){
   if(photo)h=`<div class="list" style="grid-auto-flow:row;grid-template-rows:repeat(${rows},minmax(0,1fr));grid-template-columns:repeat(${cols},minmax(0,1fr))">${withHeads(d.rows,x=>`<div class="line">${inner(x)}</div>`)}</div>`;
   else h=`<div class="cards" style="--c:${cols};--n:${Math.ceil(n/cols)+extra||1}">${withHeads(d.rows,x=>`<div class="r">${inner(x)}</div>`)}</div>`;
   window.rowNames=d.rows.map(r=>r.label)}
- const key=set+d.type+title+own.sub+sub+h;if(key===shown)return;shown=key;
+ const txt=PLAQUE.lines(d.type,d.title,own.title),custom=!!photo&&(ptype!==pt||PLAQUE.needed(txt,own.title));
+ if(photo&&own.sub&&!d.table)h=`<div class="under">${e(own.sub)}</div>`+h;
+ const key=set+d.type+custom+txt+title+own.sub+sub+h;if(key===shown)return;shown=key;
  m.style.setProperty('--bg',th.bg);m.style.setProperty('--plaque',th.plaque);m.style.setProperty('--edge',th.edge);
  $('art').innerHTML=art(th.art);$('title').textContent=title;$('sub').textContent=own.sub||sub;
- const pb=$('ptitle'),custom=photo&&(own.title||own.sub||ptype!==pt);pb.style.display=custom?'flex':'none';
- if(custom){const[l,t,r,b]=PTITLE[ptype];Object.assign(pb.style,{left:l+'%',top:t+'%',width:r-l+'%',height:b-t+'%'});pb.children[0].textContent=own.title||title;pb.children[1].textContent=own.sub}
+ const pb=$('ptitle');if(custom)PLAQUE.draw(pb,TITLEBOX['e-'+ptype],txt);else pb.style.display='none';
  $('emblem').innerHTML=`<svg viewBox="0 0 64 64">${EMBLEMS[emblemFor(d.type)]||EMBLEMS.chol}</svg>`;
  m.classList.toggle('photo',!!photo);const box=$('in');
- m.style.backgroundImage=photo?`url("לוחות/e-${ptype}.jpg")`:'';
+ m.style.backgroundImage=photo?`url("לוחות/${custom?'clean/':''}e-${ptype}.jpg")`:'';
  if(photo){const[poly,[l,t,r,b]]=photo;$('paper').hidden=!poly;$('paper').style.clipPath=`polygon(${poly.split(',').map(p=>p.split(' ').join('% ')+'%').join(',')})`;
   Object.assign(box.style,{left:l+'%',top:t+'%',right:100-r+'%',bottom:100-b+'%'})}
  else Object.assign(box.style,{left:'',top:'',right:'',bottom:''});
@@ -184,7 +185,7 @@ function fit(){const box=$('in'),H=$('board').clientHeight/100,size=v=>box.style
  let s=10;size(s);
  const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r,.line,.head,table')].some(r=>r.scrollHeight>r.clientHeight+1||r.scrollWidth>r.clientWidth+1);
  while(s>2&&over())size(s-=.2);
- const p=$('ptitle').children[0];p.style.fontSize='';const tw=()=>{const g=document.createRange();g.selectNodeContents(p);return g.getBoundingClientRect().width};for(let v=8;tw()>p.parentElement.clientWidth*.94&&v>3;)p.style.fontSize=(v-=.3)+'cqh';
+ PLAQUE.fit($('ptitle'));
  const t=$('title');t.style.fontSize='';for(let v=8.4;t.scrollWidth>t.parentElement.clientWidth*.9&&v>4;)t.style.fontSize=(v-=.3)+'cqh'}
 render();setInterval(render,60000);addEventListener('resize',()=>{shown='';render()});document.fonts.ready.then(()=>{shown='';render()});
 </script>
