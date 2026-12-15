@@ -19,7 +19,7 @@ main{position:relative;container-type:inline-size;background:center/100% 100%}
 .r{display:flex;justify-content:space-between;align-items:center;gap:.4em;font-weight:900;line-height:1.15;min-height:0;overflow:hidden;text-align:right}
 .r b{direction:ltr;font-weight:900;white-space:nowrap;padding:0}
 .head{font-weight:900;color:#7a1f2b;text-align:center;display:flex;align-items:center;justify-content:center;grid-column:1/-1;min-height:0}
-#ptitle{position:absolute;display:none;align-items:center;justify-content:center;border-radius:2cqw;color:#FFE7A3;font-family:'Frank Ruhl Libre',David,serif;font-weight:900;text-align:center;line-height:1.1;overflow:hidden;white-space:nowrap}
+#ptitle{position:absolute;display:none;align-items:center;justify-content:center;color:#FFE7A3;font-family:'Frank Ruhl Libre',David,serif;font-weight:900;text-align:center;line-height:1.1;overflow:hidden;white-space:nowrap}
 .r small{font-size:.62em;font-weight:700;color:#6b4d12}
 table{width:100%;border-collapse:collapse;table-layout:fixed;font-weight:700;line-height:1.15}
 th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a;padding:.2em;overflow-wrap:break-word;background:#fffaf0}
@@ -36,6 +36,7 @@ th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a
 <script>window.NO_ZBTN=true</script>
 <script src="זמנים.js"></script>
 <script src="לוחות/boards-קולאז.js"></script>
+<script src="לוחות/titles.js"></script>
 <script>
 const L=LUACH,Q=new URLSearchParams(location.search),screen=Q.get('s')||'chol',set=BOARDS[Q.get('b')]?Q.get('b'):'a';
 const $=id=>document.getElementById(id),e=L.esc;
@@ -67,9 +68,9 @@ function render(){
  $('panel').style.clipPath=`polygon(${pts.map(([x,y])=>pc(x)+' '+pc(y)).join(',')})`;
  const box=$('in');Object.assign(box.style,{left:pc(l+.015),width:pc(r-l-.03),top:pc(t+.012),height:pc(b-t-.024-(nw?nh:0))});
  // כותרת ששינו: מכסים את הכותרת המצוירת בלוחית באותו צבע וכותבים במקומה
- const baseTitle=d.title||TITLES[d.type]||TITLES.chol,hasTB=E.length>=13,pt=$('ptitle');
+ const baseTitle=d.title||TITLES[d.type]||TITLES.chol,TB=window.TITLEBOX&&TITLEBOX[from+'-'+type],hasTB=!!TB,pt=$('ptitle');
  const custom=!!(own.title||own.sub)&&hasTB;pt.style.display=custom?'flex':'none';
- if(custom){const[tl,tt,tr,tbm,col]=E.slice(8);Object.assign(pt.style,{left:pc(tl),top:pc(tt),width:pc(tr-tl),height:pc(tbm-tt),background:col});pt.textContent=own.title||baseTitle}
+ if(custom){const[tl,tt,tr,tbm,tcol,col]=TB;Object.assign(pt.style,{left:pc(tl),top:pc(tt),width:pc(tr-tl),height:pc(tbm-tt),background:col,color:tcol,borderRadius:((tbm-tt)*H*.38/W*100).toFixed(2)+'cqw'});pt.textContent=own.title||baseTitle}
  // שם החג בתוך הדף כשהלוח הוא של חג אחר, או כשאין לוחית להחליף
  const sub=[type!==d.type&&d.title,!hasTB&&own.title,own.sub,d.sub].filter(Boolean).join(' · ');
  let h=sub?`<div class="sub">${e(sub)}</div>`:'';
@@ -86,7 +87,7 @@ function fit(){const box=$('in'),w=$('board').clientWidth/100;let size=d=>box.st
  let s=4.4;size(s);
  const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r,.head')].some(r=>r.scrollHeight>r.clientHeight+1||r.scrollWidth>r.clientWidth+1);
  while(s>1.1&&over())size(s-=.15);
- const p=$('ptitle');p.style.fontSize='';if(p.style.display==='flex'){let v=p.clientHeight*.62;p.style.fontSize=v+'px';while(p.scrollWidth>p.clientWidth+1&&v>8)p.style.fontSize=(v-=2)+'px'}}
+ const p=$('ptitle');p.style.fontSize='';if(p.style.display==='flex'){let v=p.clientHeight*.62;p.style.fontSize=v+'px';const tw=()=>{const g=document.createRange();g.selectNodeContents(p);return g.getBoundingClientRect().width};while(tw()>p.clientWidth*.94&&v>8)p.style.fontSize=(v-=2)+'px'}}
 render();setInterval(render,60000);addEventListener('resize',()=>{shown='';render()});document.fonts.ready.then(()=>{shown='';render()});
 </script>
 <script src="עריכת-כיתוב.js"></script>

@@ -184,7 +184,7 @@ function fit(){const box=$('in'),H=$('board').clientHeight/100,size=v=>box.style
  let s=10;size(s);
  const over=()=>box.scrollHeight>box.clientHeight+1||[...box.querySelectorAll('.r,.line,.head,table')].some(r=>r.scrollHeight>r.clientHeight+1||r.scrollWidth>r.clientWidth+1);
  while(s>2&&over())size(s-=.2);
- const p=$('ptitle').children[0];p.style.fontSize='';for(let v=8;p.scrollWidth>p.parentElement.clientWidth*.94&&v>3;)p.style.fontSize=(v-=.3)+'cqh';
+ const p=$('ptitle').children[0];p.style.fontSize='';const tw=()=>{const g=document.createRange();g.selectNodeContents(p);return g.getBoundingClientRect().width};for(let v=8;tw()>p.parentElement.clientWidth*.94&&v>3;)p.style.fontSize=(v-=.3)+'cqh';
  const t=$('title');t.style.fontSize='';for(let v=8.4;t.scrollWidth>t.parentElement.clientWidth*.9&&v>4;)t.style.fontSize=(v-=.3)+'cqh'}
 render();setInterval(render,60000);addEventListener('resize',()=>{shown='';render()});document.fonts.ready.then(()=>{shown='';render()});
 </script>
