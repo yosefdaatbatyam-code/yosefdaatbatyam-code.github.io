@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מסך תפילות – עשיר</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--gold:#C9A45C;--gold-l:#EBD49A;--ivory:#F7F1E3}
+body{background:#05070c;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre','David',serif}
+.screen{width:min(100vw,177.78vh);aspect-ratio:16/9;container-type:inline-size;position:relative;overflow:hidden;color:var(--ivory);background:radial-gradient(ellipse at 50% -10%,#1d2a47,#0b1020 55%,#070a13)}
+.screen::before,.screen::after{content:"";position:absolute;pointer-events:none}
+.screen::before{inset:.8cqw;border:.16cqw solid var(--gold)}
+.screen::after{inset:1.25cqw;border:.06cqw solid rgba(201,164,92,.55)}
+.ui{position:relative;height:100%;display:flex;flex-direction:column;padding:2cqw 3.4cqw 1.7cqw}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.sun{text-align:center}
+.sun small{display:block;font-size:2cqw;color:var(--gold-l);letter-spacing:.08em}
+.sun b{font-size:4cqw;font-weight:500;font-variant-numeric:tabular-nums}
+.clock{text-align:center}
+.clock b{display:block;font-size:7.4cqw;line-height:1;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#FFF9E8 30%,#D9B66A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.clock span{font-size:2.3cqw;color:var(--gold-l)}
+h1{display:flex;align-items:center;gap:2cqw;justify-content:center;font-size:2.4cqw;font-weight:500;color:var(--gold-l);margin:.9cqw 0 1.1cqw;letter-spacing:.12em}
+h1::before,h1::after{content:"";height:.1cqw;width:24cqw;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.cards{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;min-height:0}
+.card{position:relative;overflow:hidden;border:.14cqw solid rgba(201,164,92,.7);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:2cqw}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center;animation:drift 30s ease-in-out infinite alternate}
+.card::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,8,16,.05) 25%,rgba(5,8,16,.55) 55%,rgba(5,8,16,.94))}
+.card::after{content:"";position:absolute;inset:.6cqw;z-index:1;border:.07cqw solid rgba(235,212,154,.55)}
+.card>*:not(.photo){position:relative;z-index:2;text-shadow:0 .2cqw 1cqw rgba(0,0,0,.8)}
+.name{font-size:4cqw;font-weight:700;color:var(--gold-l);line-height:1.1}
+.time{font-size:8cqw;font-weight:500;line-height:1.05;direction:ltr;font-variant-numeric:tabular-nums}
+.note{font-size:1.9cqw;border-top:.08cqw solid var(--gold);padding-top:.4cqw;margin-top:.3cqw;min-width:18cqw;text-align:center}
+.card.next{border:.35cqw solid var(--gold-l);box-shadow:0 0 3.5cqw rgba(235,212,154,.45)}
+.badge{position:absolute!important;top:1.5cqw;background:linear-gradient(180deg,#F3DFA8,#C9A45C);color:#171207;font-size:1.9cqw;font-weight:700;padding:.3cqw 1.8cqw;text-shadow:none!important}
+footer{text-align:center;font-size:1.5cqw;color:rgba(235,212,154,.75);padding-top:.8cqw}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.1)}}
+</style>
+</head>
+<body>
+<div class="screen"><div class="ui">
+<header><div class="sun"><small>זריחה</small><b id="rise">–</b></div><div class="clock"><b id="clock">–</b><span id="date">–</span></div><div class="sun"><small>שקיעה</small><b id="set">–</b></div></header>
+<h1>תפילות ימות החול</h1>
+<div class="cards">
+<div class="card" data-time="06:05"><div class="photo" style="background-image:url(https://images.unsplash.com/photo-1761828122467-b7e06ce40068?w=1000&q=85&auto=format&fit=crop)"></div><div class="name">שחרית</div><div class="time">6:05</div><div class="note">הלל ומוסף ראש חודש</div></div>
+<div class="card" data-time="16:20"><div class="photo" style="background-image:url(https://images.unsplash.com/photo-1786043283001-a155ae2a2a83?w=1000&q=85&auto=format&fit=crop)"></div><div class="name">מנחה</div><div class="time">16:20</div><div class="note">כאן תופיע ההערה</div></div>
+<div class="card" data-time="16:38"><div class="photo" style="background-image:url(https://images.unsplash.com/photo-1757681689488-9667b832eb78?w=1000&q=85&auto=format&fit=crop)"></div><div class="name">ערבית</div><div class="time">16:38</div><div class="note">מיד אחרי מנחה</div></div>
+</div>
+<footer>בית כנסת החיד״א בת ים · שעות התפילה וההערות לדוגמה</footer>
+</div></div>
+<script>
+// גימטריה לתאריך העברי
+function gem(n){let s='';const v=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
+ for(const[k,c]of v){if(n===15){s+='טו';break}if(n===16){s+='טז';break}while(n>=k){s+=c;n-=k}}
+ return s.length>1?s.slice(0,-1)+'״'+s.slice(-1):s+'׳'}
+function hebDate(d){const p={};new Intl.DateTimeFormat('he-u-ca-hebrew',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(d).forEach(x=>p[x.type]=x.value);
+ return p.weekday+', '+gem(+p.day)+' ב'+p.month+' '+gem(+p.year%1000)}
+// זריחה ושקיעה לבת ים
+function sunTime(d,rising){const rad=Math.PI/180,lat=32.02,lon=34.75;
+ const day=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,0))/864e5);
+ const g=2*Math.PI/365*(day-1);
+ const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+ const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+ const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec))/rad;
+ const min=720-4*(lon+(rising?ha:-ha))-eq;
+ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())+min*6e4);
+ return t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')}
+const $=id=>document.getElementById(id),cards=[...document.querySelectorAll('.card')];
+function tick(){const d=new Date(),mins=d.getHours()*60+d.getMinutes();
+ $('clock').textContent=d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ // אחרי השקיעה כבר היום העברי הבא
+ const[sh,sm]=sunTime(d,false).split(':'),after=mins>=sh*60+ +sm,hd=new Date(d);if(after)hd.setDate(hd.getDate()+1);
+ $('date').textContent=(after?'אור ל':'')+hebDate(hd);$('rise').textContent=sunTime(d,true);$('set').textContent=sunTime(d,false);
+ const at=c=>{const[h,m]=c.dataset.time.split(':');return h*60+ +m};
+ const next=cards.find(c=>at(c)>=mins)||cards[0];
+ const left=(at(next)-mins+1440)%1440;
+ const txt=left===0?'עכשיו':'בעוד '+(left>=60?Math.floor(left/60)+' שע׳ ו־'+left%60+' דק׳':left+' דקות');
+ cards.forEach(c=>{if(c!==next){c.classList.remove('next');c.querySelector('.badge')?.remove()}});
+ next.classList.add('next');let b=next.querySelector('.badge');
+ if(!b){b=document.createElement('div');b.className='badge';next.appendChild(b)}b.textContent=txt}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
