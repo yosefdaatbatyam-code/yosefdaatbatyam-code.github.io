@@ -28,7 +28,9 @@ function render(){
  if(h===shown)return;shown=h;box.innerHTML=h;
  // הודעה ארוכה: מקטינים עד שנכנסת
  const t=box.querySelector('.text');if(!t)return;
- for(let s=46;s>22&&box.scrollHeight>box.parentNode.clientHeight;s-=2)t.style.fontSize=`calc(var(--u)*${s})`}
+ const h1=box.querySelector('h1'),tall=()=>t.getBoundingClientRect().bottom-h1.getBoundingClientRect().top>box.parentNode.clientHeight*.88;
+ const set=(e,px)=>e.style.fontSize=px+'px',p0=parseFloat(getComputedStyle(t).fontSize),p1=parseFloat(getComputedStyle(h1).fontSize);
+ for(let k=1;k>.3&&tall();k-=.04){set(t,p0*k);set(h1,p1*Math.max(k,.55))}}
 render();setInterval(render,1000);
 // אחרי שגופן נטען מודדים מחדש את גודל הטקסט
 document.fonts.onloadingdone=()=>{shown='';render()};

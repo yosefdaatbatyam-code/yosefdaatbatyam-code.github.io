@@ -34,7 +34,7 @@ body.editing{padding-right:340px;box-sizing:border-box}#editor{box-sizing:border
 <script src="נתונים.js?v=3"></script>
 <script src="כותרת-לוח.js"></script>
 <script>window.NO_ZBTN=true</script>
-<script src="זמנים.js?v=4"></script>
+<script src="זמנים.js?v=5"></script>
 <script src="לוחות/boards-קולאז.js"></script>
 <script src="לוחות/titles.js"></script>
 <script>
@@ -81,7 +81,7 @@ function render(){
  else{const n=d.rows.length,extra=own.heads.filter(x=>d.rows.some(q=>q.label===x.before)).length,cols=+own.cols||(n>8||n>3&&from==='c3'&&type==='rosh'?2:1),rows=Math.max(3,Math.ceil(n/cols)+extra);
   const inner=x=>`<span>${e(x.label)}${x.by?` <small>מפי ${e(x.by)}</small>`:''}</span><b>${x.time}</b>`;
   const body=d.rows.map(x=>own.heads.filter(q=>q.before===x.label).map(q=>`<div class="head">${e(q.text)}</div>`).join('')+`<div class="r">${inner(x)}</div>`).join('');
-  h+=`<div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));grid-auto-flow:row">${body}</div>`;
+  h+=`<div class="list" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));grid-auto-flow:${own.heads.length?'row':'column'}">${body}</div>`;
   window.rowNames=d.rows.map(x=>x.label)}
  const key=from+type+custom+txt+own.title+own.sub+own.cols+JSON.stringify(own.heads)+h;if(key===shown)return;shown=key;box.innerHTML=h;window.WORDS&&WORDS.apply();fit()}
 // מקטינים את האות עד שהכל נכנס בלוח

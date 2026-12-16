@@ -51,7 +51,7 @@ label{display:block;font-weight:700}
 <div id="toast" role="status"></div>
 <script src="מודעות.js"></script>
 <script src="נתונים.js?v=3"></script>
-<script src="זמנים.js?v=4"></script>
+<script src="זמנים.js?v=5"></script>
 <script src="זמני-היום.js?v=3"></script>
 <script src="לוח-עברי.js"></script>
 <script src="וואטסאפ.js"></script>
@@ -89,7 +89,16 @@ function screens(){
   <label>מתי בתור<select data-pos="${i}">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]]),i)}</select></label></div>
   <p class="muted">${s.id==='moed'?moedNote(now):!L.hasContent(s.id,now)?'אין בו כרגע תוכן, ולכן הוא לא יופיע':s.id==='hodaot'?adsTotal(s.sec):''}</p>
   ${board&&set?`<iframe src="${set==='e'?'מסך-לוח.html':'מסך-לוח-קולאז.html'}?s=${s.id}&b=${set}" title="כך נראה המסך" loading="lazy"></iframe>`:''}</div>`};
- view.innerHTML=`<h2>מסכי הלוח</h2><p class="help">המסכים מתחלפים על הלוח לפי הסדר שכאן. בכל מסך אפשר לשנות את הכתוב, לבחור עיצוב ולקבוע מתי הוא יוצג. כל שינוי נשמר מיד.</p>
+ view.innerHTML=`<details class="card guide"><summary>פעם ראשונה כאן? מדריך קצר</summary>
+ <ol>
+  <li><b>לשנות שעה או להוסיף תפילה:</b> לוחצים על התפילה, משנים, ולוחצים „שמירה”. <button class="small" onclick="go(1)">לזמני התפילות</button></li>
+  <li><b>להוסיף שיעור:</b> ממלאים יום, נושא ושעה, ושומרים. <button class="small" onclick="go(2)">לשיעורים</button></li>
+  <li><b>להודיע לציבור:</b> כותבים כותרת ותוכן, ולוחצים „הוספה”. <button class="small" onclick="go(5)">למודעות</button></li>
+  <li><b>לשנות מילים על המסך:</b> כאן למטה לוחצים „לשנות את הכתוב”, ואז על המילים עצמן.</li>
+  <li><b>לקבוע יישוב:</b> כל השעות בלוח מחושבות לפיו. <button class="small" onclick="go(8)">למקום והגדרות</button></li>
+  <li><b>להציג בהיכל:</b> לוחצים „לפתוח את הלוח”, ואז „מסך מלא”.</li>
+ </ol></details>
+ <h2>מסכי הלוח</h2><p class="help">המסכים מתחלפים על הלוח לפי הסדר שכאן. בכל מסך אפשר לשנות את הכתוב, לבחור עיצוב ולקבוע מתי הוא יוצג. כל שינוי נשמר מיד.</p>
  ${list.map(card).join('')}
  <h2>הגדרות לכל המסכים</h2>
  <div class="card"><label>אפקט במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>
@@ -118,7 +127,7 @@ function screens(){
 
 // ---------- תפילות ----------
 function prayers(){
- view.innerHTML=`<h2>זמני התפילות</h2><p class="help">לוחצים על תפילה כדי לשנות אותה, ובסוף לוחצים „שמירה”. אפשר לקבוע שעה קבועה, או כמה דקות לפני או אחרי זמן ביום.</p>
+ view.innerHTML=`<h2>זמני התפילות</h2><p class="help">לוחצים על תפילה כדי לשנות אותה, ובסוף לוחצים „שמירה”. אפשר לקבוע שעה קבועה, או כמה דקות לפני או אחרי זמן ביום.</p><p class="help">תפילה שמוסיפים מסתדרת לבד לפי השעה. כדי שתופיע בקשת המתאימה בלוח, כותבים בשמה „שחרית”, „מנחה” או „ערבית” (למשל: מנחה גדולה).</p>
  <div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
  <div id="z-chol"></div><div id="z-shabbat"></div>
  <div id="z-moed"><div class="card"><label>איזה מועד<select id="mpick">${moedOpts()}</select></label></div><div id="z-moedbox"></div></div>`;
@@ -327,7 +336,7 @@ function messages(){
 
 // ---------- תורמים ----------
 function donors(){
- view.innerHTML=`<h2>תורמי בית הכנסת</h2><iframe src="מסך-תורמים.html?edit=1" title="עריכת מסך התורמים" style="width:100%;height:80vh;border:3px solid #C9A04A;border-radius:10px;background:#000"></iframe>`;view.onclick=view.onchange=null}
+ view.innerHTML=`<h2>תורמי בית הכנסת</h2><p class="help">כותבים בתיבה שם בכל שורה. כדי להוסיף הקדשה כותבים אחרי השם קו אנכי | ואת ההקדשה. בסוף לוחצים „שמירה”.</p><iframe src="מסך-תורמים.html?edit=1" title="עריכת מסך התורמים" style="width:100%;height:80vh;border:3px solid #C9A04A;border-radius:10px;background:#000"></iframe>`;view.onclick=view.onchange=null}
 
 // ---------- הגדרות וגיבוי ----------
 function settings(){

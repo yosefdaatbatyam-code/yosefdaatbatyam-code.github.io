@@ -81,8 +81,9 @@ function order(scr,items){const was=screen;screen=scr;
  if(scr.includes('moed:')){out=items.filter(x=>SCREENS[scr][x.id]);
   items.filter(x=>!SCREENS[scr][x.id]).forEach(x=>{const same=out.filter(y=>kind(x.label)&&kind(y.label)===kind(x.label)),t=at(x),after=same.find(y=>at(y)>t);
    out.splice(after?out.indexOf(after):same.length?out.indexOf(same.at(-1))+1:out.length,0,x)})}
- else if(scr.endsWith('shabbat')&&!scr.startsWith('lsn:')){out=[...items];
-  for(const g of['eve','am','pm']){const slots=out.map((x,i)=>x.group===g?i:-1).filter(i=>i>=0),sorted=slots.map(i=>out[i]).sort((a,b)=>at(a)-at(b));slots.forEach((i,k)=>out[i]=sorted[k])}}
+ else if(scr.endsWith('shabbat')&&!scr.startsWith('lsn:')){// ליל שבת, אחר כך הבוקר, אחר כך אחר הצהריים ומוצאי שבת
+  const part=x=>x.id==='in'?0:x.id==='out'?2:['eve','am','pm'].indexOf(x.group);
+  out=[...items].sort((a,b)=>part(a)-part(b)||at(a)-at(b))}
  else out=[...items].sort((a,b)=>at(a)-at(b));
  screen=was;return out}
 const list=scr=>order(scr,[...Object.keys(SCREENS[scr]).filter(id=>!gone(scr).includes(id)).map(id=>({id,label:SCREENS[scr][id].label,group:GROUP[id]})),...extra(scr)]);

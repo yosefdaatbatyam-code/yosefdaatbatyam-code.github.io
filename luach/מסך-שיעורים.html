@@ -111,7 +111,7 @@ text{text-anchor:middle;direction:rtl}
 </svg>
 <script src="חגים.js"></script>
 <script>window.NO_ZBTN=true</script>
-<script src="זמנים.js?v=4"></script>
+<script src="זמנים.js?v=5"></script>
 <script>
 // גימטריה לתאריך העברי
 function gem(n){let s='';const v=[[400,'ת'],[300,'ש'],[200,'ר'],[100,'ק'],[90,'צ'],[80,'פ'],[70,'ע'],[60,'ס'],[50,'נ'],[40,'מ'],[30,'ל'],[20,'כ'],[10,'י'],[9,'ט'],[8,'ח'],[7,'ז'],[6,'ו'],[5,'ה'],[4,'ד'],[3,'ג'],[2,'ב'],[1,'א']];
@@ -146,6 +146,10 @@ try{const s=JSON.parse(localStorage.getItem('hahida-shiurim'));if(s&&s.length)SH
   +side(right,1140)+side(left,218)
   +door(first,558,446,568,118,false)
   +`<clipPath id="ph"><path d="${arch(558,576,568,220,18)}"/></clipPath><g clip-path="url(#ph)"><image href="שיעור.jpg" x="558" y="562" width="568" height="320"/></g><path class="frame" d="${arch(558,576,568,220,18)}"/>`;
+ // שם ארוך: הכתב קטן עד שהוא נכנס לתיבה
+ const fit=()=>document.querySelectorAll('#doors .card').forEach(c=>{const max=c.querySelector('path').getBBox().width-30;
+  c.querySelectorAll('text').forEach(e=>{e.style.fontSize='';const l=e.getComputedTextLength();if(l>max)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*max/l+'px'})});
+ fit();document.fonts.ready.then(fit);
 })();
 const $=id=>document.getElementById(id),cards=[...document.querySelectorAll('.card')];
 function tick(){const d=new Date(),q=new URLSearchParams(location.search).get('t');if(q)d.setHours(...q.split(':'));const mins=d.getHours()*60+d.getMinutes();

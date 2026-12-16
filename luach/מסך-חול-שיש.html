@@ -139,7 +139,7 @@ text{text-anchor:middle;direction:rtl}
 <g id="extra"></g>
 <g id="multi"></g>
 </svg>
-<script src="זמנים.js?v=4"></script>
+<script src="זמנים.js?v=5"></script>
 <script src="חגים.js"></script>
 <script>
 // גימטריה לתאריך העברי
@@ -169,7 +169,7 @@ function multi(inArch,have,d,mins){const toMin=t=>{const[a,b]=t.split(':');retur
   rows.forEach(([label,time],k)=>{const y=top+hgt*k,safe=String(label).replace(/&/g,'&amp;').replace(/</g,'&lt;');
    if(k)h+=`<path d="M${cx-170} ${y}H${cx+170}" stroke="#C9A04A" stroke-width="2"/>`;
    h+=n<=2?`<text class="half" data-max="350" x="${cx}" y="${y+hgt*.3}">${safe}</text><text class="time small" style="font-size:${Math.min(70,hgt*.68)}px" x="${cx}" y="${y+hgt*.93}">${time}</text>`
-    :`<text class="half" data-max="200" style="font-size:${Math.min(28,hgt*.55)}px" x="${cx+80}" y="${y+hgt*.66}">${safe}</text><text class="time small" style="font-size:${Math.min(60,hgt*.86)}px" x="${cx-90}" y="${y+hgt*.8}">${time}</text>`})});
+    :`<text class="half" data-max="184" style="font-size:${Math.min(28,hgt*.55)}px" x="${cx+84}" y="${y+hgt*.66}">${safe}</text><text class="time small" style="font-size:${Math.min(60,hgt*.86)}px" x="${cx-100}" y="${y+hgt*.8}">${time}</text>`})});
  const box=$('multi');if(box.dataset.h===h)return;box.dataset.h=h;box.innerHTML=h;
  box.querySelectorAll('[data-max]').forEach(e=>{if(e.getComputedTextLength()>+e.dataset.max){e.setAttribute('textLength',e.dataset.max);e.setAttribute('lengthAdjust','spacingAndGlyphs')}})}
 function tick(){const d=new Date(),q=new URLSearchParams(location.search).get('t');if(q)d.setHours(...q.split(':'));const mins=d.getHours()*60+d.getMinutes();

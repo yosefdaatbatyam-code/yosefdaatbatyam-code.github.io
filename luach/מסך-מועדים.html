@@ -11,12 +11,14 @@
 html,body{height:100%;background:#000;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center}
 main{position:relative;width:min(100vw,calc(100vh*1672/941));aspect-ratio:1672/941;container-type:inline-size;background:url('תורמים-רקע.jpg') center/cover}
-#box{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;padding:7cqw 20cqw;text-align:center;color:#FFF8E6;font-family:'Frank Ruhl Libre',David,serif}
+#box{position:absolute;inset:11.5cqw 0 11cqw;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;padding:0 20cqw;text-align:center;color:#FFF8E6;font-family:'Frank Ruhl Libre',David,serif}
 h1{font-size:5.4cqw;font-weight:900;color:#F5D98C;line-height:1.15}
 .when{font-size:2.2cqw}
 ul{list-style:none;width:100%;margin-top:1cqw}
 li{font-size:var(--f);font-weight:700;line-height:1.45;border-bottom:.1cqw solid rgba(201,160,74,.45);display:flex;justify-content:space-between;gap:2cqw}
 li b{direction:ltr;color:#F5D98C}
+ul.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--r),auto);column-gap:3cqw}
+ul.two li{gap:1cqw;text-align:right}
 li small{font-size:.8em;font-weight:500;color:#F5D98C}
 </style>
 </head>
@@ -24,7 +26,7 @@ li small{font-size:.8em;font-weight:500;color:#F5D98C}
 <main><div id="box"></div></main>
 <script src="מודעות.js"></script>
 <script src="נתונים.js?v=3"></script>
-<script src="זמנים.js?v=4"></script>
+<script src="זמנים.js?v=5"></script>
 <script>
 const L=LUACH,box=document.getElementById('box');
 const kind=new URLSearchParams(location.search).get('s');
@@ -37,7 +39,13 @@ function render(){
  const title=shab?'שיעורי תורה לשבת קודש':!n?'':kind==='moed'?'שיעורי תורה – '+n.m[1]:n.m[1];
  const h=!title?'':`<h1>${title}</h1>${n?`<p class="when">${L.hebText(n.start)}</p>`:''}`+
   (lines.length?`<ul style="--f:${size}cqw">${lines.map(l=>`<li><span>${L.esc(l.label)}${l.by?` <small>· מפי ${L.esc(l.by)}</small>`:''}</span><b>${l.time}</b></li>`).join('')}</ul>`:'');
- if(h!==shown)box.innerHTML=shown=h}
+ if(h!==shown){box.innerHTML=shown=h;fit(lines.length,size)}}
+// רשימה ארוכה: שני טורים, והכתב קטן עד שהכול נכנס למסגרת
+function fit(n,size){const ul=box.querySelector('ul');if(!ul)return;ul.classList.toggle('two',n>8);ul.style.setProperty('--r',Math.ceil(n/2));
+ const tall=()=>box.lastElementChild.getBoundingClientRect().bottom-box.firstElementChild.getBoundingClientRect().top>box.clientHeight;
+ let f=size;ul.style.setProperty('--f',f+'cqw');while(tall()&&f>1){f-=.1;ul.style.setProperty('--f',f+'cqw')}}
+function refit(){shown='';render()}
+document.fonts.ready.then(refit);addEventListener('resize',refit);
 render();setInterval(render,60000);
 </script>
 <script src="עריכת-כיתוב.js"></script>
