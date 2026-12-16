@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<script src="שמש.js"></script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פרשת השבוע וזמני שבת</title>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#2a0d10;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center;font-family:'Frank Ruhl Libre',David,serif}
+#stage{position:relative;width:min(100vw,177.68vh);aspect-ratio:1820/1024;container-type:inline-size;background:url('פרשה/רקע.jpg?v=1') center/100% 100%}
+/* תיקון: מגלה את התמונה הנקייה רק איפה שמשנים כיתוב או לוגו */
+.patch{position:absolute;inset:0;background:url('פרשה/נקי.jpg?v=1') center/100% 100%;display:none}
+.box,.lab{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap;line-height:1.12;font-weight:900}
+.box{color:#4a1014}
+.box>div{max-width:100%}
+.main{font-size:3.7cqw}.sub{font-size:1.6cqw;font-weight:700;color:#7a4a12}
+.time{font-size:3.3cqw;direction:ltr;letter-spacing:.02em}
+.lab{font-size:2.45cqw;color:#4a1014;visibility:hidden}
+.lab.on{visibility:visible}
+.lab.gold{color:#F6DFA0;text-shadow:0 .12cqw .1cqw #3a1205,0 0 .1cqw #7a5418}
+#logo{position:absolute;display:none;object-fit:contain}
+.flame{position:absolute;width:5cqw;height:7cqw;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,120,.55),rgba(255,170,60,.18) 55%,transparent);mix-blend-mode:screen;transform:translate(-50%,-50%);animation:flick 2.3s ease-in-out infinite;pointer-events:none}
+@keyframes flick{0%,100%{opacity:.75;scale:1}30%{opacity:1;scale:1.09}55%{opacity:.6;scale:.95}75%{opacity:.95;scale:1.04}}
+@media(prefers-reduced-motion:reduce){.flame{animation:none}}
+</style>
+</head>
+<body>
+<main id="stage">
+ <i class="flame" style="left:2.3%;top:42.5%"></i><i class="flame" style="left:13.3%;top:42.5%;animation-delay:-.8s"></i><i class="flame" style="left:16.8%;top:46%;animation-delay:-1.5s"></i>
+ <img id="logo" alt="לוגו בית הכנסת">
+</main>
+<script src="מודעות.js"></script>
+<script src="נתונים.js"></script>
+<script>window.NO_ZBTN=true</script>
+<script src="זמנים.js"></script>
+<script src="פרשה/פרשות.js"></script>
+<script>
+const L=LUACH,stage=document.getElementById('stage');
+// מיקומים לפי התמונה המקורית (1536×1024), שהורחבה ב-142 נקודות מכל צד
+const place=(el,[l,t,r,b])=>Object.assign(el.style,{left:(l+142)/18.2+'%',top:t/10.24+'%',width:(r-l)/18.2+'%',height:(b-t)/10.24+'%'});
+const clip=([l,t,r,b])=>`inset(${t/10.24}% ${100-(r+142)/18.2}% ${100-b/10.24}% ${(l+142)/18.2}%)`;
+const make=(cls,box)=>{const d=document.createElement('div');d.className=cls;place(d,box);stage.appendChild(d);return d};
+const patch=box=>{const d=document.createElement('div');d.className='patch';d.style.clipPath=clip(box);stage.insertBefore(d,stage.firstChild);return d};
+// הכיתובים המצוירים בתמונה: [הנוסח, איפה למחוק, איפה לכתוב, צבע, גודל]
+const LABELS=[['בואי כלה שבת מלכתא',[334,196,1202,348],[345,214,1190,316],'gold',5],
+ ['פרשת השבוע',[936,368,1244,418],[935,362,1245,420],'',2.45],['הפטרה',[386,368,560,418],[380,362,566,420],'',2.45],
+ ['זמני שבת',[608,556,946,624],[610,562,940,620],'gold',3],
+ ['כניסת שבת',[1034,686,1250,728],[1000,684,1280,730],'',2],['יציאת שבת',[678,686,890,728],[645,684,925,730],'',2],['רבנו תם',[354,686,516,728],[300,684,570,730],'',2]];
+const labels=LABELS.map(([text,erase,write,color,size])=>{const p=patch(erase),d=make('lab '+color,write);d.textContent=text;d.style.fontSize=size+'cqw';return{text,p,d}});
+const boxes={parasha:[825,430,1357,520],haftara:[233,430,727,520],in:[1000,746,1268,822],out:[651,746,919,822],rt:[308,746,578,822]};
+const el=Object.fromEntries(Object.entries(boxes).map(([k,b])=>[k,make('box',b)]));
+// לוגו: בלי לוגו משלכם נשאר הסמל שמצויר בתמונה
+const logo=document.getElementById('logo'),logoPatch=patch([620,10,916,192]);place(logo,[648,26,888,180]);
+const row=(cls,t)=>t?`<div class="${cls}">${L.esc(t)}</div>`:'';
+function week(now){const night=now.getDay()===6&&now.getHours()*60+now.getMinutes()>SHEMESH.sun(now,false)+72;
+ const d=L.add(now,night?7:(6-now.getDay()+7)%7);d.setHours(12,0,0,0);return{d,night,iso:L.iso(d)}}
+let shown='';
+function draw(){
+ const now=new Date(),w=week(now),p=window.PARASHOT[w.iso],ash=L.read('hahida-haftara','seph')==='ashk';
+ const t=ZMANIM.shabbatTimes(w.night?L.add(now,1):now),custom=L.read('hahida-logo','');
+ const key=[w.iso,ash,t.in,t.out,t.rt,custom.length].join();if(key===shown)return;shown=key;
+ const why=p?p.r.join(' · '):'',many=p&&p.s>1?(p.s===3?'שלושה':'שני')+' ספרי תורה':'';
+ el.parasha.innerHTML=p?row('main',p.n)+row('sub',[many,why].filter(Boolean).join(' · ')):'';
+ const h=p&&(ash&&p.ha||p.h),o=p&&(ash&&p.oa||p.o);
+ el.haftara.innerHTML=p?row('main',o?`„${o}”`:'')+row('sub',h):'';
+ for(const k of['in','out','rt'])el[k].innerHTML=row('time',t[k]);
+ logo.style.display=logoPatch.style.display=custom?'block':'none';if(custom)logo.src=custom;
+ fit()}
+// כיתוב ארוך מוקטן עד שהוא נכנס למשבצת
+function fit(){for(const d of[...Object.values(el),...labels.map(l=>l.d)]){
+ d.style.zoom='';d.querySelectorAll('.main,.sub,.time').forEach(x=>x.style.fontSize='');
+ const items=d.children.length&&!d.classList.contains('lab')?[...d.children]:[d];
+ if(d.classList.contains('lab')){const s=d.dataset.size||(d.dataset.size=d.style.fontSize);d.style.fontSize=s;
+  for(let i=0;i<30&&d.scrollWidth>d.clientWidth+1;i++)d.style.fontSize=parseFloat(d.style.fontSize)*.94+'cqw';continue}
+ for(let i=0;i<40&&(items.some(x=>x.scrollWidth>d.clientWidth)||items.reduce((a,x)=>a+x.offsetHeight,0)>d.clientHeight);i++)
+  items.forEach(x=>x.style.fontSize=parseFloat(getComputedStyle(x).fontSize)*.94+'px')}}
+// כיתוב מצויר מוחלף בכיתוב רגיל רק אם שינו אותו, או במצב עריכה
+function marks(){const map=(JSON.parse(localStorage.getItem('hahida-texts')||'{}'))[window.WORDS?.page]||{};
+ for(const l of labels){const on=window.WORDS?.editing||l.text in map;l.d.classList.toggle('on',on);l.p.style.display=on?'block':'none'}}
+draw();setInterval(draw,5000);
+addEventListener('resize',()=>{shown='';draw()});document.fonts?.ready.then(()=>{shown='';draw()});
+addEventListener('words',()=>setTimeout(()=>{marks();fit()},50));addEventListener('storage',()=>{shown='';draw();marks()});
+addEventListener('load',()=>{marks();fit()});
+</script>
+<script src="עריכת-כיתוב.js"></script>
+</body>
+</html>

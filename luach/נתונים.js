@@ -105,6 +105,7 @@ const BOARD_SCREENS=['chol','shabbat','moed','shiurim','lsnshabbat','lsnmoed','h
 const SCREENS=[
  {id:'chol',name:'תפילות ימות החול',file:'מסך-חול-שיש.html',sec:25,when:'weekday'},
  {id:'shabbat',name:'תפילות שבת',file:'מסך-שבת.html',sec:25,when:'shabbat'},
+ {id:'parasha',name:'פרשת השבוע וזמני שבת',file:'מסך-פרשה.html',sec:20,when:'always'},
  {id:'moed',name:'מועדים',file:'מסך-מועדים.html',sec:25,when:'always',before:7},
  {id:'shiurim',name:'שיעורי תורה',file:'מסך-שיעורים.html',sec:20,when:'weekday'},
  {id:'lsnshabbat',name:'שיעורי תורה לשבת',file:'מסך-מועדים.html?s=shabbat',sec:20,when:'shabbat'},

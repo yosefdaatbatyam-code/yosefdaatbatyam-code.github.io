@@ -135,6 +135,10 @@ window.ZMANIM={
    out.both=[hm(toMin(t.reg)),hm(toMin(t.mt))];out.sefer=sefer(d);
    out.rc=rcWeek(d)?hm(toMin(t.rc)):null;out.active=isRC(d)?2:out.sefer?1:0}
   return out},
+ // זמני שבת הקרובה למסך הפרשה: כניסה ויציאה לפי ההגדרות בניהול, ורבנו תם 72 דקות אחרי השקיעה
+ shabbatTimes(now){const was=screen;screen='shabbat';saved=load();
+  const t=id=>{const c=conf('shabbat',id);return hm(calc(c,dateFor(c,now)))},sat=add(now,now.getDay()===6?0:6-now.getDay());
+  const out={in:t('in'),out:t('out'),rt:hm(Math.round(sun(sat,false,90.833))+72)};screen=was;return out},
  // דקות להדלקת נרות לפני השקיעה, גם ללוחיות של החגים
  candles(){const c=conf('shabbat','in');return c.mode==='rel'&&c.anchor==='shkia'?-c.off:20}};
 

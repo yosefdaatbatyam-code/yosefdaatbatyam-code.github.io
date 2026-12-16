@@ -82,6 +82,7 @@ function screens(){
   <div class="grid">
   ${board?`<label>עיצוב<select data-board="${s.id}">${opt([['','העיצוב הרגיל'],...L.BOARD_SETS],set||'')}</select></label>`:''}
   ${s.id==='halacha'?`<label>עיצוב<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],L.read('hahida-halacha-design',''))}</select></label>`:''}
+  ${s.id==='parasha'?`<label>מנהג ההפטרה<select id="haft">${opt([['seph','ספרדים'],['ashk','אשכנזים']],L.read('hahida-haftara','seph'))}</select></label>`:''}
   <label>${s.id==='hodaot'?'כמה שניות כל מודעה':'כמה שניות על המסך'}<input type="number" min="5" max="600" data-k="sec" value="${s.sec}"></label>
   ${s.id==='moed'?`<label>להתחיל להציג<select data-k="before">${opt([[1,'יום לפני המועד'],[2,'יומיים לפני המועד'],[3,'3 ימים לפני המועד'],[4,'4 ימים לפני המועד'],[5,'5 ימים לפני המועד'],[6,'6 ימים לפני המועד'],[7,'שבוע לפני המועד']],s.before)}</select></label>`:s.id==='shabbat'?'':`<label>מתי להציג<select data-k="when">${opt([['always','תמיד'],['weekday','בימות החול'],['shabbat','לקראת שבת']],s.when)}</select></label>`}
   ${s.when==='shabbat'?`<label>החל מ־<select data-k="from">${opt([[0,'יום ראשון'],[1,'יום שני'],[2,'יום שלישי'],[3,'יום רביעי'],[4,'יום חמישי בבוקר'],['eve','יום חמישי בערב'],[5,'יום שישי']],s.from??'eve')}</select></label>`:''}
@@ -95,11 +96,12 @@ function screens(){
  <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את האפקט</a></div></div>
  <div class="card"><label class="check"><input type="checkbox" id="tick"${L.read('hahida-ticker',false)?' checked':''}> <b>פס רץ בצד המסך, עם זמני היום והלימוד היומי</b></label>
  <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html" target="_blank">לראות את הפס</a></div></div>
- <div class="card"><label>לוגו בית הכנסת (מופיע על הלוחות המעוטרים)<input type="file" id="logofile" accept="image/*"></label>
+ <div class="card"><label>לוגו בית הכנסת (מופיע על הלוחות המעוטרים ועל מסך הפרשה)<input type="file" id="logofile" accept="image/*"></label>
  <div class="row"><img src="${L.esc(L.read('hahida-logo','')||'logo-שקוף.png')}" alt="הלוגו הנוכחי" style="width:80px;height:80px;object-fit:contain">${L.read('hahida-logo','')?'<button type="button" id="logoreset">חזרה ללוגו המקורי</button>':''}</div></div>`;
  const collect=()=>$$('.card[data-id]').map(c=>({id:c.dataset.id,on:c.querySelector('[data-k=on]').checked,sec:Math.max(5,+c.querySelector('[data-k=sec]').value||20),when:c.querySelector('[data-k=when]')?.value??(c.dataset.id==='moed'?'always':'shabbat'),before:+c.querySelector('[data-k=before]')?.value||undefined,from:c.querySelector('[data-k=from]')?.value??L.screens().find(s=>s.id===c.dataset.id).from}));
  // בחירת מקום חדש מזיזה את המסך לשם, והשאר מסתדרים אחריו
  view.onchange=e=>{if(e.target.id==='anim')return save('hahida-anim',e.target.value);
+  if(e.target.id==='haft')return save('hahida-haftara',e.target.value);
   if(e.target.id==='tick')return save('hahida-ticker',e.target.checked);
   if(e.target.id==='hdesign'){save('hahida-halacha-design',e.target.value);return screens()}
   if(e.target.dataset.board){const b=L.read('hahida-boards',{});b[e.target.dataset.board]=e.target.value;save('hahida-boards',b);return screens()}
