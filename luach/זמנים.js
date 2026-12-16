@@ -6,7 +6,7 @@ const sun=(d,rising,zen)=>SHEMESH.sun(d,rising,zen);
 
 // זמני היום שאפשר להיצמד אליהם. שעות זמניות לפי הגר"א (מהנץ עד השקיעה)
 const ANCHORS={
- alot:['עלות השחר (16.1 מעלות)',d=>sun(d,true,106.1)],
+ alot:['עלות השחר',d=>SHEMESH.alot(d)],
  netz:['הנץ החמה',(d,r)=>r],
  shma:['סוף זמן קריאת שמע (גר״א)',(d,r,s)=>r+3*(s-r)/12],
  chatzot:['חצות היום',(d,r,s)=>(r+s)/2],
@@ -14,7 +14,7 @@ const ANCHORS={
  mk:['מנחה קטנה',(d,r,s)=>r+9.5*(s-r)/12],
  plag:['פלג המנחה',(d,r,s)=>r+10.75*(s-r)/12],
  shkia:['שקיעה',(d,r,s)=>s],
- tzeit:['צאת שבת (8.5 מעלות)',d=>sun(d,false,98.5)]};
+ tzeit:['צאת שבת',d=>SHEMESH.tzeit(d)]};
 
 const fx=(label,time)=>({label,mode:'fixed',time,anchor:'shkia',off:0,round:'',week:''});
 const rel=(label,anchor,off,round)=>({label,mode:'rel',time:'',anchor,off,round:round||'',week:''});
@@ -68,7 +68,9 @@ let saved=load();
 // באיזו קשת במסך השבת כל תפילה
 const GROUP={ss:'eve',me:'eve',kb:'eve',sh:'am',th:'am',mn:'pm',ar:'pm',in:'candles',out:'candles'};
 const extra=scr=>(saved[scr]||{})._add||[],gone=scr=>(saved[scr]||{})._del||[];
-const base=(scr,id)=>{if(SCREENS[scr][id])return SCREENS[scr][id];const a=extra(scr).find(x=>x.id===id)||{};
+// דקות הדלקת הנרות נקבעות לפי היישוב, אלא אם שינו אותן בתיבה של כניסת שבת
+const base=(scr,id)=>{if(scr==='shabbat'&&id==='in')return{...SCREENS[scr][id],off:-SHEMESH.method().candles};
+ if(SCREENS[scr][id])return SCREENS[scr][id];const a=extra(scr).find(x=>x.id===id)||{};
  return{...fx(a.label||'',a.time||'12:00'),day:a.group==='eve'?'fri':'sat'}};
 const conf=(scr,id)=>({...base(scr,id),...(saved[scr]||{})[id]});
 const list=scr=>[...Object.keys(SCREENS[scr]).filter(id=>!gone(scr).includes(id)).map(id=>({id,label:SCREENS[scr][id].label,group:GROUP[id]})),...extra(scr)];
@@ -135,10 +137,10 @@ window.ZMANIM={
    out.both=[hm(toMin(t.reg)),hm(toMin(t.mt))];out.sefer=sefer(d);
    out.rc=rcWeek(d)?hm(toMin(t.rc)):null;out.active=isRC(d)?2:out.sefer?1:0}
   return out},
- // זמני שבת הקרובה למסך הפרשה: כניסה ויציאה לפי ההגדרות בניהול, ורבנו תם 72 דקות אחרי השקיעה
+ // זמני שבת הקרובה למסך הפרשה: כניסה ויציאה לפי ההגדרות בניהול, ורבנו תם לפי השיטה שנבחרה
  shabbatTimes(now){const was=screen;screen='shabbat';saved=load();
   const t=id=>{const c=conf('shabbat',id);return hm(calc(c,dateFor(c,now)))},sat=add(now,now.getDay()===6?0:6-now.getDay());
-  const out={in:t('in'),out:t('out'),rt:hm(Math.round(sun(sat,false,90.833))+72)};screen=was;return out},
+  const out={in:t('in'),out:t('out'),rt:hm(Math.round(SHEMESH.rt(sat)))};screen=was;return out},
  // דקות להדלקת נרות לפני השקיעה, גם ללוחיות של החגים
  candles(){const c=conf('shabbat','in');return c.mode==='rel'&&c.anchor==='shkia'?-c.off:20}};
 
@@ -224,7 +226,7 @@ function preview(root=box){
   r.querySelector('.now').textContent=!c.mode||(c.mode==='fixed'&&!c.time)||(c.mode==='rel'&&!c.anchor)?'—':hm(calc(c,dateFor(c,new Date())))})}
 function open(){
  box.innerHTML=`<div class="p"><h2>${screen==='chol'?'זמני התפילות בימות החול':'זמני השבת'}</h2>
- <p>המספר הגדול בכל תיבה הוא השעה שתופיע ${screen==='chol'?'היום':'בשבת הקרובה'}. הזמנים מחושבים לבת ים.</p>
+ <p>המספר הגדול בכל תיבה הוא השעה שתופיע ${screen==='chol'?'היום':'בשבת הקרובה'}. הזמנים מחושבים ל${SHEMESH.place().name}.</p>
  ${list(screen).map(x=>row(x.id,conf(screen,x.id))).join('')}
  <div class="foot"><button class="main" data-a="save">שמור</button><button data-a="close">ביטול</button><button data-a="export">גיבוי לקובץ</button><button data-a="import">טעינה מקובץ</button></div></div>`;
  box.classList.add('open');preview()}
@@ -236,7 +238,7 @@ box.addEventListener('input',()=>preview());
 window.ZMANIM.inline=(el,scr,done)=>{
  const opened=new Set();
  const draw=()=>{screen=scr;saved=load();el.innerHTML=`<div class="p"><h2>${W('זמני תפילות ','שיעורי תורה ')+(scr==='chol'?'ימות החול':scr.endsWith('shabbat')?W('שבת','לשבת'):W('','ל')+window.LUACH.MOADIM.find(m=>m[0]===moedId())[1])}</h2>
-  <p>לוחצים על שורה כדי לשנות אותה. השעה שבשורה היא זו שתופיע ${scr==='chol'?'היום':isMoed()?'במועד':'בשבת הקרובה'}, לפי הזמנים של בת ים.</p>
+  <p>לוחצים על שורה כדי לשנות אותה. השעה שבשורה היא זו שתופיע ${scr==='chol'?'היום':isMoed()?'במועד':'בשבת הקרובה'}, לפי הזמנים של ${SHEMESH.place().name}.</p>
   ${list(scr).map(x=>row(x.id,conf(scr,x.id))).join('')}
   <details class="addp"><summary>+ ${W('הוספת תפילה','הוספת שיעור')}</summary><div class="fix">
    <label class="f">${W('שם התפילה','שם השיעור')}<input data-new="label" maxlength="40"></label>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="שמש.js"></script>
+<script src="שמש.js?v=3"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>זמני הלכה ולימוד יומי – בית כנסת החיד״א</title>
@@ -29,10 +29,10 @@ li b{direction:ltr;font-weight:900;font-size:2.1cqw}
 <body>
 <main>
  <h1>זמני הלכה ולימוד יומי</h1><p class="when" id="when"></p>
- <div class="cols"><section id="s-tm"><h2>זמני היום – בת ים</h2><ul id="tm"></ul></section><section id="s-st"><h2>לימוד יומי</h2><ul id="st"></ul></section><section id="s-hl"><h2>הילולות צדיקים</h2><ul id="hl"></ul></section></div>
+ <div class="cols"><section id="s-tm"><h2>זמני היום – <span id="city"></span></h2><ul id="tm"></ul></section><section id="s-st"><h2>לימוד יומי</h2><ul id="st"></ul></section><section id="s-hl"><h2>הילולות צדיקים</h2><ul id="hl"></ul></section></div>
 </main>
-<script src="נתונים.js"></script>
-<script src="זמני-היום.js"></script>
+<script src="נתונים.js?v=3"></script>
+<script src="זמני-היום.js?v=3"></script>
 <script>
 const rows=list=>list.map(([t,v])=>`<li><span>${t}</span><b>${String(v).replace(/</g,'&lt;')}</b></li>`).join('');
 function render(){
@@ -46,5 +46,6 @@ function fit(){for(const ul of document.querySelectorAll('ul')){const items=[...
 render();document.fonts.ready.then(render);addEventListener('resize',render);addEventListener('storage',render);addEventListener('limud',render);setInterval(render,60000);
 </script>
 <script src="עריכת-כיתוב.js"></script>
+<script>document.getElementById('city').textContent=SHEMESH.place().name</script>
 </body>
 </html>

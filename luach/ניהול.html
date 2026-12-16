@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<script src="שמש.js"></script>
+<script src="שמש.js?v=3"></script>
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ניהול הלוח – בית כנסת החיד״א</title>
@@ -50,9 +50,9 @@ label{display:block;font-weight:700}
 <main id="view"></main>
 <div id="toast" role="status"></div>
 <script src="מודעות.js"></script>
-<script src="נתונים.js"></script>
-<script src="זמנים.js"></script>
-<script src="זמני-היום.js"></script>
+<script src="נתונים.js?v=3"></script>
+<script src="זמנים.js?v=3"></script>
+<script src="זמני-היום.js?v=3"></script>
 <script src="לוח-עברי.js"></script>
 <script src="וואטסאפ.js"></script>
 <script>
@@ -332,12 +332,28 @@ function donors(){
 // ---------- הגדרות וגיבוי ----------
 function settings(){
  const s=L.settings();
- view.innerHTML=`<h2>הגדרות</h2>
+ const pl=L.read('hahida-location',{}),m=SHEMESH.method(),now=new Date();
+ const hm=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+ view.innerHTML=`<h2>המקום והזמנים</h2><p class="help">כל השעות בלוח מחושבות לפי מה שבוחרים כאן. כל שינוי נשמר מיד.</p>
+ <div class="card"><label>היישוב<select id="city">${opt([...SHEMESH.CITIES.map(c=>[c[0],c[0]]).sort((a,b)=>a[0].localeCompare(b[0],'he')),['other','יישוב אחר (לפי נקודות ציון)']],pl.city||SHEMESH.CITIES[0][0])}</select></label>
+ ${pl.city==='other'?`<div class="grid" style="margin-top:10px"><label>שם היישוב<input id="plabel" maxlength="24" value="${L.esc(pl.label||'')}"></label><label>קו רוחב<input id="plat" type="number" step="0.0001" value="${pl.lat??''}"></label><label>קו אורך<input id="plng" type="number" step="0.0001" value="${pl.lng??''}"></label><label>גובה במטרים<input id="pelev" type="number" value="${pl.elev??''}"></label></div>`:''}</div>
+ <div class="card"><div class="grid">${Object.entries(SHEMESH.METHODS).map(([k,[title,list]])=>`<label>${title}<select data-m="${k}">${opt(list,m[k])}</select></label>`).join('')}
+ <label>הדלקת נרות, דקות לפני השקיעה<input id="candles" type="number" min="10" max="60" value="${m.candles}"></label></div>
+ <p class="muted" style="margin-top:10px">היום ב${L.esc(SHEMESH.place().name)}: עלות השחר ${hm(SHEMESH.alot(now))} · הנץ ${hm(SHEMESH.sun(now,true))} · שקיעה ${hm(SHEMESH.sun(now,false))} · צאת שבת ${hm(SHEMESH.tzeit(now))} · רבנו תם ${hm(SHEMESH.rt(now))}</p>
+ <p class="muted">מנהגי הזמנים שונים בין קהילות. כדאי להשוות ללוח שנוהגים לפיו אצלכם.</p></div>
+ <h2>הגדרות</h2>
  <div class="card"><label>אזכרה של מי שנפטר באדר, בשנה מעוברת<select id="adar">${opt([['both','להציג בשני האדרים'],[1,'באדר א׳'],[2,'באדר ב׳']],s.adar)}</select></label></div>
  <div class="card"><label>קוד כניסה לניהול (לא חובה)<input id="pin" type="password" inputmode="numeric" maxlength="8" value="${L.esc(s.pin)}" autocomplete="off"></label><p class="muted">מונע שינוי בטעות. זו לא הגנה מלאה.</p></div>
  <h2>גיבוי</h2><p class="help">הנתונים נשמרים בדפדפן של המכשיר הזה בלבד. כדאי לגבות אחרי כל עדכון.</p>
  <div class="row"><button class="main" data-exp>לשמור גיבוי במחשב</button><button data-imp>לשחזר מגיבוי</button></div>`;
- view.onchange=()=>save('hahida-settings',{adar:$('#adar').value,pin:$('#pin').value.trim()});
+ // כשמשנים יישוב או הדלקת נרות, כניסת שבת חוזרת להיות לפי ההגדרה הכללית
+ const freeIn=()=>{const z=L.read('hahida-zmanim',{});if(z.shabbat?.in){delete z.shabbat.in;L.write('hahida-zmanim',z)}};
+ view.onchange=e=>{const t=e.target,method=()=>L.read('hahida-method',{});
+  if(t.id==='city'){save('hahida-location',{...pl,city:t.value});const x=method();delete x.candles;L.write('hahida-method',x);freeIn();return settings()}
+  if(['plabel','plat','plng','pelev'].includes(t.id)){const v=id=>$('#'+id).value.trim();save('hahida-location',{city:'other',label:v('plabel'),lat:v('plat')&&+v('plat'),lng:v('plng')&&+v('plng'),elev:+v('pelev')||0});return settings()}
+  if(t.dataset.m){save('hahida-method',{...method(),[t.dataset.m]:t.value});return settings()}
+  if(t.id==='candles'){save('hahida-method',{...method(),candles:+t.value||undefined});freeIn();return settings()}
+  save('hahida-settings',{adar:$('#adar').value,pin:$('#pin').value.trim()})};
  view.onclick=e=>{const t=e.target;
   if(t.hasAttribute('data-exp')){const data={};for(const k of Object.keys(localStorage))if(k.startsWith('hahida-'))data[k]=localStorage.getItem(k);
    download(`גיבוי-הלוח-${L.hebText(new Date()).replace(/["״׳']/g,'').replace(/ /g,'-')}.json`,JSON.stringify(data,null,1),'application/json')}
@@ -374,7 +390,7 @@ function halacha(){
   if(t.dataset.del!==undefined&&await ask('להסיר את '+p.custom[t.dataset.del].name+'?')){p.custom.splice(+t.dataset.del,1);store(p);halacha()}};
 }
 
-const TABS=[['מסכי הלוח',screens],['זמני תפילות',prayers],['שיעורים',lessons],['זמני היום ולימוד',halacha],['אזכרות',memorial],['מודעות',messages],['תורמים',donors],['וואטסאפ',whatsapp],['גיבוי והגדרות',settings]];
+const TABS=[['מסכי הלוח',screens],['זמני תפילות',prayers],['שיעורים',lessons],['זמני היום ולימוד',halacha],['אזכרות',memorial],['מודעות',messages],['תורמים',donors],['וואטסאפ',whatsapp],['מקום והגדרות',settings]];
 document.getElementById('today').textContent=L.hebText(L.halachicDay(new Date()));
 function go(i){view.oninput=view.onclick=view.onchange=null;showDue();scrollTo(0,0);tabsEl.innerHTML=TABS.map((t,n)=>`<button data-tab="${n}" aria-current="${n===i}">${t[0]}</button>`).join('');TABS[i][1]();document.body.style.setProperty('--nav',tabsEl.offsetHeight+'px')}
 tabsEl.onclick=e=>{if(e.target.dataset.tab)go(+e.target.dataset.tab)};

@@ -23,7 +23,7 @@ const SAGES=[
 // מה להציג: נשמר רק מה ששונה מברירת המחדל
 const SHOW='hahida-zmanim-show';
 const prefs=()=>{let p={};try{p=JSON.parse(localStorage.getItem(SHOW))||{}}catch{}return{set:p.set||{},custom:p.custom||[]}};
-const BASIC=new Set(['עלות השחר','משיכיר בין תכלת ללבן','הנץ החמה','סוף זמן קריאת שמע (מג״א)','סוף זמן קריאת שמע (גר״א)','סוף זמן תפילה (גר״א)','חצות היום','מנחה גדולה','מנחה קטנה','פלג המנחה','שקיעה','צאת שבת (8.5 מעלות)','דף היומי בבלי','דף היומי ירושלמי','משנה יומית','רמב״ם יומי – פרק אחד','רמב״ם יומי – שלושה פרקים']);
+const BASIC=new Set(['עלות השחר','משיכיר בין תכלת ללבן','הנץ החמה','סוף זמן קריאת שמע (מג״א)','סוף זמן קריאת שמע (גר״א)','סוף זמן תפילה (גר״א)','חצות היום','מנחה גדולה','מנחה קטנה','פלג המנחה','שקיעה','צאת שבת','דף היומי בבלי','דף היומי ירושלמי','משנה יומית','רמב״ם יומי – פרק אחד','רמב״ם יומי – שלושה פרקים']);
 const shown=key=>{const v=prefs().set[key];return v!==undefined?v:key.startsWith('הילולה:')||BASIC.has(key)};
 const sages=()=>[...SAGES,...prefs().custom].map(s=>({...s,key:'הילולה:'+s.name}));
 // הילולות היום וששת הימים הבאים
@@ -34,12 +34,12 @@ function hillulot(now=new Date()){
 
 function allTimes(d=new Date()){
  const s=(rising,zen)=>SHEMESH.sun(d,rising,zen);
- const netz=s(true),shkia=s(false),alot=s(true,106.1),night=s(false,106.1),h=(shkia-netz)/12,hm72=(night-alot)/12;
+ const netz=s(true),shkia=s(false),alot=SHEMESH.alot(d),night=SHEMESH.night(d),h=(shkia-netz)/12,hm72=(night-alot)/12;
  return[['עלות השחר',alot],['משיכיר בין תכלת ללבן',s(true,101)],['הנץ החמה',netz],
   ['סוף זמן קריאת שמע (מג״א)',alot+3*hm72],['סוף זמן קריאת שמע (גר״א)',netz+3*h],['סוף זמן תפילה (גר״א)',netz+4*h],
   ['חצות היום',(netz+shkia)/2],['מנחה גדולה',(netz+shkia)/2+Math.max(30,h/2)],['מנחה קטנה',netz+9.5*h],
-  ['פלג המנחה',netz+10.75*h],['שקיעה',shkia],['צאת שבת (8.5 מעלות)',s(false,98.5)],
-  ['סוף זמן תפילה (מג״א)',alot+4*hm72],['צאת הכוכבים לרבנו תם (72 דקות)',shkia+72],['חצות הלילה',(netz+shkia)/2+720]].map(([t,m])=>[t,hm(m)])}
+  ['פלג המנחה',netz+10.75*h],['שקיעה',shkia],['צאת שבת',SHEMESH.tzeit(d)],
+  ['סוף זמן תפילה (מג״א)',alot+4*hm72],['צאת הכוכבים לרבנו תם (72 דקות)',SHEMESH.rt(d)],['חצות הלילה',(netz+shkia)/2+720]].map(([t,m])=>[t,hm(m)])}
 const times=d=>allTimes(d).filter(([t])=>shown(t));
 
 // הלימוד היומי מגיע מספריא (חינם, נשלח רק התאריך) ונשמר, כדי לעבוד גם כשאין אינטרנט
