@@ -73,7 +73,19 @@ const base=(scr,id)=>{if(scr==='shabbat'&&id==='in')return{...SCREENS[scr][id],o
  if(SCREENS[scr][id])return SCREENS[scr][id];const a=extra(scr).find(x=>x.id===id)||{};
  return{...fx(a.label||'',a.time||'12:00'),day:a.group==='eve'?'fri':'sat'}};
 const conf=(scr,id)=>({...base(scr,id),...(saved[scr]||{})[id]});
-const list=scr=>[...Object.keys(SCREENS[scr]).filter(id=>!gone(scr).includes(id)).map(id=>({id,label:SCREENS[scr][id].label,group:GROUP[id]})),...extra(scr)];
+// איזו תפילה זו לפי השם: מנחה גדולה שייכת למנחה
+const kind=l=>/שחרית/.test(l)?'sh':/מנחה/.test(l)?'mi':/ערבית|מעריב/.test(l)?'ar':'';
+// סדר ההצגה: לפי השעה. בשבת בתוך כל חלק. במועדים (שנמשכים כמה ימים) רק תפילה שנוספה זזה, ליד התפילה מאותו סוג
+function order(scr,items){const was=screen;screen=scr;
+ const now=new Date(),at=x=>{const c=conf(scr,x.id);return c.mode==='fixed'&&!c.time?1e4:calc(c,dateFor(c,now))};let out;
+ if(scr.includes('moed:')){out=items.filter(x=>SCREENS[scr][x.id]);
+  items.filter(x=>!SCREENS[scr][x.id]).forEach(x=>{const same=out.filter(y=>kind(x.label)&&kind(y.label)===kind(x.label)),t=at(x),after=same.find(y=>at(y)>t);
+   out.splice(after?out.indexOf(after):same.length?out.indexOf(same.at(-1))+1:out.length,0,x)})}
+ else if(scr.endsWith('shabbat')&&!scr.startsWith('lsn:')){out=[...items];
+  for(const g of['eve','am','pm']){const slots=out.map((x,i)=>x.group===g?i:-1).filter(i=>i>=0),sorted=slots.map(i=>out[i]).sort((a,b)=>at(a)-at(b));slots.forEach((i,k)=>out[i]=sorted[k])}}
+ else out=[...items].sort((a,b)=>at(a)-at(b));
+ screen=was;return out}
+const list=scr=>order(scr,[...Object.keys(SCREENS[scr]).filter(id=>!gone(scr).includes(id)).map(id=>({id,label:SCREENS[scr][id].label,group:GROUP[id]})),...extra(scr)]);
 
 const hm=m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -121,7 +133,7 @@ function dateFor(c,now){
  return c.day==='sat'?add(fri,1):fri}
 
 window.ZMANIM={
- list,
+ list,kind,
  // שעה של שיעור בימות החול: [יום, מספר יום, נושא, פירוט, טקסט, הגדרת זמן]
  lessonTime(s){const c=s[5];if(!c||c.mode==='text')return s[4]||'';
   if(c.mode==='fixed')return c.time||'';
