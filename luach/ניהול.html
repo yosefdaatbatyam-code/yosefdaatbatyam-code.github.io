@@ -12,12 +12,19 @@ body{background:#FAF6EC;color:#14203A;font:17px/1.5 'Assistant','Segoe UI',Arial
 header{background:#14203A;color:#F9E6A8;border-bottom:4px solid #C9A04A;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 h1{font:900 26px 'Frank Ruhl Libre',David,serif}
 header a{color:#14203A;background:#F9E6A8;border-radius:10px;padding:8px 18px;font-weight:700;text-decoration:none}
-nav{display:flex;flex-wrap:wrap;gap:8px;max-width:860px;margin:16px auto 0;padding:0 14px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;position:sticky;top:0;z-index:10;background:#FAF6EC;padding:12px 14px;border-bottom:1px solid #e0d2a8}
+@media(max-width:600px){nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}nav button{flex:none}}
+button:hover,.btn:hover{box-shadow:0 0 0 3px #e9d9a8}:focus-visible{outline:3px solid #C9A04A;outline-offset:2px}
+button[data-del],button[data-cdel]{color:#9B2C2C;border-color:#d9a9a9}
+h3{font:900 21px 'Frank Ruhl Libre',David,serif}
+.scr .row,.scr .grid{margin-bottom:10px}.scr.off .acts,.scr.off .grid,.scr.off iframe{opacity:.45}.scr iframe{width:100%;max-width:360px;aspect-ratio:16/9;border:2px solid #C9A04A;border-radius:10px;display:block}
+@media(max-width:600px){.scr .grid{grid-template-columns:1fr 1fr}.scr .grid label{font-size:16px}}
+.onoff{background:#F6EFDC;border-radius:10px;padding:6px 12px;cursor:pointer}
 main{max-width:860px;margin:0 auto;padding:14px 14px 60px}
 h2{font:900 24px 'Frank Ruhl Libre',David,serif;margin:6px 0 4px}
 p.help{margin-bottom:12px;color:#4a5068}
 button,.btn{font:700 16px 'Assistant',Arial,sans-serif;border:2px solid #14203A;background:#fff;color:#14203A;border-radius:10px;padding:8px 16px;cursor:pointer;min-height:44px;text-decoration:none;display:inline-flex;align-items:center}
-button.main,nav button[aria-current=true]{background:#14203A;color:#F9E6A8}
+button.main,.btn.main,nav button[aria-current=true]{background:#14203A;color:#F9E6A8}
 button.small{min-height:36px;padding:4px 12px}
 input,select,textarea{font:inherit;border:1px solid #b9a26a;border-radius:10px;padding:8px 10px;background:#fff;color:#14203A;width:100%;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#14203A}
@@ -31,13 +38,13 @@ label{display:block;font-weight:700}
 #toast{position:fixed;bottom:16px;inset-inline-start:16px;background:#14203A;color:#F9E6A8;border-radius:10px;padding:10px 18px;font-weight:700;display:none;z-index:40}
 #due:not(:empty){max-width:860px;margin:12px auto 0;padding:0 14px}
 .due{border:2px solid #9B2C2C}
-.jump{position:sticky;top:0;z-index:5;background:#FAF6EC;padding:8px 0;margin-bottom:6px}
-#z-chol,#z-shabbat,#z-moed{scroll-margin-top:64px;margin-bottom:12px}
+.jump{position:sticky;top:var(--nav,0px);z-index:5;background:#FAF6EC;padding:8px 0;margin-bottom:6px}
+#z-chol,#z-shabbat,#z-moed{scroll-margin-top:140px;margin-bottom:12px}
 #lock{max-width:360px;margin:60px auto;text-align:center}
 </style>
 </head>
 <body>
-<header><h1>ניהול הלוח</h1><b id="today"></b><a href="לוח.html">איך נראה הלוח בזמן אמת</a></header>
+<header><h1>ניהול הלוח</h1><b id="today"></b><a href="לוח.html">לפתוח את הלוח</a></header>
 <nav id="tabs"></nav>
 <div id="due"></div>
 <main id="view"></main>
@@ -63,26 +70,33 @@ const pickFile=(accept,fn)=>{const f=document.createElement('input');f.type='fil
 // כמה זמן לוקחות כל המודעות יחד
 const adsTotal=sec=>{const n=L.activeMessages(new Date()).length;return n===1?`כרגע מודעה אחת, ${sec} שניות`:`כרגע ${n} מודעות × ${sec} שניות = ${n*sec} שניות בסך הכל`};
 const moedNote=now=>{const n=L.nextMoed(now);if(!n)return'';
- return`המועד הקרוב: ${n.m[1]}${n.in?', בעוד '+n.in+' ימים':''}${L.moedTimes(n.m[0]).length?'':'. חסרים לו זמנים (תפילות > מועדים)'}`};
+ return`המועד הקרוב: ${n.m[1]}${n.in?', בעוד '+n.in+' ימים':''}${L.moedTimes(n.m[0]).length?'':'. חסרים לו זמנים (בלשונית „זמני תפילות”, למטה בחלק „מועדים”)'}`};
 const ORDER=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי','אחד עשר'];
 function screens(){
  const list=L.screens(),now=new Date();
- view.innerHTML=`<h2>הגדרות תצוגת המסכים</h2><p class="help">כאן בוחרים כמה זמן יוצג כל מסך, באיזה ימים יוצג כל מסך, ומה יהיה המקום של כל מסך בלולאה.</p>
- <div class="card"><label>הנפשה במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>
- <div class="row"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את ההנפשה</a></div></div>
- <div class="card"><label class="check"><input type="checkbox" id="tick"${L.read('hahida-ticker',false)?' checked':''}> <b>פס רץ בצד כל המסכים: זמני היום והלימוד היומי</b></label><p class="muted">מסמנים כאן, ואז לוחצים "לראות את הפס" (או "לצפייה" ליד כל מסך).</p><div class="row"><a class="btn small" href="לוח.html" target="_blank">לראות את הפס</a></div></div>
- <div class="card"><label>לוגו בית הכנסת ללוחות המעוטרים<input type="file" id="logofile" accept="image/*"></label>
- <div class="row"><img src="${L.esc(L.read('hahida-logo','')||'logo-שקוף.png')}" alt="הלוגו הנוכחי" style="width:80px;height:80px;object-fit:contain">${L.read('hahida-logo','')?'<button type="button" id="logoreset">חזרה ללוגו המקורי</button>':''}</div></div>`+
- list.map((s,i)=>`<div class="card" data-id="${s.id}"><div class="row">
-  <label class="check grow"><input type="checkbox" data-k="on"${s.on?' checked':''}> <b>תצוגת מסך ${s.name}</b></label>
-  <select data-pos="${i}" aria-label="המקום של ${s.name} בלולאה" style="width:auto">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]+' בלולאה']),i)}</select>
-  <a class="btn small" href="לוח.html?only=${s.id}" target="_blank">לצפייה</a> <a class="btn" href="${s.file}${s.file.includes('?')?'&':'?'}words=1">לשנות כיתוב</a></div>
-  ${L.BOARD_SCREENS.includes(s.id)?`<div class="row"><label class="grow">עיצוב הלוח<select data-board="${s.id}">${opt([['','העיצוב הקיים'],...L.BOARD_SETS],L.read('hahida-boards',{})[s.id]||'')}</select></label>${L.read('hahida-boards',{})[s.id]?`<iframe src="${L.read('hahida-boards',{})[s.id]==='e'?'מסך-לוח.html':'מסך-לוח-קולאז.html'}?s=${s.id}&b=${L.read('hahida-boards',{})[s.id]}" title="תצוגה מקדימה של הלוח" style="width:192px;height:108px;border:0;border-radius:8px"></iframe>`:''}</div>`:''}
-  ${s.id==='halacha'?`<label>עיצוב הלוח<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],L.read('hahida-halacha-design',''))}</select></label>`:''}
-  <div class="grid"><label>${s.id==='hodaot'?'שניות לכל מודעה':'שניות על המסך'}<input type="number" min="5" max="600" data-k="sec" value="${s.sec}"></label>
-  ${s.id==='moed'?`<label>להציג החל מ־<select data-k="before">${opt([[1,'יום לפני המועד'],[2,'יומיים לפני המועד'],[3,'3 ימים לפני המועד'],[4,'4 ימים לפני המועד'],[5,'5 ימים לפני המועד'],[6,'6 ימים לפני המועד'],[7,'שבוע לפני המועד']],s.before)}</select></label>`:s.id==='shabbat'?'':`<label>מתי<select data-k="when">${opt([['always','תמיד'],['weekday','ימות החול'],['shabbat','לקראת שבת']],s.when)}</select></label>`}
-  ${s.when==='shabbat'?`<label>להציג את זמני תפילות שבת החל מ־<select data-k="from">${opt([[0,'יום ראשון'],[1,'יום שני'],[2,'יום שלישי'],[3,'יום רביעי'],[4,'יום חמישי בבוקר'],['eve','יום חמישי בערב'],[5,'יום שישי']],s.from??'eve')}</select></label>`:''}
-  <span class="muted">${s.id==='moed'?moedNote(now):!L.hasContent(s.id,now)?'אין בו כרגע תוכן':s.id==='hodaot'?adsTotal(s.sec):''}</span></div></div>`).join('');
+ const boards=L.read('hahida-boards',{});
+ const card=(s,i)=>{const set=boards[s.id],board=L.BOARD_SCREENS.includes(s.id);
+  return`<div class="card scr${s.on?'':' off'}" data-id="${s.id}">
+  <div class="row"><h3 class="grow">${s.name}</h3><label class="check onoff"><input type="checkbox" data-k="on"${s.on?' checked':''}> מוצג על הלוח</label></div>
+  <div class="row acts"><a class="btn main" href="${s.file}${s.file.includes('?')?'&':'?'}words=1">לשנות את הכתוב</a><a class="btn" href="לוח.html?only=${s.id}" target="_blank">לראות את המסך</a></div>
+  <div class="grid">
+  ${board?`<label>עיצוב<select data-board="${s.id}">${opt([['','העיצוב הרגיל'],...L.BOARD_SETS],set||'')}</select></label>`:''}
+  ${s.id==='halacha'?`<label>עיצוב<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],L.read('hahida-halacha-design',''))}</select></label>`:''}
+  <label>${s.id==='hodaot'?'כמה שניות כל מודעה':'כמה שניות על המסך'}<input type="number" min="5" max="600" data-k="sec" value="${s.sec}"></label>
+  ${s.id==='moed'?`<label>להתחיל להציג<select data-k="before">${opt([[1,'יום לפני המועד'],[2,'יומיים לפני המועד'],[3,'3 ימים לפני המועד'],[4,'4 ימים לפני המועד'],[5,'5 ימים לפני המועד'],[6,'6 ימים לפני המועד'],[7,'שבוע לפני המועד']],s.before)}</select></label>`:s.id==='shabbat'?'':`<label>מתי להציג<select data-k="when">${opt([['always','תמיד'],['weekday','בימות החול'],['shabbat','לקראת שבת']],s.when)}</select></label>`}
+  ${s.when==='shabbat'?`<label>החל מ־<select data-k="from">${opt([[0,'יום ראשון'],[1,'יום שני'],[2,'יום שלישי'],[3,'יום רביעי'],[4,'יום חמישי בבוקר'],['eve','יום חמישי בערב'],[5,'יום שישי']],s.from??'eve')}</select></label>`:''}
+  <label>מתי בתור<select data-pos="${i}">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]]),i)}</select></label></div>
+  <p class="muted">${s.id==='moed'?moedNote(now):!L.hasContent(s.id,now)?'אין בו כרגע תוכן, ולכן הוא לא יופיע':s.id==='hodaot'?adsTotal(s.sec):''}</p>
+  ${board&&set?`<iframe src="${set==='e'?'מסך-לוח.html':'מסך-לוח-קולאז.html'}?s=${s.id}&b=${set}" title="כך נראה המסך" loading="lazy"></iframe>`:''}</div>`};
+ view.innerHTML=`<h2>מסכי הלוח</h2><p class="help">המסכים מתחלפים על הלוח לפי הסדר שכאן. בכל מסך אפשר לשנות את הכתוב, לבחור עיצוב ולקבוע מתי הוא יוצג. כל שינוי נשמר מיד.</p>
+ ${list.map(card).join('')}
+ <h2>הגדרות לכל המסכים</h2>
+ <div class="card"><label>אפקט במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>
+ <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את האפקט</a></div></div>
+ <div class="card"><label class="check"><input type="checkbox" id="tick"${L.read('hahida-ticker',false)?' checked':''}> <b>פס רץ בצד המסך, עם זמני היום והלימוד היומי</b></label>
+ <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html" target="_blank">לראות את הפס</a></div></div>
+ <div class="card"><label>לוגו בית הכנסת (מופיע על הלוחות המעוטרים)<input type="file" id="logofile" accept="image/*"></label>
+ <div class="row"><img src="${L.esc(L.read('hahida-logo','')||'logo-שקוף.png')}" alt="הלוגו הנוכחי" style="width:80px;height:80px;object-fit:contain">${L.read('hahida-logo','')?'<button type="button" id="logoreset">חזרה ללוגו המקורי</button>':''}</div></div>`;
  const collect=()=>$$('.card[data-id]').map(c=>({id:c.dataset.id,on:c.querySelector('[data-k=on]').checked,sec:Math.max(5,+c.querySelector('[data-k=sec]').value||20),when:c.querySelector('[data-k=when]')?.value??(c.dataset.id==='moed'?'always':'shabbat'),before:+c.querySelector('[data-k=before]')?.value||undefined,from:c.querySelector('[data-k=from]')?.value??L.screens().find(s=>s.id===c.dataset.id).from}));
  // בחירת מקום חדש מזיזה את המסך לשם, והשאר מסתדרים אחריו
  view.onchange=e=>{if(e.target.id==='anim')return save('hahida-anim',e.target.value);
@@ -96,14 +110,14 @@ function screens(){
    img.onerror=()=>alert('לא הצלחתי לפתוח את התמונה.');img.src=URL.createObjectURL(f);return}
   const a=collect(),from=e.target.dataset.pos;
   // שינוי ב"מתי" מוסיף או מסתיר את בחירת יום ההתחלה
-  if(from===undefined){save('hahida-screens',a);if(['when','sec','before'].includes(e.target.dataset.k))screens();return}
+  if(from===undefined){save('hahida-screens',a);if(['when','sec','before','on'].includes(e.target.dataset.k))screens();return}
   a.splice(+e.target.value,0,a.splice(+from,1)[0]);save('hahida-screens',a);screens()};
  view.onclick=e=>{if(e.target.id==='logoreset'){save('hahida-logo','');screens()}}}
 
 // ---------- תפילות ----------
 function prayers(){
- view.innerHTML=`<h2>זמני התפילות</h2><p class="help">לכל תפילה: שעה קבועה, או כמה דקות לפני או אחרי זמן מזמני היום. לוחצים "שמירה" בתוך התיבה של התפילה.</p>
- <div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button class="main" data-go="${k}">${t}</button>`).join('')}</div>
+ view.innerHTML=`<h2>זמני התפילות</h2><p class="help">לוחצים על תפילה כדי לשנות אותה, ובסוף לוחצים „שמירה”. אפשר לקבוע שעה קבועה, או כמה דקות לפני או אחרי זמן ביום.</p>
+ <div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
  <div id="z-chol"></div><div id="z-shabbat"></div>
  <div id="z-moed"><div class="card"><label>איזה מועד<select id="mpick">${moedOpts()}</select></label></div><div id="z-moedbox"></div></div>`;
  const pick=()=>ZMANIM.inline($('#z-moedbox'),'moed:'+$('#mpick').value,toast);pick();$('#mpick').onchange=pick;
@@ -118,7 +132,7 @@ function moedOpts(){const next=L.nextMoed(new Date())?.m[0],at=Math.max(0,L.MOAD
 const DEF_SHIURIM=[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספר ירמיה','אחרי ערבית'],['יום שלישי',2,'הלכות שבת','לפי סדר מלאכות שבת','אחרי ערבית'],['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית']];
 function lessons(){
  const list=L.read('hahida-shiurim',DEF_SHIURIM);
- view.innerHTML=`<div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button class="main" data-go="${k}">${t}</button>`).join('')}</div>
+ view.innerHTML=`<div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
  <div id="l-chol"><h2>שיעורי תורה בימות החול</h2><p class="help">עד 5 שיעורים. בוחרים איזה לוח יוצג, והשיעורים זהים בכולם.</p>
  <div class="card"><label>איזה לוח להציג<select id="design">${opt(L.SHIUR_BOARDS.map(b=>[b[0],b[1]]),L.read('hahida-shiurim-design','columns'))}</select></label>
  <div class="row"><a class="btn small" id="see" target="_blank">לראות את הלוח</a></div></div>`+
@@ -127,7 +141,7 @@ function lessons(){
   <label>נושא<input data-k="topic" maxlength="24" value="${L.esc(s[2])}"></label>
   <label>פירוט<input data-k="detail" maxlength="34" value="${L.esc(s[3])}"></label>
   <label>מפי<input data-k="by" maxlength="30" placeholder="רב בית הכנסת" value="${L.esc(s[6]||'')}"></label>
-  <label>סוג קביעת זמן<select data-k="mode">${opt([['text','מילים (למשל: אחרי ערבית)'],['fixed','שעה קבועה'],['rel','לפי זמני היום']],s[5]?.mode||'text')}</select></label>
+  <label>איך נקבעת השעה<select data-k="mode">${opt([['text','מילים (למשל: אחרי ערבית)'],['fixed','שעה קבועה'],['rel','לפי זמני היום']],s[5]?.mode||'text')}</select></label>
   <label data-m="text">מתי<input data-k="time" maxlength="18" value="${s[5]&&s[5].mode!=='text'?'':L.esc(s[4])}"></label>
   <label data-m="fixed">שעה<input type="time" data-k="clock" value="${s[5]?.time||''}"></label>
   <label data-m="rel">כמה דקות<input type="number" min="0" max="300" data-k="min" value="${s[5]?.mode==='rel'?Math.abs(s[5].off):''}"></label>
@@ -320,7 +334,7 @@ function settings(){
  <div class="card"><label>אזכרה של מי שנפטר באדר, בשנה מעוברת<select id="adar">${opt([['both','להציג בשני האדרים'],[1,'באדר א׳'],[2,'באדר ב׳']],s.adar)}</select></label></div>
  <div class="card"><label>קוד כניסה לניהול (לא חובה)<input id="pin" type="password" inputmode="numeric" maxlength="8" value="${L.esc(s.pin)}" autocomplete="off"></label><p class="muted">מונע שינוי בטעות. זו לא הגנה מלאה.</p></div>
  <h2>גיבוי</h2><p class="help">הנתונים נשמרים בדפדפן של המכשיר הזה בלבד. כדאי לגבות אחרי כל עדכון.</p>
- <div class="row"><button class="main" data-exp>גיבוי הכל לקובץ</button><button data-imp>טעינה מגיבוי</button></div>`;
+ <div class="row"><button class="main" data-exp>לשמור גיבוי במחשב</button><button data-imp>לשחזר מגיבוי</button></div>`;
  view.onchange=()=>save('hahida-settings',{adar:$('#adar').value,pin:$('#pin').value.trim()});
  view.onclick=e=>{const t=e.target;
   if(t.hasAttribute('data-exp')){const data={};for(const k of Object.keys(localStorage))if(k.startsWith('hahida-'))data[k]=localStorage.getItem(k);
@@ -358,9 +372,9 @@ function halacha(){
   if(t.dataset.del!==undefined&&await ask('להסיר את '+p.custom[t.dataset.del].name+'?')){p.custom.splice(+t.dataset.del,1);store(p);halacha()}};
 }
 
-const TABS=[['הגדרות תצוגת המסכים',screens],['תפילות',prayers],['שיעורים',lessons],['זמני הלכה',halacha],['אזכרות והנצחה',memorial],['מודעות',messages],['תורמים',donors],['וואטסאפ',whatsapp],['הגדרות וגיבוי',settings]];
+const TABS=[['מסכי הלוח',screens],['זמני תפילות',prayers],['שיעורים',lessons],['זמני היום ולימוד',halacha],['אזכרות',memorial],['מודעות',messages],['תורמים',donors],['וואטסאפ',whatsapp],['גיבוי והגדרות',settings]];
 document.getElementById('today').textContent=L.hebText(L.halachicDay(new Date()));
-function go(i){view.oninput=view.onclick=view.onchange=null;showDue();tabsEl.innerHTML=TABS.map((t,n)=>`<button data-tab="${n}" aria-current="${n===i}">${t[0]}</button>`).join('');TABS[i][1]()}
+function go(i){view.oninput=view.onclick=view.onchange=null;showDue();scrollTo(0,0);tabsEl.innerHTML=TABS.map((t,n)=>`<button data-tab="${n}" aria-current="${n===i}">${t[0]}</button>`).join('');TABS[i][1]();document.body.style.setProperty('--nav',tabsEl.offsetHeight+'px')}
 tabsEl.onclick=e=>{if(e.target.dataset.tab)go(+e.target.dataset.tab)};
 if(L.settings().pin){
  view.innerHTML='<form id="lock" class="card"><label>קוד כניסה<input type="password" inputmode="numeric" id="code" autocomplete="off"></label><button class="main" style="margin-top:10px">כניסה</button></form>';

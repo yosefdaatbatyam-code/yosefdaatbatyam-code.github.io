@@ -195,14 +195,14 @@ if(window.WORDS&&WORDS.editing){
  document.body.classList.add('editing');
  const box=document.createElement('div');box.id='editor';box.dataset.noedit='';document.body.appendChild(box);
  const store=o=>{const a=L.read('hahida-board-edit',{});a[boardKey]=o;L.write('hahida-board-edit',a);shown='';render();draw()};
- const draw=()=>{const o=mine();box.innerHTML=`<label>כותרת (גם שם החג)<input data-k="title" value="${e(o.title)}" placeholder="כמו במקור"></label>
-  <label>שורה מתחת לכותרת<input data-k="sub" value="${e(o.sub)}"></label>
-  <label>כמה עמודות<select data-k="cols">${['','1','2','3','4'].map(v=>`<option value="${v}"${v===String(o.cols)?' selected':''}>${v||'אוטומטי'}</option>`).join('')}</select></label>
-  <label>כותרת ביניים (חלוקה)<input id="htext" placeholder="למשל: יום ראשון"></label>
-  <label>לפני איזו שורה<select id="hbefore">${(window.rowNames||[]).map(n=>`<option>${e(n)}</option>`).join('')}</select></label>
-  <button id="hadd">להוסיף כותרת ביניים</button>
+ const draw=()=>{const o=mine();box.innerHTML=`<label>הכותרת שלמעלה<input data-k="title" value="${e(o.title)}" placeholder="ריק = הכותרת המקורית"></label>
+  <label>שורה נוספת מתחתיה<input data-k="sub" value="${e(o.sub)}"></label>
+  <label>בכמה עמודות להציג<select data-k="cols">${['','1','2','3','4'].map(v=>`<option value="${v}"${v===String(o.cols)?' selected':''}>${v||'אוטומטי'}</option>`).join('')}</select></label>
+  <label>כותרת בתוך רשימת הזמנים<input id="htext" placeholder="למשל: יום ראשון"></label>
+  <label>מעל איזו שורה<select id="hbefore">${(window.rowNames||[]).map(n=>`<option>${e(n)}</option>`).join('')}</select></label>
+  <button id="hadd">להוסיף את הכותרת</button>
   ${o.heads.map((h,i)=>`<p>${e(h.text)} – לפני ${e(h.before)} <button data-del="${i}">הסרה</button></p>`).join('')}
-  <p style="margin-top:14px">את שמות התפילות משנים בלחיצה עליהם בלוח. שעות משנים בניהול.</p>`};
+  <p style="margin-top:14px">הכל נשמר מיד. שמות תפילות משנים בלחיצה עליהם בלוח, ושעות משנים בניהול.</p>`};
  box.onchange=ev=>{const k=ev.target.dataset.k;if(k)store({...mine(),[k]:ev.target.value})};
  box.onclick=ev=>{const o=mine(),t=ev.target;
   if(t.id==='hadd'){const text=box.querySelector('#htext').value.trim(),before=box.querySelector('#hbefore').value;if(text&&before)store({...o,heads:[...o.heads,{text,before}]})}

@@ -157,6 +157,7 @@ css.textContent=`#zBtn{position:fixed;left:16px;bottom:16px;z-index:20;font:700 
 :is(#zBox,.zin) select,:is(#zBox,.zin) input,:is(#zBox,.zin) button{font:inherit;font-size:16px;padding:7px 9px;border:1px solid #b9a26a;border-radius:8px;background:#fff;color:#24190a;max-width:100%}
 :is(#zBox,.zin) .f select,:is(#zBox,.zin) .f input{width:100%;min-height:42px}:is(#zBox,.zin) .mode select{width:auto;min-width:200px;min-height:42px}
 :is(#zBox,.zin) .foot{display:flex;flex-wrap:wrap;gap:10px;border-top:2px solid #C9A04A;padding-top:14px}
+.zin .r{border-width:2px;margin-bottom:10px}.zin .r:not(.nw)>.h{cursor:pointer}.zin .r:not(.nw):not(.open)>.b{display:none}.zin .chev::after{content:'לשינוי ▾';font-size:15px;border:1px solid #C9A04A;border-radius:8px;padding:4px 10px;display:inline-block}.zin .r.open .chev::after{content:'לסגירה ▴'}.zin .n{margin-inline-end:auto}.zin summary{cursor:pointer;font-weight:800;padding:4px}.zin button[data-z=del]{color:#9B2C2C;border-color:#d9a9a9}
 :is(#zBox,.zin) button{cursor:pointer}:is(#zBox,.zin) button.main{background:#0c1740;color:#F9E6A8;border-color:#0c1740;font-weight:800;padding:9px 26px}`;
 document.head.appendChild(css);
 
@@ -179,7 +180,7 @@ function row(id,c){
  <div class="h"><span class="n">${c.label}:</span><span class="nowbox">${chol?'היום':isMoed()?'במועד':'בשבת הקרובה'}<b class="now"></b></span></div>
  <div class="b">
   ${isLsn()?field('מפי',`<input data-k="by" maxlength="30" placeholder="רב בית הכנסת" value="${esc(c.by||'')}">`)+'<div style="height:10px"></div>':''}
-  <label class="mode">סוג קביעת זמן:${sel('mode',[['fixed','שעה קבועה'],['rel','לפי זמני היום']],c.mode)}</label>
+  <label class="mode">איך נקבעת השעה:${sel('mode',[['fixed','שעה קבועה'],['rel','לפני או אחרי זמן ביום']],c.mode)}</label>
   <div class="fix${chol&&id==='sh'?' days':''}">${!chol?time('time','שעה',c.time):id!=='sh'?time('time','שעה בחורף',c.time)+time('summer','שעה בקיץ',c.summer):
    [['ימים א׳, ג׳, ד׳, ו׳','time','summer',c.time,c.summer],['שני וחמישי','alt','altSummer',c.alt,c.altSummer],['ראש חודש','rc','rcSummer',c.rc||c.alt,c.rcSummer||c.altSummer]]
    .map(([t,w,s,vw,vs])=>`<fieldset><legend>${t}</legend>${time(w,'בחורף',vw)}${time(s,'בקיץ',vs)}</fieldset>`).join('')}</div>
@@ -229,20 +230,24 @@ btn.onclick=open;
 box.addEventListener('input',()=>preview());
 // אותם זמנים בתוך עמוד הניהול, בלי חלון צף. scr: chol או shabbat
 window.ZMANIM.inline=(el,scr,done)=>{
+ const opened=new Set();
  const draw=()=>{screen=scr;saved=load();el.innerHTML=`<div class="p"><h2>${W('זמני תפילות ','שיעורי תורה ')+(scr==='chol'?'ימות החול':scr.endsWith('shabbat')?W('שבת','לשבת'):W('','ל')+window.LUACH.MOADIM.find(m=>m[0]===moedId())[1])}</h2>
-  <p>המספר הגדול בכל תיבה הוא השעה שתופיע ${scr==='chol'?'היום':isMoed()?'במועד':'בשבת הקרובה'}. הזמנים מחושבים לבת ים.</p>
+  <p>לוחצים על שורה כדי לשנות אותה. השעה שבשורה היא זו שתופיע ${scr==='chol'?'היום':isMoed()?'במועד':'בשבת הקרובה'}, לפי הזמנים של בת ים.</p>
   ${list(scr).map(x=>row(x.id,conf(scr,x.id))).join('')}
-  <div class="addp"><b>${W('הוספת תפילה','הוספת שיעור')}</b><div class="fix">
+  <details class="addp"><summary>+ ${W('הוספת תפילה','הוספת שיעור')}</summary><div class="fix">
    <label class="f">${W('שם התפילה','שם השיעור')}<input data-new="label" maxlength="40"></label>
    ${scr==='shabbat'?'<label class="f">באיזה חלק<select data-new="group"><option value="eve">ליל שבת</option><option value="am">שבת בבוקר</option><option value="pm">אחה״צ ומוצ״ש</option></select></label>':''}</div>
    ${newRow()}
-   <button class="main" data-z="add">${W('הוספת תפילה','הוספת שיעור')}</button></div>
+   <button class="main" data-z="add">${W('הוספת תפילה','הוספת שיעור')}</button></details>
   <div class="foot"><button class="main" data-z="save" style="margin-inline-start:auto">שמירה</button></div></div>`;
   // כפתור שמירה בתוך כל תיבה, כדי לא לרדת לסוף החלק
+  el.querySelectorAll('.r:not(.nw)').forEach(r=>{r.classList.toggle('open',opened.has(r.dataset.id));const h=r.querySelector('.h');h.tabIndex=0;h.setAttribute('role','button');h.insertAdjacentHTML('beforeend','<span class="chev"></span>')});
   el.querySelectorAll('.r:not(.nw)').forEach(r=>r.querySelector('.b').insertAdjacentHTML('beforeend',`<div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px">${['in','out'].includes(r.dataset.id)?'<span></span>':'<button data-z="del">'+W('הסרת התפילה','הסרת השיעור')+'</button>'}<button class="main" data-z="save">שמירה</button></div>`));preview(el)};
  el.className='zin';draw();
  el.oninput=()=>{screen=scr;preview(el)};
- el.onclick=async e=>{const a=e.target.dataset.z;if(!a)return;screen=scr;saved=load();
+ const toggle=e=>{const h=e.target.closest('.r:not(.nw)>.h');if(!h)return;const r=h.parentElement,on=r.classList.toggle('open');opened[on?'add':'delete'](r.dataset.id)};
+ el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){if(e.target.matches('.h'))e.preventDefault();toggle(e)}};
+ el.onclick=async e=>{toggle(e);const a=e.target.dataset.z;if(!a)return;screen=scr;saved=load();
   if(a==='save'){collect(el);store();done&&done('נשמר')}
   if(a==='del'){const id=e.target.closest('.r').dataset.id;
    if(!await ask(W('להסיר את התפילה "','להסיר את השיעור "')+conf(scr,id).label+'"?'))return;screen=scr;saved=load();
@@ -251,7 +256,7 @@ window.ZMANIM.inline=(el,scr,done)=>{
    store();draw();done&&done(W('התפילה הוסרה','השיעור הוסר'))}
   if(a==='add'){const v=k=>el.querySelector(`[data-new="${k}"]`)?.value.trim(),label=v('label'),n=read(el.querySelector('.r.nw'));
    if(!label)return alert(W('כותבים שם לתפילה.','כותבים שם לשיעור.'));
-   if(!n.mode)return alert('בוחרים סוג קביעת זמן.');
+   if(!n.mode)return alert('בוחרים איך נקבעת השעה.');
    if(n.mode==='fixed'&&!n.time)return alert('בוחרים שעה.');
    if(n.mode==='rel'&&!n.anchor)return alert('בוחרים לפי איזה זמן.');
    const id='x'+Date.now().toString(36);collect(el);
