@@ -52,8 +52,9 @@ const LABELS=[['בואי כלה שבת מלכתא',[334,196,1202,348],[345,214,1
 const labels=LABELS.map(([text,erase,write,color,size])=>{const p=patch(erase),d=make('lab '+color,write);d.textContent=text;d.style.fontSize=size+'cqw';return{text,p,d}});
 const boxes={parasha:[825,430,1357,520],haftara:[233,430,727,520],in:[1000,746,1268,822],out:[651,746,919,822],rt:[308,746,578,822]};
 const el=Object.fromEntries(Object.entries(boxes).map(([k,b])=>[k,make('box',b)]));
-// לוגו: בלי לוגו משלכם נשאר הסמל שמצויר בתמונה
-const logo=document.getElementById('logo'),logoPatch=patch([620,10,916,192]);place(logo,[648,26,888,180]);
+// לוגו: תמיד הלוגו המקורי של בית הכנסת (או לוגו שהועלה בניהול), במקום הסמל המצויר בתמונה
+const logo=document.getElementById('logo'),logoPatch=patch([620,10,916,192]);place(logo,[656,12,880,197]);
+logoPatch.style.display=logo.style.display='block';
 const row=(cls,t)=>t?`<div class="${cls}">${L.esc(t)}</div>`:'';
 function week(now){const night=now.getDay()===6&&now.getHours()*60+now.getMinutes()>SHEMESH.sun(now,false)+72;
  const d=L.add(now,night?7:(6-now.getDay()+7)%7);d.setHours(12,0,0,0);return{d,night,iso:L.iso(d)}}
@@ -67,7 +68,7 @@ function draw(){
  const h=p&&(ash&&p.ha||p.h),o=p&&(ash&&p.oa||p.o);
  el.haftara.innerHTML=p?row('main',o?`„${o}”`:'')+row('sub',h):'';
  for(const k of['in','out','rt'])el[k].innerHTML=row('time',t[k]);
- logo.style.display=logoPatch.style.display=custom?'block':'none';if(custom)logo.src=custom;
+ logo.src=custom||'logo-שקוף.png';
  fit()}
 // כיתוב ארוך מוקטן עד שהוא נכנס למשבצת
 function fit(){for(const d of[...Object.values(el),...labels.map(l=>l.d)]){

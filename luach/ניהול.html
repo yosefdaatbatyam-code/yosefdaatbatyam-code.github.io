@@ -71,7 +71,7 @@ const pickFile=(accept,fn)=>{const f=document.createElement('input');f.type='fil
 const adsTotal=sec=>{const n=L.activeMessages(new Date()).length;return n===1?`כרגע מודעה אחת, ${sec} שניות`:`כרגע ${n} מודעות × ${sec} שניות = ${n*sec} שניות בסך הכל`};
 const moedNote=now=>{const n=L.nextMoed(now);if(!n)return'';
  return`המועד הקרוב: ${n.m[1]}${n.in?', בעוד '+n.in+' ימים':''}${L.moedTimes(n.m[0]).length?'':'. חסרים לו זמנים (בלשונית „זמני תפילות”, למטה בחלק „מועדים”)'}`};
-const ORDER=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי','אחד עשר'];
+const ORDER=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני','תשיעי','עשירי','אחד עשר','שנים עשר','שלושה עשר','ארבעה עשר'];
 function screens(){
  const list=L.screens(),now=new Date();
  const boards=L.read('hahida-boards',{});
