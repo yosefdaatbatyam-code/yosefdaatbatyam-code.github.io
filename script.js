@@ -491,6 +491,8 @@
 
   const DAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת קודש'];
 
+  // "התפילה הקרובה" רק לתפילות אמיתיות. שיר השירים, תהילים, לימוד וכדומה לא נחשבים
+  const isPrayer = x => !x.text && !x.lesson && /מנחה|ערבית|שחרית|סליחות|נעילה|מעריב/.test(x.name);
   function renderToday(now) {
     if (!$('#today')) return;
     const p = parts(now), today = noon(p), sun = sunset(today);
@@ -502,11 +504,11 @@
     main.replaceChildren();
     list.replaceChildren();
     let target = day, label = '', next = null;
-    if (!day.special) next = day.list.find(x => !x.text && !x.lesson && x.t >= p.mins) || null;
+    if (!day.special) next = day.list.find(x => isPrayer(x) && x.t >= p.mins) || null;
     if (!day.special && !next) {
       target = daily(addDays(today, 1));
       label = 'מחר, ';
-      next = target.special ? null : target.list.find(x => !x.text && !x.lesson);
+      next = target.special ? null : target.list.find(isPrayer);
     }
     if (target.special) {
       const name = HOL.find(h => h[0] === target.special)[1];
