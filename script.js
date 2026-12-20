@@ -390,8 +390,23 @@
     box.hidden = !list.length;
     ul.replaceChildren(...list.map(a => el('li', a.until === today ? 'alerts__today' : '', a.text)));
   }
+  // הודעת שינוי של אותו יום ("מנחה ... בשעה 16:15") מעדכנת לבד את השעה.
+  // רק כשיש בה תפילה אחת ושעה אחת, כדי לא לנחש. "שינוי חד-פעמי" גובר עליה
+  function fromAlerts(day, list) {
+    rows('alerts').forEach(([dt, ...t]) => {
+      const text = t.join(' ');
+      if (dmy(dt) !== day) return;
+      const names = [...new Set(text.match(/שחרית|מנחה|ערבית|סליחות/g))];
+      const times = [...text.matchAll(/בשעה\s*(\d{1,2}:\d{2})/g)];
+      if (names.length !== 1 || times.length !== 1) return;
+      const v = value(times[0][1]);
+      const p = v && list.find(q => !q.lesson && q.name.startsWith(names[0]));
+      if (p) p.summer = p.winter = v;
+    });
+  }
   function overrides(d, list) {
     const day = isoDay(d);
+    fromAlerts(day, list);
     rows('z.override').forEach(([dt, name = '', rule = '', note = '']) => {
       if (dmy(dt) !== day || !name) return;
       const v = value(rule);
