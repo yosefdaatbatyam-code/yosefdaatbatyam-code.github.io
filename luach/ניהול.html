@@ -44,7 +44,7 @@ label{display:block;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>ניהול הלוח</h1><b id="today"></b><a href="לוח.html">לפתוח את הלוח</a></header>
+<header><h1>ניהול הלוח</h1><b id="today"></b><a href="לוח.html">תצוגה מקדימה</a></header>
 <nav id="tabs"></nav>
 <div id="due"></div>
 <main id="view"></main>
@@ -78,7 +78,7 @@ function screens(){
  const card=(s,i)=>{const set=boards[s.id],board=L.BOARD_SCREENS.includes(s.id);
   return`<div class="card scr${s.on?'':' off'}" data-id="${s.id}">
   <div class="row"><h3 class="grow">${s.name}</h3><label class="check onoff"><input type="checkbox" data-k="on"${s.on?' checked':''}> מוצג על הלוח</label></div>
-  <div class="row acts"><a class="btn main" href="${s.file}${s.file.includes('?')?'&':'?'}words=1">לשנות את הכיתוב</a><a class="btn" href="לוח.html?only=${s.id}" target="_blank">לראות את המסך</a></div>
+  <div class="row acts"><a class="btn main" href="${s.file}${s.file.includes('?')?'&':'?'}words=1">לשנות את הכיתוב</a><a class="btn" href="לוח.html?only=${s.id}" target="_blank">תצוגה מקדימה</a></div>
   <div class="grid">
   ${board?`<label>עיצוב<select data-board="${s.id}">${opt([['','העיצוב הרגיל'],...L.BOARD_SETS],set||'')}</select></label>`:''}
   ${s.id==='halacha'?`<label>עיצוב<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],L.read('hahida-halacha-design',''))}</select></label>`:''}
@@ -89,22 +89,14 @@ function screens(){
   <label>מתי בתור<select data-pos="${i}">${opt(list.map((x,n)=>[n,'מסך '+ORDER[n]]),i)}</select></label></div>
   <p class="muted">${s.id==='moed'?moedNote(now):!L.hasContent(s.id,now)?'אין בו כרגע תוכן, ולכן הוא לא יופיע':s.id==='hodaot'?adsTotal(s.sec):''}</p>
   ${board&&set?`<iframe src="${set==='e'?'מסך-לוח.html':'מסך-לוח-קולאז.html'}?s=${s.id}&b=${set}" title="כך נראה המסך" loading="lazy"></iframe>`:''}</div>`};
- view.innerHTML=`<details class="card guide"><summary>פעם ראשונה כאן? מדריך קצר</summary>
- <ol>
-  <li><b>לשנות שעה או להוסיף תפילה:</b> לוחצים על התפילה, משנים, ולוחצים „שמירה”. <button class="small" onclick="go(1)">לזמני התפילות</button></li>
-  <li><b>להוסיף שיעור:</b> ממלאים יום, נושא ושעה, ושומרים. <button class="small" onclick="go(2)">לשיעורים</button></li>
-  <li><b>להודיע לציבור:</b> כותבים כותרת ותוכן, ולוחצים „הוספה”. <button class="small" onclick="go(5)">למודעות</button></li>
-  <li><b>לשנות מילים על המסך:</b> כאן למטה לוחצים „לשנות את הכיתוב”, ואז על המילים עצמן.</li>
-  <li><b>לקבוע יישוב:</b> כל השעות בלוח מחושבות לפיו. <button class="small" onclick="go(8)">למקום והגדרות</button></li>
-  <li><b>להציג בהיכל:</b> לוחצים „לפתוח את הלוח”, ואז „מסך מלא”.</li>
- </ol></details>
+ view.innerHTML=`<div class="card"><button type="button" onclick="intro(()=>go(0))">הסבר על המערכת</button></div>
  <h2>מסכי הלוח</h2><p class="help">המסכים מתחלפים על הלוח לפי הסדר שכאן. בכל מסך אפשר לשנות את הכיתוב, לבחור עיצוב ולקבוע מתי הוא יוצג. כל שינוי נשמר מיד.</p>
  ${list.map(card).join('')}
  <h2>הגדרות לכל המסכים</h2>
  <div class="card"><label>אפקט במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>
- <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html?demo=1" target="_blank">לראות את האפקט</a></div></div>
+ <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html?demo=1" target="_blank">תצוגה מקדימה</a></div></div>
  <div class="card"><label class="check"><input type="checkbox" id="tick"${L.read('hahida-ticker',false)?' checked':''}> <b>פס רץ בצד המסך, עם זמני היום והלימוד היומי</b></label>
- <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html" target="_blank">לראות את הפס</a></div></div>
+ <div class="row" style="margin-top:8px"><a class="btn small" href="לוח.html" target="_blank">תצוגה מקדימה</a></div></div>
  <div class="card"><label>לוגו בית הכנסת (מופיע על הלוחות המעוטרים ועל מסך הפרשה)<input type="file" id="logofile" accept="image/*"></label>
  <div class="row"><img src="${L.esc(L.read('hahida-logo','')||'logo-שקוף.png')}" alt="הלוגו הנוכחי" style="width:80px;height:80px;object-fit:contain">${L.read('hahida-logo','')?'<button type="button" id="logoreset">חזרה ללוגו המקורי</button>':''}</div></div>`;
  const collect=()=>$$('.card[data-id]').map(c=>({id:c.dataset.id,on:c.querySelector('[data-k=on]').checked,sec:Math.max(5,+c.querySelector('[data-k=sec]').value||20),when:c.querySelector('[data-k=when]')?.value??(c.dataset.id==='moed'?'always':'shabbat'),before:+c.querySelector('[data-k=before]')?.value||undefined,from:c.querySelector('[data-k=from]')?.value??L.screens().find(s=>s.id===c.dataset.id).from}));
@@ -142,11 +134,11 @@ function moedOpts(){const next=L.nextMoed(new Date())?.m[0],at=Math.max(0,L.MOAD
 // ---------- שיעורים ----------
 const DEF_SHIURIM=[['יום שני',1,'משנה ונביא','מסכת חגיגה · ספר ירמיה','אחרי ערבית'],['יום שלישי',2,'הלכות שבת','לפי סדר מלאכות שבת','אחרי ערבית'],['יום רביעי',3,'פרשת שבוע','השנה: עליית חמישי','אחרי ערבית']];
 function lessons(){
- const list=L.read('hahida-shiurim',DEF_SHIURIM);
+ const list=L.read('hahida-shiurim',L.read('hahida-shul',null)?[]:DEF_SHIURIM);
  view.innerHTML=`<div class="row jump">${[['chol','ימות החול'],['shabbat','שבת'],['moed','מועדים']].map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
  <div id="l-chol"><h2>שיעורי תורה בימות החול</h2><p class="help">עד 5 שיעורים. בוחרים איזה לוח יוצג, והשיעורים זהים בכולם.</p>
  <div class="card"><label>איזה לוח להציג<select id="design">${opt(L.SHIUR_BOARDS.map(b=>[b[0],b[1]]),L.read('hahida-shiurim-design','columns'))}</select></label>
- <div class="row"><a class="btn small" id="see" target="_blank">לראות את הלוח</a></div></div>`+
+ <div class="row"><a class="btn small" id="see" target="_blank">תצוגה מקדימה</a></div></div>`+
  list.map((s,i)=>`<div class="card" data-lesson><b>שיעור מספר ${i+1}</b><div class="grid">
   <label>יום<select data-k="day">${opt(DAYS.slice(0,6).map((d,n)=>[n,'יום '+d]),s[1])}</select></label>
   <label>נושא<input data-k="topic" maxlength="24" value="${L.esc(s[2])}"></label>
@@ -175,7 +167,7 @@ function lessons(){
   if(t.dataset.go)$('#l-'+t.dataset.go).scrollIntoView({behavior:'smooth'});
   if(t.hasAttribute('data-save'))save('hahida-shiurim',collect());
   if(t.hasAttribute('data-add')){save('hahida-shiurim',[...collect(),['יום ראשון',0,'','','']]);lessons()}
-  if(t.dataset.del!==undefined){const a=collect();if(a.length===1)return toast('צריך לפחות שיעור אחד');if(await ask('להסיר את השיעור?')){a.splice(+t.dataset.del,1);save('hahida-shiurim',a);lessons()}}}}
+  if(t.dataset.del!==undefined){const a=collect();if(a.length===1&&!L.read('hahida-shul',null))return toast('צריך לפחות שיעור אחד');if(await ask('להסיר את השיעור?')){a.splice(+t.dataset.del,1);save('hahida-shiurim',a);lessons()}}}}
 
 // ---------- אזכרות ----------
 const monthOpts=sel=>opt(L.MONTHS,sel);
@@ -189,7 +181,7 @@ let editing=null,query='';
 function memorial(){
  const all=L.azkarot(),a=all.find(x=>x.id===editing)||{d:1,m:'Tishri'},linked=editing&&waContacts().find(c=>c.az?.includes(editing));
  view.innerHTML=`<h2>אזכרות והנצחה</h2><p class="help">רשימת שמות אחת לשני המסכים. "לעילוי נשמת" מציג את מי שיום הפטירה שלו היום או בשבוע הקרוב. "לוח ההנצחה" מציג לוחית לכל שם.</p>
- <div class="row jump"><a class="btn" href="מסך-אזכרות.html" target="_blank">לראות את מסך לעילוי נשמת</a><button type="button" data-plaques>לוח ההנצחה</button></div>
+ <div class="row jump"><a class="btn" href="מסך-אזכרות.html" target="_blank">תצוגה מקדימה</a><button type="button" data-plaques>לוח ההנצחה</button></div>
  <div class="card"><b>תזכורות לטלפון ולמחשב</b><p class="muted">הכפתור מוריד קובץ ליומן. מוסיפים אותו ליומן גוגל, והטלפון מקפיץ תזכורת שבוע לפני כל אזכרה, לחמש שנים קדימה.</p><button data-ics>הורדת תזכורות ליומן</button></div>
  <form class="card" id="f"><div class="grid">
   <label>שם הנפטר<input name="name" required maxlength="40" placeholder="למשל: פלוני בן פלונית" value="${L.esc(a.name||'')}"></label>
@@ -379,7 +371,7 @@ function halacha(){
  view.innerHTML=`<style>.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 14px}.pick{display:flex;gap:8px;align-items:center;min-height:36px;font-weight:600}.pick input{flex:none}#zprev{width:100%;aspect-ratio:16/9;border:2px solid #C9A04A;border-radius:12px;margin:10px 0}</style>
  <h2>זמני הלכה ולימוד יומי</h2><p class="help">מסמנים מה רוצים לראות במסך ובפס הרץ. מה שלא מסומן, לא מוצג. השינוי נשמר לבד.</p>
  <div class="card"><label>עיצוב המסך<select id="zdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],design)}</select></label>
- <iframe id="zprev" src="${page}" title="תצוגת המסך"></iframe><a class="btn" href="לוח.html?only=halacha">לראות את המסך בגדול</a></div>
+ <iframe id="zprev" src="${page}" title="תצוגת המסך"></iframe><a class="btn" href="לוח.html?only=halacha">תצוגה מקדימה</a></div>
  ${card('times','זמני היום',all.times.map(t=>box(t,t)).join(''))}
  ${card('study','לימוד יומי',all.study.map(t=>box(t,t)).join(''))}
  ${card('sages','הילולות צדיקים',sages.map(s=>box(s.key,`${s.name} – ${L.gem(+s.d)} ב${L.monthName(s.m)}`)+'').join(''))}
@@ -406,7 +398,26 @@ tabsEl.onclick=e=>{if(e.target.dataset.tab)go(+e.target.dataset.tab)};
 if(L.settings().pin){
  view.innerHTML='<form id="lock" class="card"><label>קוד כניסה<input type="password" inputmode="numeric" id="code" autocomplete="off"></label><button class="main" style="margin-top:10px">כניסה</button></form>';
  $('#lock').onsubmit=e=>{e.preventDefault();$('#code').value===L.settings().pin?go(0):toast('קוד שגוי')};
-}else if(L.read('hahida-shul',null)&&!L.read('hahida-shul').name)setup();else go(0);
+}else if(L.read('hahida-shul',null)&&!L.read('hahida-shul').name){localStorage.getItem('luach-intro')?setup():intro(setup)}else go(0);
+
+// ---------- הסבר לפני שמתחילים ----------
+function intro(after){
+ const parts=[
+  ['אילו מסכים ירוצו','הנך בוחר אילו מסכים יופיעו בטלוויזיה, כמה שניות יישאר כל אחד, ומתי יגיע תורו בלולאה.'],
+  ['עיצוב וכיתוב','לרוב המסכים אפשר לבחור עיצוב. הכל דינמי: לוחצים „לשנות את הכיתוב”, לוחצים על המילים, ומשנים נוסח, גופן וגודל.'],
+  ['זמני תפילות','ימות החול, שבת ומועדים, כל אחד בנפרד. אפשר לקבוע שעה קבועה, או כמה דקות לפני או אחרי השקיעה וזמנים נוספים.'],
+  ['שיעורי תורה','לשיעורי ימות החול יש מסך משלהם. שיעורי השבת ושיעורי המועדים נקבעים בנפרד.'],
+  ['אזכרות ושמות','כותבים שם ותאריך עברי, והשם עולה למסך לבד כשמגיע זמנו. יש גם לוח הנצחה.'],
+  ['תורמים','כותבים את שמות התורמים וההקדשות, והם מקבלים מסך משלהם.'],
+  ['מודעות','כותבים כותרת ותוכן או מעלים תמונה, וקובעים מתי המודעה תוצג.'],
+  ['זמני היום ולימוד יומי','מסמנים מה להציג. אפשר גם להוסיף פס רץ בצד המסך.'],
+  ['יישוב ולוגו','כל השעות מחושבות לפי היישוב שלך. את הלוגו אפשר להחליף בכל עת.'],
+  ['תצוגה מקדימה','בכל שלב אפשר לראות איך זה נראה. שינוי שעושים בטלפון מגיע לטלוויזיה תוך כדקה.']];
+ tabsEl.style.display='none';view.oninput=view.onclick=view.onchange=null;scrollTo(0,0);
+ view.innerHTML=`<h2>ברוך הבא לניהול לוח בית הכנסת</h2><p class="help">לפניך מסך הניהול. מכאן הנך קובע מה יופיע בטלוויזיה שבבית הכנסת, ואפשר לשנות הכל בכל רגע.</p>
+ ${parts.map(([t,x],i)=>`<div class="card" style="display:flex;gap:12px;align-items:flex-start"><b style="flex:none;width:34px;height:34px;border-radius:50%;background:#14203A;color:#F9E6A8;display:grid;place-items:center">${i+1}</b><div><h3>${t}</h3><p>${x}</p></div></div>`).join('')}
+ <button class="main" id="introgo" style="width:100%;justify-content:center;font-size:19px">הבנתי, בואו נתחיל</button>`;
+ $('#introgo').onclick=()=>{localStorage.setItem('luach-intro','1');tabsEl.style.display='';scrollTo(0,0);after()}}
 
 // ---------- פתיחה לבית כנסת חדש ----------
 function setup(){

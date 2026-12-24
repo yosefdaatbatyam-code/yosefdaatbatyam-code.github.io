@@ -89,6 +89,7 @@ function show(step){
  const at=items.findIndex(s=>s.id===current);
  index=at>=0?(at+step+items.length)%items.length:(Math.max(index,-1)+1)%items.length;
  const s=items[index];
+ prev.hidden=next.hidden=items.length<2;
  // מסך יחיד: טוענים מחדש רק פעם בחמש דקות
  if(!demo&&s.id===current&&Date.now()-frame.loaded<3e5){timer=setTimeout(()=>show(1),s.sec*1000);return}
  current=s.id;
