@@ -58,8 +58,8 @@ async function tick(){
    set(st)}
   if(st.join){status('ממתין למסך… השאירו את הדף פתוח');return}
   const now=local(),m=marks(now);
-  if(Object.keys({...m,...st.base}).some(k=>m[k]!==st.base[k])){
-   status('שולח למסך…');st.v=await send(box,now);st.base=m;set(st)}
+  if(st.first||Object.keys({...m,...st.base}).some(k=>m[k]!==st.base[k])){
+   status('שולח למסך…');st.v=await send(box,now);st.base=m;delete st.first;set(st)}
   status(localStorage.getItem('hahida-paired')?'מחובר למסך. שינויים מגיעים אליו תוך כדקה':'מחובר');
   if(changed)location.reload();
  }catch(e){status('אין כרגע חיבור. השינויים נשמרו ויישלחו כשיחזור')}
@@ -79,7 +79,7 @@ async function show(){
  if(panel)return;
  let st=get();
  if(!st){const s=b64(crypto.getRandomValues(new Uint8Array(16))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
-  st={s,v:0,base:{}};set(st)}
+  st={s,v:0,base:{},first:true};set(st)}
  const link=new URL('p.html',location.href).href+'#'+st.s;
  panel=document.createElement('div');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','חיבור טלפון');
  panel.style.cssText='position:fixed;bottom:4vh;right:3vw;z-index:8;background:#fff;color:#14203A;border:4px solid #C9A04A;border-radius:18px;padding:2vh;text-align:center;font:700 max(16px,2.4vh)/1.5 system-ui;cursor:default';
