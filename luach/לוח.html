@@ -105,6 +105,12 @@ function checkClock(){if(SHEMESH.preview)return;const last=+localStorage.getItem
  const bad=now<last-864e5||new Date().getFullYear()<2026;warn.style.display=bad?'block':'none';
  if(!bad)localStorage.setItem('hahida-seen',now)}
 checkClock();setInterval(checkClock,60000);
+// לוח שנשאר פתוח: כשעולה גרסה חדשה לאתר, מתרעננים לבד.
+// ההמתנה לפני הרענון נותנת לזיכרון של הדפדפן (10 דקות) להתנקות.
+if(location.protocol.startsWith('http')){let ver,due;
+ const look=async()=>{try{const r=await fetch('version.txt',{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+  if(ver===undefined)ver=v;else if(v!==ver&&!due)due=setTimeout(()=>location.reload(),66e4)}catch(e){}};
+ look();setInterval(look,6e5)}
 show(1);
 </script>
 </body>
