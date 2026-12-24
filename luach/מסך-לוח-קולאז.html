@@ -25,7 +25,12 @@ th{background:#14203A;color:#F9E6A8;padding:.25em}td{border:.12cqw solid #d3b56a
 #logo{position:absolute;top:2%;right:2%;width:11%;aspect-ratio:1;border-radius:50%;background:#FFFDF4 center/82% no-repeat;border:.35cqw solid #C9A04A}
 #post{width:100%;height:100%;object-fit:contain}
 .msg{white-space:pre-line;font-weight:800;line-height:1.4}
-body.editing{padding-right:340px;box-sizing:border-box}#editor{box-sizing:border-box;position:fixed;top:0;right:0;width:min(330px,40vw);max-height:100vh;overflow:auto;background:#fffdf4;border:3px solid #C9A04A;padding:12px;font:15px system-ui;z-index:50;direction:rtl}#editor label{display:block;margin:6px 0;font-weight:700}#editor input,#editor select{display:block;width:100%;font:inherit;padding:6px;margin-top:3px}#editor button{font:700 15px system-ui;padding:6px 10px;margin:4px 0}</style>
+body.editing{padding-right:340px;box-sizing:border-box}#editor{box-sizing:border-box;position:fixed;top:0;right:0;width:min(330px,40vw);max-height:100vh;overflow:auto;background:#fffdf4;border:3px solid #C9A04A;padding:12px;font:15px system-ui;z-index:50;direction:rtl}#editor label{display:block;margin:6px 0;font-weight:700}#editor input,#editor select{display:block;width:100%;font:inherit;padding:6px;margin-top:3px}#editor button{font:700 15px system-ui;padding:6px 10px;margin:4px 0}@media(max-width:950px){
+html:has(body.editing),body.editing{overflow:auto;height:auto;min-height:100%}
+body.editing{display:block;padding:132px 0 0}
+body.editing main{width:100vw!important;margin:0 auto}
+body.editing #editor{position:relative!important;top:auto!important;right:auto!important;width:auto!important;max-height:none!important;height:auto!important;margin:12px;font-size:17px!important}}
+</style>
 </head>
 <body>
 <div id="bg"></div>

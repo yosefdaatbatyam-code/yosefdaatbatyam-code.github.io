@@ -47,6 +47,8 @@ bar.style.cssText='position:fixed;top:0;left:0;z-index:99;display:flex;gap:8px;a
 const btn='font:700 15px system-ui;padding:7px 12px;border-radius:8px;border:2px solid #C9A04A;background:#fff;color:#14203A;cursor:pointer';
 bar.innerHTML=`<span>לוחצים על כל כיתוב כדי לשנות אותו</span><button style="${btn}" data-a="done">סיום וחזרה לניהול</button><button style="${btn}" data-a="reset">לבטל את שינויי הכיתוב</button>`;
 document.body.appendChild(bar);
+if(Math.min(innerWidth,innerHeight)<600){bar.style.right='0';bar.style.borderRadius='0';
+ bar.insertAdjacentHTML('beforeend','<small style="flex-basis:100%;font-weight:700">קטן מדי? סובבו את הטלפון לרוחב, או הגדילו בשתי אצבעות.</small>')}
 bar.onclick=e=>{const a=e.target.dataset.a;if(a==='reset'&&confirm('לבטל את כל שינויי הנוסח, הגופן והגודל במסך הזה?')){save({});apply();location.reload()}if(a==='done')location.href='ניהול.html'};
 function edit(node){
  const k=node.orig.trim(),cur=norm((all()[page]||{})[k]),d=document.createElement('dialog');d.dataset.noedit='';

@@ -57,6 +57,11 @@ main.photo #paper{display:block}main.photo #paper[hidden]{display:none}
 #editor label{display:block;font-weight:700;margin-top:10px}#editor input,#editor select{width:100%;font:inherit;padding:7px;margin-top:4px}
 #editor button{font:700 15px system-ui;padding:7px 12px;margin-top:8px;border-radius:8px;border:2px solid #14203A;background:#fff;cursor:pointer}
 body.editing{padding-right:290px}body.editing main{flex:none;width:min(calc(100vw - 290px),calc(100vh * 16 / 9))}
+@media(max-width:950px){
+html:has(body.editing),body.editing{overflow:auto;height:auto;min-height:100%}
+body.editing{display:block;padding:132px 0 0}
+body.editing main{width:100vw!important;margin:0 auto}
+body.editing #editor{position:relative!important;top:auto!important;right:auto!important;width:auto!important;max-height:none!important;height:auto!important;margin:12px;font-size:17px!important}}
 </style>
 </head>
 <body>
