@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>לוח בית הכנסת</title>
 <!-- כתובת קצרה באנגלית, שקל להקליד בשלט של הסטרימר -->
-<script>try{localStorage.setItem('luach-tv','1')}catch(e){}location.replace('לוח.html')</script></head>
+<script>try{localStorage.setItem('luach-tv','1');
+ // מכשיר ריק מתחיל כבית כנסת חדש. מי שכבר יש לו הגדרות או חיבור, לא נוגעים בו
+ if(!localStorage.getItem('luach-sync')&&!Object.keys(localStorage).some(k=>k.startsWith('hahida-')&&k!=='hahida-seen'&&k!=='hahida-limud2'))localStorage.setItem('hahida-shul','{}')}catch(e){}location.replace('לוח.html')</script></head>
 <body style="background:#000"></body></html>

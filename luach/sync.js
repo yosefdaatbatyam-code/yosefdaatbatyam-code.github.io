@@ -42,11 +42,17 @@ let busy=false;
 async function tick(){
  const st=get();if(!st||busy)return;busy=true;
  try{
+  // הטלפון מצרף מסך חדש לבית הכנסת שהוא כבר מנהל
+  const invite=localStorage.getItem('luach-invite');
+  if(invite){await send(await open(invite),{'hahida-join':st.s});localStorage.removeItem('luach-invite')}
   const box=await open(st.s);
   const got=await fetchNewer(box,st.v);
   let changed=false;
   if(got){
    if(typing())return;
+   // מסך חדש שקיבל הזמנה: עובר לתיבה של בית הכנסת הקיים
+   const join=got.data['hahida-join'];
+   if(join&&isBoard){set({s:join,v:0,base:marks(local()),join:true});location.reload();return}
    const mine=local();
    // מה ששונה כאן ועוד לא נשלח נשאר; כל השאר מתעדכן לפי מה שהגיע
    for(const k of new Set([...Object.keys(mine),...Object.keys(got.data)])){
@@ -74,21 +80,28 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 if(!isBoard)return;
 const btn=document.createElement('button');btn.textContent='חיבור טלפון';document.getElementById('full').after(btn);
 let panel,closer;
+const shul=JSON.parse(localStorage.getItem('hahida-shul')||'null'), welcome=shul&&!shul.name;
 const close=()=>{panel?.remove();panel=null;clearTimeout(closer)};
 async function show(){
  if(panel)return;
  let st=get();
  if(!st){const s=b64(crypto.getRandomValues(new Uint8Array(16))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
   st={s,v:0,base:{},first:true};set(st)}
- const link=new URL('p.html',location.href).href+'#'+st.s;
+ const link=new URL('p.html',location.href).href+'#'+st.s+(welcome?'.n':'');
  panel=document.createElement('div');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','חיבור טלפון');
  panel.style.cssText='position:fixed;bottom:4vh;right:3vw;z-index:8;background:#fff;color:#14203A;border:4px solid #C9A04A;border-radius:18px;padding:2vh;text-align:center;font:700 max(16px,2.4vh)/1.5 system-ui;cursor:default';
  panel.innerHTML=`<div>לניהול הלוח מהטלפון</div><div style="width:max(220px,32vh);margin:1vh auto">${QR(link)}</div><div>פותחים את המצלמה בטלפון<br>ומכוונים לריבוע</div><button style="margin-top:1vh;font:inherit;background:#14203A;color:#F9E6A8;border:0;border-radius:10px;padding:8px 22px;cursor:pointer">סגירה</button>`;
  panel.dataset.link=link;
  panel.querySelector('button').onclick=close;
- document.body.appendChild(panel);closer=setTimeout(close,18e4);
+ if(welcome){
+  panel.style.cssText+=';inset:0;border:0;border-radius:0;background:#14203A;color:#FBF5E6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;z-index:20';
+  // בלי טלפון: ממלאים על המסך עצמו
+  const hand=panel.querySelector('button');hand.textContent='אין טלפון? למלא כאן, עם מקלדת או שלט';
+  hand.style.cssText+=';border:2px solid #C9A04A;margin-top:3vh';hand.onclick=()=>{location.href='ניהול.html'};setTimeout(()=>hand.focus(),300);
+  panel.insertAdjacentHTML('afterbegin','<div style="font-size:max(26px,6vh);color:#F9E6A8">ברוכים הבאים ללוח בית הכנסת</div>')}
+ document.body.appendChild(panel);if(!welcome)closer=setTimeout(close,18e4);
  await tick()}
 btn.onclick=show;
 // במסך של בית הכנסת (כתובת tv) הברקוד מופיע לבד, עד שטלפון מתחבר
-if(localStorage.getItem('luach-tv')&&!localStorage.getItem('hahida-paired'))show();
+if(welcome||localStorage.getItem('luach-tv')&&!localStorage.getItem('hahida-paired'))show();
 })();

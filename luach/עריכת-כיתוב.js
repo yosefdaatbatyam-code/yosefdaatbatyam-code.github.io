@@ -8,13 +8,24 @@ const save=map=>{const a=all();a[page]=map;localStorage.setItem(KEY,JSON.stringi
 // כל רשומה: {t: הנוסח, f: גופן, s: גודל באחוזים}. רשומה ישנה היא סתם טקסט
 const norm=v=>typeof v==='string'?{t:v}:(v||{});
 const FONTS=typeof LUACH!=='undefined'?LUACH.FONTS:[];
+const shul=()=>{try{return JSON.parse(localStorage.getItem('hahida-shul'))}catch{return null}};
+const OURS=/(בית כנסת )?החיד״א(\s*[·,]?\s*בת ים)?/g;
+function brand(){
+ const s=shul();if(!s)return;
+ let logo='';try{logo=JSON.parse(localStorage.getItem('hahida-logo'))||''}catch{}
+ document.querySelectorAll('img[src*="logo"],image[href*="logo"]').forEach(x=>{const a=x.tagName==='IMG'?'src':'href';
+  if(!logo)x.style.visibility='hidden';else if(x.getAttribute(a)!==logo)x.setAttribute(a,logo)});
+ const el=document.getElementById('logo');if(el&&!logo)el.style.visibility='hidden'}
 function apply(){
+ brand();
+ const own=shul();
  const map=all()[page]||{},walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),todo=[];
  for(let n;(n=walk.nextNode());){
   if(n.parentElement.closest('script,style,[data-noedit]'))continue;
   if(n.shown!==n.nodeValue)n.orig=n.nodeValue;
   const k=n.orig.trim();if(!k)continue;
-  const m=k in map?norm(map[k]):{},txt=m.t!==undefined?m.t:k,v=k in map?n.orig.replace(k,()=>txt):n.orig;
+  let m=k in map?norm(map[k]):{},txt=m.t!==undefined?m.t:k,v=k in map?n.orig.replace(k,()=>txt):n.orig;
+  if(own)v=v.replace(OURS,()=>own.name||'בית הכנסת');
   if(n.nodeValue!==v)n.nodeValue=v;n.shown=n.nodeValue;
   todo.push([n,m])}
  // גופן וגודל: עוטפים את הכיתוב בתג משלו כדי לא לשנות את שאר הטקסטים שבאותו מקום

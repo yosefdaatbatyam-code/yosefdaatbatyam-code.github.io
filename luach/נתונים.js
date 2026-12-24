@@ -57,7 +57,7 @@ function memorial(now){
 
 // ---------- הודעות ----------
 const allHodaot=()=>{const saved=read('hahida-hodaot',[]),ids=new Set(saved.map(m=>m.id));
- return saved.concat((window.MODAOT||[]).filter(m=>!ids.has(m.id)))};
+ return saved.concat((localStorage.getItem('hahida-shul')?[]:window.MODAOT||[]).filter(m=>!ids.has(m.id)))};
 const hodaot=()=>allHodaot().filter(m=>!m.del);
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function activeMessages(now){
@@ -136,6 +136,7 @@ function fits(when,now,from='eve'){const d=now.getDay(),m=mins(now),night=shkia(
  const weekday=d<5||(d===5&&m<720)||(d===6&&m>=night);
  return when==='shabbat'?shabbat:when==='weekday'?weekday:true}
 function hasContent(id,now){
+ if(id==='shiurim'&&localStorage.getItem('hahida-shul')&&!(read('hahida-shiurim',[])||[]).length)return false;
  // מסך המועדים: רק בתוך הזמן שנבחר לפני המועד, וכשהוזנו לו זמנים
  if(id==='moed'){const n=nextMoed(now);return!!n&&n.in<=screens().find(s=>s.id==='moed').before&&moedTimes(n.m[0]).length>0}
  if(id==='lsnshabbat')return!!window.ZMANIM&&ZMANIM.day('lsn:shabbat').length>0;

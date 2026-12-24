@@ -1,7 +1,7 @@
 // אגף הוואטסאפ במסך הניהול. ההודעה נפתחת מוכנה בוואטסאפ, והגבאי לוחץ "שליחה".
 // המספרים נשמרים בדפדפן בלבד (hahida-contacts), ולא בקבצי הלוח.
 let waMode='az',waDays=14,waEdit=null,waMsg='';
-const WA_TPL='שלום {שם},\nתזכורת: ביום {יום}, {תאריך} (החל מהערב שלפניו), תחול האזכרה של {נפטר}.\nבית כנסת החיד״א, בת ים';
+const WA_TPL='שלום {שם},\nתזכורת: ביום {יום}, {תאריך} (החל מהערב שלפניו), תחול האזכרה של {נפטר}.\n'+(JSON.parse(localStorage.getItem('hahida-shul')||'null')?.name||(localStorage.getItem('hahida-shul')?'בית הכנסת':'בית כנסת החיד״א, בת ים'));
 const waContacts=()=>L.read('hahida-contacts',[]);
 const waData=()=>({tpl:WA_TPL,picks:{},sent:{},drafts:{},...L.read('hahida-wa',{})});
 const waPhone=v=>{const s=String(v||'').trim(),n=s.replace(/\D/g,'');

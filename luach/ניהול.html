@@ -406,7 +406,34 @@ tabsEl.onclick=e=>{if(e.target.dataset.tab)go(+e.target.dataset.tab)};
 if(L.settings().pin){
  view.innerHTML='<form id="lock" class="card"><label>קוד כניסה<input type="password" inputmode="numeric" id="code" autocomplete="off"></label><button class="main" style="margin-top:10px">כניסה</button></form>';
  $('#lock').onsubmit=e=>{e.preventDefault();$('#code').value===L.settings().pin?go(0):toast('קוד שגוי')};
-}else go(0);
+}else if(L.read('hahida-shul',null)&&!L.read('hahida-shul').name)setup();else go(0);
+
+// ---------- פתיחה לבית כנסת חדש ----------
+function setup(){
+ tabsEl.style.display='none';
+ view.innerHTML=`<h2>ברוכים הבאים</h2><p class="help">ממלאים פעם אחת, והמסך בבית הכנסת מתעדכן. הכל אפשר לשנות אחר כך.</p>
+ <form id="newshul" class="card" style="display:grid;gap:14px">
+ <label>שם בית הכנסת<input id="sname" required maxlength="40" placeholder="לדוגמה: בית כנסת אהל משה" autocomplete="off"></label>
+ <label>היישוב<select id="scity" required>${opt([['','בחרו יישוב'],...SHEMESH.CITIES.map(c=>[c[0],c[0]]).sort((a,b)=>a[0].localeCompare(b[0],'he'))],'')}</select></label>
+ <label>לוגו (לא חובה)<input type="file" id="slogo" accept="image/*"></label>
+ <label>שחרית בימות החול<input type="time" id="sweek" required></label>
+ <label>שחרית בשבת<input type="time" id="sshab" required></label>
+ <p class="muted">מנחה וערבית מחושבות לבד לפי השקיעה. אפשר לשנות אותן אחר כך בלשונית „זמני תפילות”.</p>
+ <button class="main">להפעיל את הלוח</button></form>
+ <div class="card"><b>כבר יש לבית הכנסת מסך עובד?</b><p class="muted">אל תמלאו כאן. סרקו קודם את הברקוד מהמסך העובד (כפתור „חיבור טלפון”), ואז סרקו שוב את המסך החדש. תופיע בחירה לחבר אותו.</p></div>`;
+ let logo='';
+ $('#slogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const k=Math.min(1,400/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);logo=c.toDataURL('image/png')};
+  img.onerror=()=>alert('לא הצלחתי לפתוח את התמונה.');img.src=URL.createObjectURL(f)};
+ $('#newshul').onsubmit=e=>{e.preventDefault();const name=$('#sname').value.trim();if(!name)return;
+  const fixed=(time,more)=>({label:'שחרית',mode:'fixed',time,anchor:'shkia',off:0,round:'',week:'',...more});
+  L.write('hahida-location',{city:$('#scity').value});
+  L.write('hahida-zmanim',{chol:{sh:fixed($('#sweek').value,{summer:'',alt:'',altSummer:'',note:''})},shabbat:{sh:fixed($('#sshab').value,{day:'sat'})}});
+  L.write('hahida-shiurim-design','arches');
+  if(logo)L.write('hahida-logo',logo);
+  L.write('hahida-shul',{name});
+  if(localStorage.getItem('luach-tv'))return void(location.href='לוח.html');
+  tabsEl.style.display='';go(0);toast('נשמר. המסך יתעדכן תוך כדקה')}}
 </script>
 <script src="sync.js"></script>
 </body>

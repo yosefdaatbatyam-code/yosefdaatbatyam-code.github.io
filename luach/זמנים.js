@@ -59,6 +59,11 @@ const LS={shabbat:[['gm','גמרא - מסכת ברכות',-145,'near'],['tl','ס
 for(const k of['shabbat',...['rosh','rosh2','kippur','sukkot','chmsukkot','simchat','chanuka','purim','pesach','chmpesach','pesach7','shavuot','av'].map(x=>'moed:'+x)])
  SCREENS['lsn:'+k]=Object.fromEntries((LS[k]||[]).map((l,i)=>{const id=l.length===4?l[0]:'n'+i,[label,t,round]=l.length===4?l.slice(1):l;
   return[id,{...(typeof t==='string'?fx(label,t):rel(label,'shkia',t,round)),day:'sat'}]}));
+// בית כנסת חדש: מועדים ושיעורים מתחילים ריקים, ובלי התוספות המיוחדות שלנו
+if(localStorage.getItem('hahida-shul')){
+ for(const k in SCREENS)if(k.includes(':'))SCREENS[k]={};
+ for(const id of['ss','me','th'])delete SCREENS.shabbat[id];
+ Object.assign(SCREENS.chol.sh,{time:'06:30',summer:'',alt:'',altSummer:''})}
 const isLsn=()=>screen.startsWith('lsn:'),W=(prayer,lesson)=>isLsn()?lesson:prayer;
 const moedId=()=>screen.slice(screen.lastIndexOf(':')+1);
 const isMoed=()=>screen.includes('moed:');
