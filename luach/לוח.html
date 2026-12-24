@@ -30,7 +30,8 @@ nav a,nav button{font:700 17px system-ui;background:#0c1740;color:#F9E6A8;border
 <body>
 <div id="warn" role="alert">שעון המכשיר נראה לא נכון. בדקו את התאריך והשעה לפני שסומכים על הזמנים.</div>
 <aside id="ticker" aria-label="זמני היום והלימוד היומי"><div id="roll"></div></aside>
-<nav><button id="prev">הקודם</button><button id="next">הבא</button><button id="full">מסך מלא</button></nav>
+<nav><button id="prev">הקודם</button><button id="next">הבא</button><button id="full">מסך מלא</button><span id="saved" role="status" style="align-self:center;font:16px system-ui;color:#FBF5E6;background:#0c1740;border-radius:10px;padding:8px 12px"></span></nav>
+<style>#saved:empty{display:none}</style>
 <a id="back" href="ניהול.html">חזרה לאזור הניהול</a>
 <script src="מודעות.js"></script>
 <script src="נתונים.js?v=3"></script>
@@ -111,6 +112,12 @@ if(location.protocol.startsWith('http')){let ver,due;
  const look=async()=>{try{const r=await fetch('version.txt',{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(ver===undefined)ver=v;else if(v!==ver&&!due)due=setTimeout(()=>location.reload(),66e4)}catch(e){}};
  look();setInterval(look,6e5)}
+// שמירת הלוח על המכשיר לעבודה בלי אינטרנט. בטלפון לא מורידים הכל מראש, כדי לחסוך גלישה.
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ const sw=navigator.serviceWorker, sync=()=>{if(!/Mobile/.test(navigator.userAgent))sw.ready.then(r=>r.active.postMessage('sync'))};
+ sw.register('sw.js').then(()=>{sync();setInterval(sync,36e5);navigator.storage?.persist?.()}).catch(()=>{});
+ sw.onmessage=e=>{const n=document.getElementById('saved');
+  n.textContent=e.data.offline?'הלוח שמור על המכשיר ויעבוד גם בלי אינטרנט':'שומר את הלוח על המכשיר, עוד לא הושלם'}}
 show(1);
 </script>
 </body>
