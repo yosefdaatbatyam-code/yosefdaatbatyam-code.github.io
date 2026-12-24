@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><title>מתחבר למסך</title></head>
+<body style="font:18px system-ui;text-align:center;padding:40px 20px;background:#14203A;color:#FBF5E6">
+<p id="m">מתחבר למסך בית הכנסת…</p>
+<script>
+// לכאן מגיעים מסריקת הברקוד. שומרים את החיבור ועוברים לניהול.
+const s=location.hash.slice(1);
+if(!/^[\w-]{22}$/.test(s))m.textContent='הקישור לא שלם. סרקו שוב את הברקוד מהמסך.';
+else{const old=JSON.parse(localStorage.getItem('luach-sync')||'null');
+ if(!old||old.s!==s){
+  const mine={},base={};
+  for(const k of Object.keys(localStorage))if(k.startsWith('hahida-')){mine[k]=localStorage.getItem(k);
+   const v=mine[k];let h=2166136261;for(let i=0;i<v.length;i++)h=Math.imul(h^v.charCodeAt(i),16777619);base[k]=v.length+'.'+(h>>>0)}
+  // מה שהיה בטלפון נשמר בצד, ואז נטענות ההגדרות של המסך
+  if(Object.keys(mine).length)try{localStorage.setItem('luach-before',JSON.stringify(mine))}catch(e){}
+  localStorage.removeItem('hahida-paired');
+  localStorage.setItem('luach-sync',JSON.stringify({s,v:0,base,join:true}))}
+ location.replace('ניהול.html')}
+</script></body></html>

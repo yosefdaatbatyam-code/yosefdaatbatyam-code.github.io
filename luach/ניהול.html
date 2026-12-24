@@ -353,7 +353,7 @@ function settings(){
  <h2>הגדרות</h2>
  <div class="card"><label>אזכרה של מי שנפטר באדר, בשנה מעוברת<select id="adar">${opt([['both','להציג בשני האדרים'],[1,'באדר א׳'],[2,'באדר ב׳']],s.adar)}</select></label></div>
  <div class="card"><label>קוד כניסה לניהול (לא חובה)<input id="pin" type="password" inputmode="numeric" maxlength="8" value="${L.esc(s.pin)}" autocomplete="off"></label><p class="muted">מונע שינוי בטעות. זו לא הגנה מלאה.</p></div>
- <h2>גיבוי</h2><p class="help">הנתונים נשמרים בדפדפן של המכשיר הזה בלבד. כדאי לגבות אחרי כל עדכון.</p>
+ <h2>גיבוי</h2><p class="help">הנתונים נשמרים במכשיר הזה, ואם חיברתם טלפון למסך הם עוברים גם אליו. כדאי לגבות מדי פעם.</p>
  <div class="row"><button class="main" data-exp>לשמור גיבוי במחשב</button><button data-imp>לשחזר מגיבוי</button></div>`;
  // כשמשנים יישוב או הדלקת נרות, כניסת שבת חוזרת להיות לפי ההגדרה הכללית
  const freeIn=()=>{const z=L.read('hahida-zmanim',{});if(z.shabbat?.in){delete z.shabbat.in;L.write('hahida-zmanim',z)}};
@@ -408,5 +408,6 @@ if(L.settings().pin){
  $('#lock').onsubmit=e=>{e.preventDefault();$('#code').value===L.settings().pin?go(0):toast('קוד שגוי')};
 }else go(0);
 </script>
+<script src="sync.js"></script>
 </body>
 </html>
