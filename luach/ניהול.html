@@ -78,7 +78,7 @@ function screens(){
  const card=(s,i)=>{const set=boards[s.id],board=L.BOARD_SCREENS.includes(s.id);
   return`<div class="card scr${s.on?'':' off'}" data-id="${s.id}">
   <div class="row"><h3 class="grow">${s.name}</h3><label class="check onoff"><input type="checkbox" data-k="on"${s.on?' checked':''}> מוצג על הלוח</label></div>
-  <div class="row acts"><a class="btn main" href="${s.file}${s.file.includes('?')?'&':'?'}words=1">לשנות את הכתוב</a><a class="btn" href="לוח.html?only=${s.id}" target="_blank">לראות את המסך</a></div>
+  <div class="row acts"><a class="btn main" href="${s.file}${s.file.includes('?')?'&':'?'}words=1">לשנות את הכיתוב</a><a class="btn" href="לוח.html?only=${s.id}" target="_blank">לראות את המסך</a></div>
   <div class="grid">
   ${board?`<label>עיצוב<select data-board="${s.id}">${opt([['','העיצוב הרגיל'],...L.BOARD_SETS],set||'')}</select></label>`:''}
   ${s.id==='halacha'?`<label>עיצוב<select id="hdesign">${opt([['','רשימה'],['clock','שעון מחוגים'],['clock2','מעוצב אולטרא']],L.read('hahida-halacha-design',''))}</select></label>`:''}
@@ -94,11 +94,11 @@ function screens(){
   <li><b>לשנות שעה או להוסיף תפילה:</b> לוחצים על התפילה, משנים, ולוחצים „שמירה”. <button class="small" onclick="go(1)">לזמני התפילות</button></li>
   <li><b>להוסיף שיעור:</b> ממלאים יום, נושא ושעה, ושומרים. <button class="small" onclick="go(2)">לשיעורים</button></li>
   <li><b>להודיע לציבור:</b> כותבים כותרת ותוכן, ולוחצים „הוספה”. <button class="small" onclick="go(5)">למודעות</button></li>
-  <li><b>לשנות מילים על המסך:</b> כאן למטה לוחצים „לשנות את הכתוב”, ואז על המילים עצמן.</li>
+  <li><b>לשנות מילים על המסך:</b> כאן למטה לוחצים „לשנות את הכיתוב”, ואז על המילים עצמן.</li>
   <li><b>לקבוע יישוב:</b> כל השעות בלוח מחושבות לפיו. <button class="small" onclick="go(8)">למקום והגדרות</button></li>
   <li><b>להציג בהיכל:</b> לוחצים „לפתוח את הלוח”, ואז „מסך מלא”.</li>
  </ol></details>
- <h2>מסכי הלוח</h2><p class="help">המסכים מתחלפים על הלוח לפי הסדר שכאן. בכל מסך אפשר לשנות את הכתוב, לבחור עיצוב ולקבוע מתי הוא יוצג. כל שינוי נשמר מיד.</p>
+ <h2>מסכי הלוח</h2><p class="help">המסכים מתחלפים על הלוח לפי הסדר שכאן. בכל מסך אפשר לשנות את הכיתוב, לבחור עיצוב ולקבוע מתי הוא יוצג. כל שינוי נשמר מיד.</p>
  ${list.map(card).join('')}
  <h2>הגדרות לכל המסכים</h2>
  <div class="card"><label>אפקט במעבר בין מסכים<select id="anim">${opt(L.ANIMS,L.read('hahida-anim','fade'))}</select></label>

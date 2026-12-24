@@ -34,7 +34,7 @@ function apply(){
   const wrapped='w' in p.dataset;
   if(!has&&!wrapped)continue;
   let w=p;
-  if(!wrapped){w=document.createElement('span');w.dataset.w='';p.insertBefore(w,n);w.appendChild(n)}
+  if(!wrapped){w=p instanceof SVGElement?document.createElementNS('http://www.w3.org/2000/svg','tspan'):document.createElement('span');w.dataset.w='';p.insertBefore(w,n);w.appendChild(n)}
   const f=m.f?`'${m.f}',serif`:'',s=m.s?(+m.s/100)+'em':'';
   if(w.style.fontFamily!==f)w.style.fontFamily=f;
   if(w.style.fontSize!==s)w.style.fontSize=s}}
@@ -45,14 +45,14 @@ if(!Q.has('words'))return;
 const bar=document.createElement('div');bar.dataset.noedit='';
 bar.style.cssText='position:fixed;top:0;left:0;z-index:99;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#14203A;color:#F9E6A8;padding:8px 12px;border-radius:0 0 12px 0;font:700 16px system-ui';
 const btn='font:700 15px system-ui;padding:7px 12px;border-radius:8px;border:2px solid #C9A04A;background:#fff;color:#14203A;cursor:pointer';
-bar.innerHTML=`<span>לוחצים על כל כתוב כדי לשנות אותו</span><button style="${btn}" data-a="done">סיום וחזרה לניהול</button><button style="${btn}" data-a="reset">לבטל את שינויי הכתוב</button>`;
+bar.innerHTML=`<span>לוחצים על כל כיתוב כדי לשנות אותו</span><button style="${btn}" data-a="done">סיום וחזרה לניהול</button><button style="${btn}" data-a="reset">לבטל את שינויי הכיתוב</button>`;
 document.body.appendChild(bar);
 bar.onclick=e=>{const a=e.target.dataset.a;if(a==='reset'&&confirm('לבטל את כל שינויי הנוסח, הגופן והגודל במסך הזה?')){save({});apply();location.reload()}if(a==='done')location.href='ניהול.html'};
 function edit(node){
  const k=node.orig.trim(),cur=norm((all()[page]||{})[k]),d=document.createElement('dialog');d.dataset.noedit='';
  d.style.cssText='border:3px solid #C9A04A;border-radius:14px;padding:18px;margin:auto;width:min(460px,92vw);font:17px system-ui;direction:rtl';
  const lab='display:block;margin-top:10px;font-weight:700',inp='width:100%;font:inherit;padding:8px;margin-top:4px;box-sizing:border-box';
- d.innerHTML=`<form method="dialog"><p style="margin:0">מה יהיה כתוב? (כדי להסתיר, משאירים ריק)</p><input id="wt" style="${inp}" autocomplete="off">
+ d.innerHTML=`<form method="dialog"><p style="margin:0">מה יהיה הכיתוב? (כדי להסתיר, משאירים ריק)</p><input id="wt" style="${inp}" autocomplete="off">
   <label style="${lab}">גופן<select id="wf" style="${inp}"><option value="">הרגיל</option>${FONTS.map(([n,he])=>`<option value="${n}" style="font-family:'${n}'">${he} · ${n}</option>`).join('')}</select></label>
   <label style="${lab}">גודל (100 = הרגיל)<div style="display:flex;gap:10px;align-items:center"><input id="wr" type="range" min="40" max="250" step="5" style="flex:1"><input id="ws" type="number" min="20" max="400" style="width:90px;font:inherit;padding:6px"></div></label>
   <p id="wp" style="margin:12px 0 0;padding:8px;background:#F6EBCF;border-radius:8px;text-align:center;font-size:22px;color:#14203A"></p>
